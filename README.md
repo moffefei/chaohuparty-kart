@@ -2,6 +2,19 @@
 
 [第一次玩？先看《说明.txt》](release/说明.txt)　选版本、开房间、扫码和按键操作都在这里。
 
+## 桌面安装版 1.1.1
+
+| 系统 | 安装包 | 如何启动 |
+| --- | --- | --- |
+| Windows 10 / 11 x64 | [安装程序 EXE，约 14.1 MiB](https://gitee.com/moffe/chaohuparty/raw/master/release/ChaohuParty-1.1.1-Windows-x64-Setup.exe) · [校验值](release/ChaohuParty-1.1.1-Windows-x64-Setup.exe.sha256) | 双击安装，从桌面或开始菜单启动 |
+| macOS 13 及以上，Apple 芯片和 Intel | [通用版 DMG，约 18.7 MiB](https://gitee.com/moffe/chaohuparty/raw/master/release/ChaohuParty-1.1.1-macOS-Universal.dmg) · [校验值](release/ChaohuParty-1.1.1-macOS-Universal.dmg.sha256) | 将「飞驰巢湖」拖进 Applications，再从应用程序启动 |
+
+打开「飞驰巢湖」，选「本机游戏」用键盘或实体手柄玩，选「手机联机」让同一可信 Wi-Fi 下的朋友扫码。启动器内置本地服务，游戏在默认浏览器里运行，无需安装 Python。游戏期间保留启动窗口，玩完点「退出」。普通局域网使用触控，需配置体感转向时请用电脑 ZIP 版和受信任的 HTTPS。
+
+Windows 安装包未签名，Mac 使用本地临时签名，未获 Apple 公证。若系统阻止运行，可选用下方电脑 ZIP 版。存档保存在浏览器中，原 ZIP 版进度不会自动转移。[查看安装、卸载和排查方法](desktop/HELP.txt)
+
+## 免安装 ZIP
+
 [**下载电脑试玩包 1.1.1（约 11.1 MiB）**](https://gitee.com/moffe/chaohuparty/repository/archive/play.zip)　·　[**手机独立版 ZIP**](https://gitee.com/moffe/chaohuparty/repository/archive/mobile.zip)　·　[启动与故障排查](HELP.txt)
 
 两个下载都只含游玩文件和署名，不含开发工程和依赖目录。Gitee 可能会显示「下载仓库」及图形验证。电脑包来自 play 分支，手机包来自 mobile 分支。
@@ -12,7 +25,7 @@
 
 ## 手机怎么玩
 
-**想在手机上跑一局，推荐扫「手机直接玩」。** 电脑和手机接入同一个可信 Wi-Fi。解压电脑试玩包，电脑需安装 Python 3.8 或更新版。Windows 双击 `Phone-Windows.bat`，macOS 双击 `Phone-macOS.command`。也可在解压目录运行 `py -3 phone.py`（Windows）或 `python3 phone.py`（macOS、Linux）。保持启动窗口开启，电脑会打开两个二维码。
+**想在手机上跑一局，推荐扫「手机直接玩」。** 电脑和手机接入同一个可信 Wi-Fi。安装版在启动窗口选「手机联机」即可。使用电脑 ZIP 版时，先解压并准备 Python 3.8 或更新版。Windows 双击 `Phone-Windows.bat`，macOS 双击 `Phone-macOS.command`。也可在解压目录运行 `py -3 phone.py`（Windows）或 `python3 phone.py`（macOS、Linux）。保持启动窗口开启，电脑会打开两个二维码。
 
 | 扫哪个码 | 玩法 |
 | --- | --- |
@@ -92,6 +105,10 @@ npm run build
 [电脑版校验文件](release/ChaohuParty-1.1.1.zip.sha256)和[手机版校验文件](release/ChaohuParty-Mobile-1.1.1.zip.sha256)仅对应 release 目录中的同名归档。Gitee 自动生成的分支 ZIP 使用不同的顶层目录和压缩参数。
 
 `python3 -B tools/test_phone.py` 检查配对、权限、断线、换码和席位回收。装有 Python Playwright 和 Chrome 时可运行 `python3 -B tools/check-phone-play.py`，在本机回环网络联调四个手机手柄。运行 `python3 -B tools/check-pad-orientation.py` 检查横竖屏切换、滑动转向和多指操控。二维码解码测试 `python3 tools/check-phone-qr.py` 还需 OpenCV 和 NumPy。
+
+### 构建桌面安装版
+
+在装有 Xcode 命令行工具的 Mac 上准备 Python 3.9+、Go（本次构建用 1.27.5）、NSIS 3 Unicode 和 librsvg。确保 go、makensis、rsvg-convert 位于 PATH。先运行 npm run pack:game，核对 release/说明.txt 和版本号，再运行 python3 desktop/build.py。构建器会执行 Go 测试与静态检查、运行固定版本的 go-winres 生成图标资源，在 release 目录生成 Windows x64 EXE 和 macOS 通用 DMG 及各自 SHA-256。该流程没有使用发行证书。
 
 ## 关于场景和素材
 
