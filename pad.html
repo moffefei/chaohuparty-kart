@@ -34,54 +34,123 @@ h2,p{margin:0}
 h2{font-size:25px}
 p{color:#cbddff;line-height:1.55;text-wrap:pretty}
 #retry{width:min(100%,270px);justify-self:center;min-height:52px;font-size:17px}
-#controller{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,4vw,60px);flex:1;max-height:680px;margin-block:auto}
-.side{display:grid;grid-template-rows:1fr auto;gap:var(--gap);min-width:0}
-#directions,.power,.row{display:grid;gap:var(--gap)}
-#directions{grid-template-columns:1fr minmax(54px,.9fr) 1fr;grid-template-rows:minmax(44px,.65fr) minmax(52px,1fr) minmax(44px,.65fr);align-items:stretch}
-#directions button{background:#e5f0ff;color:#0e3f91}
-#directions :is(#up,#down){background:#214983;color:#e3f0ff}
-#directions svg{width:clamp(28px,10vmin,64px);height:auto;align-self:center}
-#directions :is(#up,#down) svg{width:26px}
-#left,#right{grid-row:1/4;border-radius:clamp(16px,4vmin,32px)}
-#left{grid-column:1}#right{grid-column:3}
-#up{grid-column:2;grid-row:1}#down{grid-column:2;grid-row:3}
-#dial{display:grid;align-items:center;justify-items:center;grid-column:2;grid-row:2}
-#dial svg{width:min(96%,16vmin,120px);stroke-width:3.5;color:#bedcff}
-#dial #wheel{transform-origin:center}
-.row{grid-template-columns:repeat(4,minmax(0,1fr))}
-.row button{padding-inline:3px}
-.modes{grid-template-columns:1.4fr 1fr}
-.power{grid-template-columns:1fr 1.25fr;grid-template-rows:minmax(56px,.75fr) minmax(72px,1fr)}
-.power button{flex-direction:column;gap:4px;font-size:clamp(17px,4.4vmin,30px);font-weight:900;border-radius:clamp(15px,4vmin,28px);padding:6px}
-.power svg{width:clamp(28px,8vmin,62px);height:auto}
-#boost span{font-size:clamp(14px,3.3vmin,22px)}
-#fire{background:#b92c32}
-#throttle{background:#0057ea;position:relative}
-#throttle.held:after{content:"";position:absolute;bottom:8px;left:12%;right:12%;height:4px;border-radius:4px;background:var(--gold);transform-origin:left;transform:scaleX(var(--pull,1))}
-#brake{background:#dceaff;color:var(--navy)}
-#hint{color:#cee3ff;text-align:center;min-height:20px;font-size:14px;line-height:1.4}
-@media(orientation:portrait),(max-width:519px){
- #controller{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:clamp(12px,3vh,24px);max-height:960px}
- #directions{grid-template-columns:1fr .88fr 1fr}
- #dial svg{width:min(96%,20vmin,120px)}
- .power{grid-template-columns:1fr 1fr}
+/* The two thumb zones share the lower edge. The centre never steers on touch. */
+#toolbar{display:grid;grid-template-columns:repeat(3,1fr) 1.35fr;gap:6px;margin-left:auto}
+#toolbar button{padding-inline:clamp(6px,1.2vw,18px);font-size:clamp(.875rem,1.6vw,1rem);background:#173765;border:1px solid #456295;box-shadow:none;white-space:nowrap;border-radius:12px}
+#toolbar button.held{background:#375b94;box-shadow:inset 0 0 0 2px #fff}
+#toolbar svg{width:17px;height:17px}
+#toolbar #pause{background:#f5f8ff;color:var(--navy);border:none}
+#toolbar #pause.held{background:var(--gold)}
+#rotateHint{margin:auto;text-align:center;max-width:430px;display:grid;justify-items:center;gap:clamp(12px,2.6dvh,22px);padding:14px 8px 30px}
+#rotateHint svg{width:min(88%,34vh,286px);height:auto;stroke:none;stroke-width:0}
+#rotateHint h2{font-size:clamp(1.65rem,7vw,2.15rem);font-weight:950;letter-spacing:.02em;text-wrap:balance}
+#rotateHint strong{color:var(--gold)}
+#rotateHint p{font-size:1rem}
+#rotateHint .lockTip{margin-top:10px;font-size:.9rem;color:#b6cbea}
+#portraitContinue{padding:10px 22px;min-height:48px;border:1px solid #718eb9;background:#133465;box-shadow:none}
+#controller{display:grid;grid-template-columns:minmax(0,1fr) clamp(90px,15vw,166px) minmax(0,1fr);align-items:stretch;gap:clamp(10px,2.6vw,38px);flex:1 0 auto;max-height:500px;margin-block:auto;padding-block:clamp(0px,calc(7vh - 20px),20px)}
+#directions,.power,.modes{display:grid;gap:clamp(8px,2.6vmin,16px);min-width:0}
+#directions{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(44px,.36fr) minmax(68px,1fr)}
+#directions :is(#up,#down){align-self:center;background:#193e75;color:#d3e6ff;border:1px solid #476ba3;border-radius:14px;padding-inline:4px;min-height:clamp(44px,13vmin,68px);box-shadow:inset 0 -3px #082655;white-space:nowrap}
+#directions :is(#up,#down) svg{width:20px;height:20px}
+#directions :is(#left,#right),.power button{
+ --depth:clamp(4px,1.8vmin,8px);
+ border-radius:clamp(18px,5.8vmin,36px);
+ background-image:linear-gradient(180deg,#ffffff14,transparent 72%);
+ box-shadow:inset 0 2px #ffffff71,inset 0 calc(-1 * var(--depth)) var(--edge),0 4px 12px #00112c52;
+ font-size:clamp(1rem,1.05rem + .85vmin,1.65rem);font-weight:900;flex-direction:column;gap:4px;
+ padding:5px 4px calc(5px + var(--depth));touch-action:none
 }
-@media(max-height:370px),(max-width:519px) and (max-height:610px){
- :root{--gap:6px}
- button{border-radius:10px}
+#left,#right{--edge:#a6c2e9;color:#0d3d89;background-color:#e3efff}
+#directions :is(#left,#right) svg{width:clamp(46px,17vmin,94px);height:auto;stroke:none;fill:currentColor}
+.power{grid-template-columns:minmax(0,1fr) minmax(0,1.38fr);grid-template-rows:minmax(56px,.68fr) minmax(70px,1fr)}
+.power svg{width:clamp(30px,8.4vmin,54px);height:auto}
+#boost{--edge:#ce870c;background-color:#ffcf45}
+#boost span{font-size:clamp(.9rem,1rem + .55vmin,1.32rem)}
+#fire{--edge:#8f1d34;background-color:#bd253f}
+#brake{--edge:#8eadd9;background-color:#dceaff;color:var(--navy)}
+#throttle{--edge:#0037ad;background-color:#0056eb;position:relative;font-size:clamp(1.2rem,1.15rem + 1vmin,1.9rem)}
+#throttle svg{width:clamp(38px,11vmin,68px)}
+#throttle:after{content:"";position:absolute;bottom:10%;left:14%;right:14%;height:5px;border-radius:4px;background:#022e88aa}
+#throttle.held:after{background:var(--gold);transform-origin:left;transform:scaleX(var(--pull,1))}
+#controller button.held{box-shadow:inset 0 0 0 3px white,inset 0 5px 14px #01153359;filter:brightness(1.13)}
+#controller #directions .held:is(#left,#right){background-color:#74f4df;color:#082b46}
+.modes{grid-template-rows:minmax(46px,1fr) auto auto;align-content:center;gap:var(--gap)}
+.modes button{padding-inline:3px;font-size:clamp(.875rem,1.8vw,1rem)}
+#dial{display:grid;place-items:center}
+#dial svg{width:min(90%,23vmin,122px);height:auto;stroke-width:3.5;color:#cbdeff}
+#dial #wheel{transform-origin:center}
+#hint{color:#cbdffd;text-align:center;min-height:20px;font-size:clamp(.875rem,1.8vmin,1rem);line-height:1.4}
+@media(max-width:790px){
+ #toolbar svg{display:none}
+ #toolbar button{padding-inline:5px}
+ h1{font-size:20px}
+}
+@media(max-width:650px){
+ h1:after{display:none}
+ header,#connection,#toolbar{gap:5px}
+ #phoneSeat{padding:4px 6px;font-size:14px}
+ #leave{padding-inline:7px}
  #controller{gap:10px}
- #directions{grid-template-rows:44px minmax(44px,1fr) 44px}
- .power{grid-template-rows:minmax(50px,.85fr) minmax(56px,1fr)}
- .power button{flex-direction:row;gap:6px}
- .power svg{width:24px}
- #hint{font-size:13px}
+ #toolbar button{padding-inline:3px}
+ #directions :is(#up,#down){font-size:13px;gap:2px}
+}
+@media(orientation:landscape) and (max-height:345px){
+ :root{--gap:6px}
+ #controller{padding-block:0}
+ #directions,.power{gap:7px}
+ #directions :is(#left,#right),.power button{gap:4px;padding-block:3px 7px;font-size:1rem}
+ .power button{flex-direction:row}
+ .power svg,#throttle svg{width:24px}
+ #boost span{font-size:14px}
+ #hint{font-size:13px;min-height:18px}
+ #throttle:after{bottom:13%;height:3px}
+}
+@media(orientation:portrait),(max-width:525px){
+ header{flex-wrap:wrap}
+ #toolbar{order:2;margin:0;flex-basis:100%;margin-top:4px}
+ #controller{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(158px,1fr);gap:clamp(8px,2vmin,16px);max-height:600px;padding:0}
+ .modes{grid-column:1/3;grid-row:1;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr;align-items:center}
+ #dial{grid-column:2;grid-row:1}
+ #dial svg{width:min(90%,15vmin,95px)}
+ #directions,.power{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #directions :is(#left,#right),.power button{font-size:1rem;gap:6px;border-radius:16px;padding-inline:1px}
+ #directions :is(#left,#right) svg{width:min(80%,60px)}
+ #directions :is(#up,#down){height:100%;gap:0}
+ #directions .menuLabel{display:none}
+ .power svg,#throttle svg{width:30px}
+ #boost span{font-size:14px}
+ #boost .confirm{display:block;font-size:12px}
+ #boost .slash{display:none}
+ #throttle:after{height:4px}
+}
+@media(orientation:landscape) and (max-width:525px){
+ #controller{grid-template-rows:1fr;grid-template-columns:1fr 72px 1fr}
+ .modes{grid-column:2;grid-template-columns:1fr;grid-template-rows:1fr auto auto}
+ #dial{grid-column:1}
+ .power button{flex-direction:column}
+ #boost .confirm{display:none}
+ #throttle:after{height:3px;bottom:7px}
+}
+@media(orientation:landscape) and (max-width:525px) and (max-height:300px){
+ header h1,.power svg,#throttle svg{display:none}
+ header{flex-wrap:nowrap}
+ #toolbar{order:0;flex:1;grid-template-columns:repeat(3,minmax(44px,1fr)) minmax(72px,1.3fr);margin:0}
+ .modes{grid-template-rows:minmax(32px,1fr) auto auto}
+ #directions :is(#left,#right) svg{max-width:42px}
+ #hint{font-size:12px}
+}
+@media(orientation:landscape) and (max-width:410px) and (max-height:300px){
+ .ready #status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #phoneSeat{padding-inline:3px}
+ #toolbar button{font-size:13px}
+ #toolbar{gap:3px;grid-template-columns:repeat(3,minmax(44px,1fr)) minmax(68px,1.4fr)}
 }
 @media(max-width:360px){
- h1{font-size:19px}
- h1:after{display:none}
- #phoneSeat{padding:4px 6px}
- header button{padding-inline:7px}
- #connection{gap:5px}
+ h1{font-size:18px}
+ #phoneSeat{padding:4px}
+ #status{font-size:13px}
+ #rotateHint p{font-size:.925rem}
 }
 </style>
 </head>
@@ -89,6 +158,12 @@ p{color:#cbddff;line-height:1.55;text-wrap:pretty}
 <main>
 <header>
 <h1>飞驰巢湖</h1>
+<div id="toolbar" role="group" aria-label="比赛操作" hidden>
+ <button id="back" data-key="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h11q7 0 7 7"/></svg>返回</button>
+ <button id="view" data-key="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg>视角</button>
+ <button id="skill" data-key="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>技能</button>
+ <button id="pause" data-key="9"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="4" d="M7 5v14M17 5v14"/></svg>发车 / 暂停</button>
+</div>
 <div id="connection"><b id="phoneSeat" hidden></b><span id="status" role="status">手机手柄</span></div>
 <button id="leave" hidden>断开</button>
 </header>
@@ -98,27 +173,46 @@ p{color:#cbddff;line-height:1.55;text-wrap:pretty}
 <button id="retry" class="gold" hidden>重新连接</button>
 <noscript>请在手机浏览器中允许 JavaScript 后重新打开。</noscript>
 </section>
+<section id="rotateHint" aria-labelledby="rotateTitle" hidden>
+ <svg viewBox="0 0 300 214" aria-hidden="true">
+  <rect x="97" y="6" width="106" height="198" rx="22" fill="#133b75" stroke="#6c93cc" stroke-width="3" stroke-dasharray="7 7"/>
+  <path d="M138 18h24" stroke="#739dd8" stroke-width="5"/>
+  <path d="M69 35C41 35 27 46 27 72m-12-13 12 14 14-14" stroke="#ffcf45" stroke-width="7"/>
+  <g transform="translate(14 87)">
+   <rect width="272" height="118" rx="25" fill="#071c40" stroke="#e3efff" stroke-width="5"/>
+   <path d="M10 47v24" stroke="#6590c6" stroke-width="4"/>
+   <g fill="#385e9b"><rect x="22" y="16" width="40" height="21" rx="6"/><rect x="68" y="16" width="40" height="21" rx="6"/></g>
+   <g fill="#e3efff"><rect x="22" y="43" width="40" height="59" rx="10"/><rect x="68" y="43" width="40" height="59" rx="10"/></g>
+   <path d="m46 64-9 9 9 9m38-18 9 9-9 9" stroke="#0a408e" stroke-width="4"/>
+   <g stroke="#9ec1ef" stroke-width="3"><circle cx="136" cy="57" r="15"/><path d="M121 55h30m-15 0v16"/></g>
+   <rect x="166" y="16" width="34" height="33" rx="9" fill="#e0465a"/>
+   <rect x="206" y="16" width="46" height="33" rx="9" fill="#ffcf45"/>
+   <rect x="166" y="55" width="34" height="47" rx="9" fill="#e3efff"/>
+   <rect x="206" y="55" width="46" height="47" rx="9" fill="#0062ff"/>
+   <path d="m223 80 6-7 6 7m-12 7 6-7 6 7" stroke="white" stroke-width="3"/>
+  </g>
+ </svg>
+ <h2 id="rotateTitle">请把手机<strong>横过来</strong></h2>
+ <div><p>左手转向，右手给油、刹车和投弹。</p>
+ <p class="lockTip">画面没转过来？请关闭手机的竖屏锁定。</p></div>
+ <button id="portraitContinue">继续竖屏使用</button>
+</section>
 <section id="controller" aria-label="驾驶控制" hidden>
- <div class="side">
-  <div id="directions" role="group" aria-label="转向与菜单导航">
-   <button id="left" data-key="14" aria-label="向左"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-   <button id="up" data-key="12" aria-label="菜单上移"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button>
-   <div id="dial" aria-hidden="true"><svg viewBox="0 0 64 64" id="wheel"><circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="7"/><path d="m5 29 20 2m14 0 20-2M32 39v20"/><path stroke="#ffcf45" stroke-width="6" d="M27 5.5Q32 4.5 37 5.5"/></svg></div>
-   <button id="down" data-key="13" aria-label="菜单下移"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
-   <button id="right" data-key="15" aria-label="向右"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-  </div>
-  <div class="row modes"><button id="motion" aria-pressed="false">体感转向</button><button id="calibrate" disabled>校准</button></div>
+ <div id="directions" role="group" aria-label="左手转向与菜单导航">
+  <button id="up" data-key="12" aria-label="菜单上移"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg><span class="menuLabel">菜单上移</span></button>
+  <button id="down" data-key="13" aria-label="菜单下移"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><span class="menuLabel">菜单下移</span></button>
+  <button id="left" data-key="14"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 24 29 3h13L22 24l20 21H29z"/><path opacity=".44" d="M30 24 50 3h9L40 24l19 21h-9z"/></svg>左转</button>
+  <button id="right" data-key="15"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M58 24 35 3H22l20 21-20 21h13z"/><path opacity=".44" d="M34 24 14 3H5l19 21L5 45h9z"/></svg>右转</button>
  </div>
- <div class="side">
-  <div class="power">
-   <button id="fire" data-key="2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="7"/><path d="m14 8 2-3 3 3-3 2m2-4 2-3m-3 0V2m4 5h1"/></svg>投弹</button>
-   <button id="boost" data-key="0" class="gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9-12 6 6-6 6"/></svg><span>冲刺 / 确认</span></button>
-   <button id="brake" data-key="brake"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5m0 3h.01"/></svg>刹车</button>
-   <button id="throttle" data-key="throttle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0M12 14l5-6M4 17h16"/><circle cx="12" cy="14" r="1"/></svg>油门</button>
-  </div>
-  <div class="row">
-   <button id="back" data-key="1">返回</button><button id="view" data-key="4">视角</button><button id="skill" data-key="3">技能</button><button id="pause" data-key="9">暂停</button>
-  </div>
+ <div class="modes" role="group" aria-label="体感设置">
+  <div id="dial" aria-hidden="true"><svg viewBox="0 0 64 64" id="wheel"><circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="7"/><path d="m5 29 20 2m14 0 20-2M32 39v20"/><path stroke="#ffcf45" stroke-width="6" d="M27 5.5Q32 4.5 37 5.5"/></svg></div>
+  <button id="motion" aria-pressed="false">体感转向</button><button id="calibrate" disabled>校准</button>
+ </div>
+ <div class="power" role="group" aria-label="右手驾驶与道具">
+  <button id="fire" data-key="2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="7"/><path d="m14 8 2-3 3 3-3 2m2-4 2-3m-3 0V2m4 5h1"/></svg>投弹</button>
+  <button id="boost" data-key="0" class="gold" aria-label="冲刺或确认"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9-12 6 6-6 6"/></svg><span>冲刺<span class="slash"> / </span><span class="confirm">确认</span></span></button>
+  <button id="brake" data-key="brake"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 8v5m0 3h.01M4 5q-6 7 0 14M20 5q6 7 0 14"/></svg>刹车</button>
+  <button id="throttle" data-key="throttle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0M12 14l5-6M4 17h16"/><circle cx="12" cy="14" r="1"/></svg>油门</button>
  </div>
 </section>
 <p id="hint" role="status" hidden></p>
@@ -129,7 +223,10 @@ const el=id=>document.getElementById(id)
 const motion=el('motion'),calibrate=el('calibrate'),hint=el('hint')
 const controls=[...document.querySelectorAll('[data-key]')]
 const held=new Map(),taps=new Set(),pulls=new Map()
-const touchHint=window.isSecureContext?'左右键转向。按住油门加速，下滑减小油门。':'当前仅支持触控。按住油门加速，下滑减小油门。'
+const touchHint='左手按键或滑动换向，右手按住油门，下滑减小油门。'
+const portrait=matchMedia('(orientation: portrait)')
+const steering=[el('left'),el('right')]
+let portraitOverride=false
 let code=location.hash.slice(1),token='',seq=0,client='',generation=0,timer,connected=false,pendingJoin=false
 let tilt=0,neutral=null,tilting=false,sensorTimer,angle=null
 const key='chaohu.phone.pad'
@@ -148,7 +245,8 @@ function show(status,title,detail,retry=true){
  el('message').textContent=title
  el('detail').textContent=detail
  el('retry').hidden=!retry
- el('phoneSeat').hidden=el('leave').hidden=el('controller').hidden=hint.hidden=true
+ el('phoneSeat').hidden=el('leave').hidden=el('rotateHint').hidden=true
+ el('controller').hidden=el('toolbar').hidden=hint.hidden=true
  el('notice').hidden=false
  document.body.classList.remove('ready')
 }
@@ -156,9 +254,39 @@ function ready(seat){
  el('phoneSeat').textContent='手柄 '+seat
  el('status').textContent='已连接'
  el('notice').hidden=true
- el('phoneSeat').hidden=el('leave').hidden=el('controller').hidden=hint.hidden=false
+ el('phoneSeat').hidden=el('leave').hidden=false
+ layout()
  document.body.classList.add('ready')
  hint.textContent=touchHint
+}
+function layout(){
+ const prompt=portrait.matches&&!portraitOverride
+ el('rotateHint').hidden=!prompt
+ el('controller').hidden=el('toolbar').hidden=hint.hidden=prompt
+}
+function reorient(){
+ portraitOverride=false
+ if(!connected)return
+ // Let the car coast while the driver changes grip. Keep the same room and seat.
+ release()
+ layout()
+ beacon('input',packet())
+ if(tilting){
+  clearTimeout(sensorTimer)
+  neutral=angle=null;calibrate.disabled=true
+  if(!el('controller').hidden){
+   hint.textContent='握稳手机，正在校准。'
+   awaitSensor()
+  }
+ }
+}
+if(portrait.addEventListener)portrait.addEventListener('change',reorient)
+else portrait.addListener(reorient)
+el('portraitContinue').onclick=()=>{
+ portraitOverride=true
+ layout()
+ el('left').focus({preventScroll:true})
+ if(tilting)awaitSensor()
 }
 async function post(action,data){
  const ctl=new AbortController()
@@ -226,7 +354,7 @@ async function join(){
  }catch(e){if(version===generation)recover(e.message)}
 }
 function leave(){
- stop()
+ portraitOverride=false;stop()
  if(token)beacon('leave',{token})
  session(true);client=token=''
  show('已断开','已退出本场比赛','可以重新连接，或扫描电脑上的新二维码。')
@@ -249,7 +377,7 @@ document.addEventListener('visibilitychange',visibility)
 window.addEventListener('pagehide',background)
 window.addEventListener('pageshow',e=>{if(e.persisted)visibility()})
 function press(id,button){
- if(!connected)return
+ if(!connected||el('controller').hidden)return
  const key=button.dataset.key
  held.set(id,key);taps.add(key);button.classList.add('held')
 }
@@ -257,17 +385,28 @@ function lift(id,button,cancel=false){
  const key=held.get(id)
  held.delete(id);pulls.delete(id)
  if(cancel)taps.delete(key)
- if(![...held.values()].includes(button.dataset.key))button.classList.remove('held')
+ // A steering finger may now be holding the other arrow.
+ const active=new Set(held.values())
+ for(const b of steering.includes(button)?steering:[button]){
+  if(!active.has(b.dataset.key))b.classList.remove('held')
+ }
 }
 for(const button of controls){
  button.addEventListener('contextmenu',e=>e.preventDefault())
  button.onpointerdown=e=>{
-  if(e.button!==0)return
+  if(e.button!==0||!connected||el('controller').hidden)return
   button.setPointerCapture(e.pointerId)
   press(e.pointerId,button)
   if(button.id==='throttle')pulls.set(e.pointerId,{start:e.clientY,amount:1})
  }
  button.onpointermove=e=>{
+  if(steering.includes(button)&&held.has(e.pointerId)){
+   const next=document.elementFromPoint(e.clientX,e.clientY)
+   if(steering.includes(next)&&held.get(e.pointerId)!==next.dataset.key){
+    lift(e.pointerId,button,true)
+    press(e.pointerId,next)
+   }
+  }
   const pull=pulls.get(e.pointerId)
   if(pull)pull.amount=1-Math.min(1,Math.max(0,e.clientY-pull.start-8)/64)
  }
@@ -278,7 +417,7 @@ for(const button of controls){
  }
  button.onkeyup=e=>lift(e.code,button)
  button.onblur=()=>{for(const id of ['Space','Enter'])if(held.get(id)===button.dataset.key)lift(id,button,true)}
- button.onclick=e=>{if(!e.detail&&connected)taps.add(button.dataset.key)}
+ button.onclick=e=>{if(!e.detail&&connected&&!el('controller').hidden)taps.add(button.dataset.key)}
 }
 function disableTilt(message=touchHint){
  tilting=false;tilt=0;neutral=null;angle=null
@@ -289,7 +428,7 @@ function disableTilt(message=touchHint){
  hint.textContent=message
 }
 function sense(event){
- if(!tilting||!Number.isFinite(event.gamma)||!Number.isFinite(event.beta))return
+ if(!tilting||el('controller').hidden||!Number.isFinite(event.gamma)||!Number.isFinite(event.beta))return
  const next=screen.orientation?.angle??window.orientation??0
  if(angle!==next){neutral=null;angle=next}
  const rad=Math.PI/180
@@ -301,6 +440,10 @@ function sense(event){
  clearTimeout(sensorTimer)
  sensorTimer=setTimeout(()=>disableTilt('未收到体感数据，请用左右键转向。'),2200)
 }
+function awaitSensor(){
+ clearTimeout(sensorTimer)
+ sensorTimer=setTimeout(()=>disableTilt('此设备未提供体感数据，请用左右键转向。'),2200)
+}
 calibrate.onclick=()=>{neutral=null;tilt=0;hint.textContent='握稳手机，正在校准。'}
 motion.onclick=async()=>{
  if(tilting){disableTilt();return}
@@ -311,12 +454,12 @@ motion.onclick=async()=>{
  try{
   if(sensor.requestPermission&&await sensor.requestPermission()!=='granted'){disableTilt('未获体感权限，请用左右键转向。');return}
  }catch{disableTilt('未获体感权限，请用左右键转向。');return}
- if(version!==generation||!connected||document.hidden)return
+ if(version!==generation||!connected||document.hidden||el('controller').hidden)return
  tilting=true;neutral=null
  motion.textContent='关闭体感';motion.setAttribute('aria-pressed','true')
  hint.textContent='握稳手机，正在校准。'
  window.addEventListener('deviceorientation',sense)
- sensorTimer=setTimeout(()=>disableTilt('此设备未提供体感数据，请用左右键转向。'),2200)
+ awaitSensor()
 }
 join()
 </script>

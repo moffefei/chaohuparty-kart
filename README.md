@@ -1,6 +1,6 @@
 # 飞驰巢湖 · Chaohu Party
 
-[**下载电脑试玩包 1.1.0（约 11.1 MiB）**](https://gitee.com/moffe/chaohuparty/repository/archive/play.zip)　·　[**手机独立版 ZIP**](https://gitee.com/moffe/chaohuparty/repository/archive/mobile.zip)　·　[启动与故障排查](HELP.txt)
+[**下载电脑试玩包 1.1.1（约 11.1 MiB）**](https://gitee.com/moffe/chaohuparty/repository/archive/play.zip)　·　[**手机独立版 ZIP**](https://gitee.com/moffe/chaohuparty/repository/archive/mobile.zip)　·　[启动与故障排查](HELP.txt)
 
 两个下载都只含游玩文件和署名，不含开发工程和依赖目录。Gitee 可能会显示「下载仓库」及图形验证。电脑包来自 play 分支，手机包来自 mobile 分支。
 
@@ -14,12 +14,16 @@
 
 | 扫哪个码 | 玩法 |
 | --- | --- |
-| 手机当手柄 | 看电脑画面，手机控制一辆车。每个人扫同一个码，电脑选「同屏竞速」，确认各自的座位。键盘、标准手柄和手机可混用，总计最多 4 人。 |
+| 手机当手柄 | 横握手机，边看电脑边控制一辆车。每个人扫同一个码，电脑选「同屏竞速」，确认各自的座位。键盘、标准手柄和手机可混用，总计最多 4 人。 |
 | 手机直接玩 | 在手机浏览器里选车和赛段，独立开一局。支持横竖屏、触控、卡册和本机存档。无需占用电脑的手柄席位。 |
 
 ![手机手柄横屏布局](docs/phone-pad.png)
 
-手柄左侧转向，右侧油门、刹车、冲刺和投弹。按住油门全速，手指下滑可以减小油门。用「冲刺 / 确认」操作菜单，用「暂停」发车或暂停。手机编号和实际座位请以电脑上的分配表为准。断线后比赛会暂停，重新连接再继续。
+扫码后看到[竖屏提示](docs/phone-rotate.png)时，把手机横过来，手柄会自动切换到左右布局。画面没转动时，请解除竖屏锁定，也可点「继续竖屏使用」。转屏会松开所有按键并保留原来的座位。
+
+- **左手转向**　按住左转或右转，直接在两键之间滑动就能换向。
+- **右手驾驶**　按住右下蓝色油门全速行驶，下滑减小油门。刹车紧挨油门，投弹和冲刺在上方。
+- **选车与发车**　用方向键移动，「冲刺 / 确认」选定。点顶部「发车 / 暂停」开始或暂停比赛。手柄分配以电脑上的座位表为准。多人断线后比赛会暂停，重新连接再继续。
 
 **体感转向** 需要手机支持方向传感器和受信任的 HTTPS。默认局域网 HTTP 可触控。已有受信任证书时，按 [HELP.txt](HELP.txt) 配置 HTTPS，再在手机手柄页点击「体感转向」并授权。握稳手机校准，左右倾斜即可转弯。详见 [MDN 的设备方向权限说明](https://developer.mozilla.org/en-US/docs/Web/API/DeviceOrientationEvent/requestPermission_static)。
 
@@ -83,9 +87,9 @@ npm run build
 
 输出为独立的 `drive.html`。在已安装 Python 3 的环境运行 `python3 tools/package.py`，Windows 使用 `py -3 tools/package.py`，可重建电脑和手机两份玩家 ZIP、手机单文件与 SHA-256 校验文件。构建过程使用本地素材，无需地图 API 密钥。
 
-[电脑版校验文件](release/ChaohuParty-1.1.0.zip.sha256)和[手机版校验文件](release/ChaohuParty-Mobile-1.1.0.zip.sha256)仅对应 release 目录中的同名归档。Gitee 自动生成的分支 ZIP 使用不同的顶层目录和压缩参数。
+[电脑版校验文件](release/ChaohuParty-1.1.1.zip.sha256)和[手机版校验文件](release/ChaohuParty-Mobile-1.1.1.zip.sha256)仅对应 release 目录中的同名归档。Gitee 自动生成的分支 ZIP 使用不同的顶层目录和压缩参数。
 
-`python3 -B tools/test_phone.py` 检查配对、权限、断线、换码和席位回收。装有 Python Playwright 和 Chrome 时可运行 `python3 -B tools/check-phone-play.py`，在本机回环网络联调四个手机手柄。二维码解码测试 `python3 tools/check-phone-qr.py` 还需 OpenCV 和 NumPy。
+`python3 -B tools/test_phone.py` 检查配对、权限、断线、换码和席位回收。装有 Python Playwright 和 Chrome 时可运行 `python3 -B tools/check-phone-play.py`，在本机回环网络联调四个手机手柄。运行 `python3 -B tools/check-pad-orientation.py` 检查横竖屏切换、滑动转向和多指操控。二维码解码测试 `python3 tools/check-phone-qr.py` 还需 OpenCV 和 NumPy。
 
 ## 关于场景和素材
 
