@@ -4,10 +4,12 @@
 
 ## 桌面安装版 1.1.1
 
+选对应的系统下载，先解压 ZIP，再运行里面的安装程序。两个下载分别来自 windows 和 macos 分支，仅含安装包、安装说明及 SHA-256 校验文件。Gitee 直接下载大文件可能要求登录。
+
 | 系统 | 安装包 | 如何启动 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | [安装程序 EXE，约 14.1 MiB](https://gitee.com/moffe/chaohuparty/raw/master/release/ChaohuParty-1.1.1-Windows-x64-Setup.exe) · [校验值](release/ChaohuParty-1.1.1-Windows-x64-Setup.exe.sha256) | 双击安装，从桌面或开始菜单启动 |
-| macOS 13 及以上，Apple 芯片和 Intel | [通用版 DMG，约 18.7 MiB](https://gitee.com/moffe/chaohuparty/raw/master/release/ChaohuParty-1.1.1-macOS-Universal.dmg) · [校验值](release/ChaohuParty-1.1.1-macOS-Universal.dmg.sha256) | 将「飞驰巢湖」拖进 Applications，再从应用程序启动 |
+| Windows 10 / 11 x64 | [下载 Windows 安装包 ZIP，约 14.1 MiB](https://gitee.com/moffe/chaohuparty/repository/archive/windows.zip) · [校验值](release/ChaohuParty-1.1.1-Windows-x64-Setup.exe.sha256) | 双击 EXE 安装，从桌面或开始菜单启动 |
+| macOS 13 及以上，Apple 芯片和 Intel | [下载 Mac 通用版 ZIP，约 17.7 MiB](https://gitee.com/moffe/chaohuparty/repository/archive/macos.zip) · [校验值](release/ChaohuParty-1.1.1-macOS-Universal.dmg.sha256) | 打开 DMG，将「飞驰巢湖」拖进 Applications，再从应用程序启动 |
 
 打开「飞驰巢湖」，选「本机游戏」用键盘或实体手柄玩，选「手机联机」让同一可信 Wi-Fi 下的朋友扫码。启动器内置本地服务，游戏在默认浏览器里运行，无需安装 Python。游戏期间保留启动窗口，玩完点「退出」。普通局域网使用触控，需配置体感转向时请用电脑 ZIP 版和受信任的 HTTPS。
 
