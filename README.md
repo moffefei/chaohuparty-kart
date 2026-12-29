@@ -1,8 +1,10 @@
 # 飞驰巢湖 · Chaohu Party
 
-[**下载电脑版 ZIP（约 11.1 MiB）**](https://gitee.com/moffe/chaohuparty/raw/master/release/ChaohuParty-1.0.0.zip)　·　[启动与故障排查](HELP.txt)　·　[校验文件](release/ChaohuParty-1.0.0.zip.sha256)
+[**下载电脑版 ZIP（约 11.1 MiB）**](https://gitee.com/moffe/chaohuparty/repository/archive/play.zip)　·　[启动与故障排查](HELP.txt)
 
-这是独立试玩包，不含开发工程和依赖目录。**完整解压，双击 `drive.html`。** 用新版 Chrome 或 Edge 等桌面浏览器打开。正常游玩不需要安装程序、登录账号或连接网络。不要在压缩包、聊天软件或 Gitee 的文件预览页里运行。
+这是独立试玩包，不含开发工程和依赖目录。Gitee 可能会显示「下载仓库」及图形验证，完成验证后下载的是仅供游玩的 play 分支。
+
+**完整解压，双击 `drive.html`。** 用新版 Chrome 或 Edge 等桌面浏览器打开。正常游玩不需要安装程序、登录账号或连接网络。不要在压缩包、聊天软件或 Gitee 的文件预览页里运行。
 
 ![四辆卡丁车驶上巢湖大桥](docs/bridge.jpg)
 
@@ -45,7 +47,7 @@
 3. 若提示 3D 不可用，检查浏览器图形加速，重启浏览器并更新显卡驱动。3D 赛道需要 WebGL 2。设备不支持时仍可浏览年鉴与已解锁卡牌。本机服务只解决文件打开限制。
 4. 更多方法见 [HELP.txt](HELP.txt)，包括手柄识别、声音和存档。进度保存在当前浏览器本地。换路径、端口或启动方式可能读到不同的存档。
 
-如果上面的 ZIP 链接在内置浏览器中没有开始下载，请在桌面浏览器进入 [release 目录](https://gitee.com/moffe/chaohuparty/tree/master/release)，选择 ZIP 文件并下载。也可以下载整仓压缩包，解压后直接打开根目录的 `drive.html`。
+如果在聊天软件内没有开始下载，请复制页面顶部的试玩包链接，粘贴到桌面浏览器中打开。也可以进入 [play 分支](https://gitee.com/moffe/chaohuparty/tree/play)，确认当前分支为 play，再选择下载 ZIP。
 
 ## 从源码构建
 
@@ -58,6 +60,8 @@ npm run build
 ```
 
 输出为独立的 `drive.html`。在已安装 Python 3 的环境运行 `python3 tools/package.py`，Windows 使用 `py -3 tools/package.py`，可重建玩家 ZIP 与 SHA-256 校验文件。构建过程使用本地素材，无需地图 API 密钥。
+
+[校验文件](release/ChaohuParty-1.0.0.zip.sha256)仅对应 release 目录中的同名归档。Gitee 自动生成的 play 分支 ZIP 使用不同的顶层目录和压缩参数，二者解压后文件内容相同。
 
 ## 关于场景和素材
 
