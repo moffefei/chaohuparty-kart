@@ -6,13 +6,30 @@ const localSeats=seatColors.map((_,i)=>({id:null,index:null,team:i,keyboard:fals
 let localCount=2,splitReady=false,setupFresh=true,setupReason='',padProblem=''
 let splitCard=0
 const viewKey='beiyoo.chaohu.2026.shared'
-let sharedView=localGet(viewKey)==='true'
+let sharedView=localGet(viewKey)==='true',temporarySplit=false
+function restoreShared(){
+ if(!temporarySplit)return
+ temporarySplit=false;sharedView=true
+}
+export function splitPedal(i){
+ const s=localSeats[i]
+ return s.keyboard?'按住 W 给油':s.id?.startsWith('手机')?'按住油门':s.family==='switch'?'按住 ZR':'按住 RT'
+}
+function followPack(){
+ if(!sharedView&&!temporarySplit)return
+ const spread=Math.max(...cars.map(c=>c.s))-Math.min(...cars.map(c=>c.s))
+ if(sharedView&&driveManual()&&spread>40){temporarySplit=true;sharedView=false}
+ else if(temporarySplit&&spread<=20)restoreShared()
+ else return
+ for(const c of cars){c.cockpit=false;splitNotice(c,temporarySplit?'车距过远 · 暂时分屏':'已回到一屏')}
+ mountSplitHud()
+}
 function viewButtons(){
  $('viewShared').setAttribute('aria-pressed',String(sharedView))
  $('viewMulti').setAttribute('aria-pressed',String(!sharedView))
 }
 function selectView(shared){
- sharedView=shared
+ sharedView=shared;temporarySplit=false
  if(splitBreak.open)updateSwitch()
  localSave(viewKey,shared)
  viewButtons()
@@ -57,12 +74,10 @@ function clearSeats(){
 }
 function connectedPads(){
  padProblem=''
- if(!navigator.getGamepads){padProblem='当前浏览器不支持手柄。';return []}
- try{
-  const pads=Array.from(navigator.getGamepads())
-  if(pads.some(d=>d?.connected&&d.mapping!=='standard'))padProblem='有手柄未被识别为标准布局。'
-  return pads
- }catch{padProblem='浏览器未开放手柄权限。';return []}
+ const pads=raceDevices()
+ if(!navigator.getGamepads||padBlocked)padProblem='浏览器未开放实体手柄权限。'
+ else if(pads.some(d=>d?.connected&&d.mapping!=='standard'))padProblem='有手柄未被识别为标准布局。'
+ return pads
 }
 function pollSeats(){
  const seats=activeSeats(),devices=seatDevices(seats,connectedPads())
@@ -75,12 +90,12 @@ function pollSeats(){
    s.keys={};s.prev=null;s.nav={};s.neutral=true
   }
   s.online=!!d
-  if(d){s.index=d.index;s.id=d.id;s.family=padFamily(d.id,padType.value)}
+  if(d){s.index=d.index;s.id=d.id;s.family=d.phone?'xbox':padFamily(d.id,padType.value)}
  }
  const missing=seats.filter(s=>!s.online)
  splitReady=missing.length===0
  if(lost&&splitActive&&!state.done&&!splitBreak.open)pauseSplit()
- const reason=seats.map(s=>s.keyboard?'键盘':s.online?(s.family==='switch'?'Switch':'手柄')+' '+(s.index+1):'未连接')
+ const reason=seats.map(s=>s.keyboard?'键盘':s.online?s.id.startsWith('手机')?s.id:(s.family==='switch'?'Switch':'手柄')+' '+(s.index+1):'未连接')
  const signature=JSON.stringify([reason,padProblem,splitBreak.open,splitResult.open,ready])
  if(signature!==setupReason){
   setupReason=signature
@@ -90,17 +105,18 @@ function pollSeats(){
    device.textContent=text;row.classList.toggle('online',seats[i].online)
   }
   $('splitCount').textContent='就绪 '+(seats.length-missing.length)+' / '+seats.length
-  $('splitHelp').textContent=(!splitReady?padProblem+'请在每支手柄上按一次键。':'')+
-   (sharedView&&splitReady?'一屏自动追赶。':'')+
-   (!splitReady?'':seats[0].keyboard?'P1 方向键、空格加速、F 投弹。':'肩键换车，菜单键发车。')
+  $('splitHelp').textContent=(!splitReady?padProblem+(mobilePlay&&!roomHost?'同屏需外接手柄，请按一下手柄按键。':'扫码连手机或按一下实体手柄。'):'')+
+   (sharedView&&splitReady?difficulty==='standard'?'车距超过 40 米暂时分屏。':'一屏自动追赶。':'')+
+   (!splitReady?'':difficulty==='standard'?'长按 W / ↑、RT / ZR 或手机油门给油。':'自动巡航，按 A 或空格冲刺。')
   $('splitStart').disabled=!splitReady||!ready
   $('splitStart').textContent=!ready?'正在装配赛车':splitReady?seats.length+' 人同时发车':'还需 '+missing.length+' 个手柄'
   $('splitRestart').disabled=$('splitResume').disabled=!splitReady
   if(splitBreak.open){
    const status=$('breakInfo')
    if(!splitReady)status.textContent=absent+' 手柄已断开。'+padProblem+'重新连接并按一下按键，或返回设置。'
+   else if(temporarySplit)status.textContent='临时分屏，车距缩至 20 米自动回到一屏。'
    else if($('switchView').disabled)status.textContent='相距 40 米内可切到一屏，也可重新设置。'
-   else status.textContent=(sharedView?'一屏同场，落后时自动追赶。':'分屏竞速，各自独立视角。')+'按菜单键或「继续」恢复比赛。'
+   else status.textContent=(sharedView?'一屏同场。':'分屏竞速。')+(driveManual()?'按住 W / ↑、RT / ZR 或手机油门行驶。':'自动给油。按菜单键或「继续」恢复比赛。')
   }
   $('splitAgain').textContent=splitReady?'再赛一场':'连接手柄'
  }
@@ -160,12 +176,12 @@ export function pollSplit(now,dt){
  }
  const devices=pollSeats()
  if(document.hidden||!document.hasFocus())return
- const dialog=sprintDialog.open?sprintDialog:splitSetup.open?splitSetup:splitBreak.open?splitBreak:splitResult.open?splitResult:null
+ const dialog=phoneLink.open?phoneLink:sprintDialog.open?sprintDialog:splitSetup.open?splitSetup:splitBreak.open?splitBreak:splitResult.open?splitResult:null
  let menuHandled=false
  for(const [i,s] of activeSeats().entries()){
   const device=devices[i]
   if(!device)continue
-  const p=readPad(device,s.family),prev=s.prev
+  const p=readPad(device,s.family,driveManual()),prev=s.prev
   s.prev=p
   if(!prev)continue
   const hit=k=>p[k]&&!prev[k]
@@ -189,11 +205,11 @@ export function pollSplit(now,dt){
   }
   if(hit('menu')||hit('back')){pauseSplit();return}
   if(s.neutral){
-   if(p.x||p.brake||p.gas||p.ok||p.fire||p.right)continue
+   if(p.x||p.brake||p.throttle||p.gas||p.ok||p.fire||p.right)continue
    s.neutral=false
   }
   if(!sharedView&&hit('camera'))cars[i].cockpit=!cars[i].cockpit
-  Object.assign(s.keys,{x:p.x,dx:p.dx,brake:p.brake})
+  Object.assign(s.keys,{x:p.x,dx:p.dx,brake:p.brake,throttle:p.throttle})
   if(hit('ok')||hit('gas'))s.keys.gas=true
   if(hit('fire')||hit('right'))s.keys.fire=true
  }
@@ -204,7 +220,11 @@ window.addEventListener('gamepaddisconnected',e=>{
  if(seat){seat.online=false;pauseSplit();pollSeats()}
 })
 export function splitKey(e){
- if(e.altKey||e.metaKey||e.ctrlKey||splitBreak.open||splitResult.open||state.done)return
+ if(e.altKey||e.metaKey||e.ctrlKey||splitResult.open||state.done)return
+ if(splitBreak.open){
+  if(e.code==='KeyP'&&!e.repeat)resumeSplit()
+  return
+ }
  if(e.code==='Escape'||e.code==='KeyP'){
   e.preventDefault();if(!e.repeat)pauseSplit();return
  }
@@ -225,6 +245,7 @@ function claimSplitCard(){
 function launchSplit(){
  pollSeats()
  if(!ready||!splitReady){if(splitResult.open)editSplit();return}
+ restoreShared()
  for(const d of [splitSetup,splitBreak,splitResult])if(d.open)d.close()
  clearSeats()
  resetSeason(null);resetFair(false);blockade=null;blockadeArt(null)
@@ -279,7 +300,7 @@ function resumeSplit(){
 }
 export function exitSplit(){
  const wasActive=splitActive
- splitActive=false
+ splitActive=false;restoreShared()
  for(const dialog of [sprintDialog,splitSetup,splitBreak,splitResult])if(dialog.open)dialog.close()
  if(!wasActive)return
  clearSeats();stopRadio()
@@ -308,7 +329,9 @@ export function splitTick(dt){
  if(localSeats[0].keyboard){
   inputs[0].dx=Number(held.has('1'))-Number(held.has('-1'))
   inputs[0].brake=held.has('0')
+  inputs[0].throttle=Number(keyboardPedal())
  }
+ for(const input of inputs)input.throttle=driveManual()?(input.throttle??0):undefined
  const old=state.time
  while(dt>0&&!state.done){
   const slice=Math.min(dt,1/60)
@@ -317,7 +340,7 @@ export function splitTick(dt){
   for(const k of inputs){k.gas=false;k.fire=false}
  }
  if(old<0&&Math.ceil(-old)!==Math.ceil(-state.time))fx(state.time>=0?960:450)
- draw();updateSplitHud()
+ followPack();draw();updateSplitHud()
  if(state.done)finishSplit()
 }
 function finishSplit(){

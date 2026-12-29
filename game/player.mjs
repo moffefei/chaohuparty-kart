@@ -36,7 +36,7 @@ function stopNode(){
  sourceNode.stop();sourceNode.disconnect();sourceNode=null
 }
 function radioActive(){
- return !tuner.hidden&&!document.hidden&&musicEnabled&&!book.open&&!logbook.open
+ return !tuner.hidden&&!document.hidden&&musicEnabled&&!book.open&&!logbook.open&&!pitOptions.open
 }
 async function syncRadio(){
  if(!radioActive()){stopNode();drawRadio();return}
@@ -111,5 +111,5 @@ document.addEventListener('keydown',e=>{
  }
 },true)
 document.addEventListener('visibilitychange',syncRadio)
-for(const d of [book,logbook])new MutationObserver(syncRadio).observe(d,{attributes:true,attributeFilter:['open']})
+for(const d of [book,logbook,pitOptions])new MutationObserver(syncRadio).observe(d,{attributes:true,attributeFilter:['open']})
 setInterval(()=>{if(!tuner.hidden&&!panelRadio.hidden&&sourceNode)timeRadio()},250)

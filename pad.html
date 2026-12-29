@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081e49">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>飞驰巢湖 · 手机手柄</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:white;background:#061634;--gold:#ffcf45;--navy:#081e49;--gap:clamp(8px,2vmin,16px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(150deg,#103773,#081e49 49%,#051736);overscroll-behavior:none}
+main{max-width:1100px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:var(--gap);padding:max(var(--gap),env(safe-area-inset-top)) max(var(--gap),env(safe-area-inset-right)) max(var(--gap),env(safe-area-inset-bottom)) max(var(--gap),env(safe-area-inset-left))}
+button{display:flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:14px;background:#22467b;color:#fff;font:750 clamp(14px,2.5vmin,18px)/1.3 system-ui,sans-serif;min-width:44px;min-height:44px;padding:6px 12px;cursor:pointer;box-shadow:inset 0 1px #a7d7ff50,inset 0 -3px #0003;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button:focus-visible{outline:3px solid white;outline-offset:2px}
+button:disabled{cursor:default;color:#bed0e8;background:#15325d;box-shadow:none}
+button[aria-pressed=true],.gold{background:var(--gold);color:#081e49}
+button:not(:disabled):active,.held{filter:brightness(1.24);box-shadow:inset 0 0 0 4px white,inset 0 6px 18px #06163480}
+button[data-key]{touch-action:none}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+header{display:flex;align-items:center;gap:var(--gap);min-height:44px}
+h1{font-size:clamp(20px,4.4vmin,32px);font-weight:1000;letter-spacing:-1px;transform:skewX(-10deg);margin:0 3px;line-height:1.25}
+h1:after{content:"";display:inline-block;width:.68em;height:.72em;margin-left:8px;transform:skewX(-13deg);background:repeating-linear-gradient(90deg,#ffcf45 0 20%,transparent 20% 40%)}
+#connection{display:flex;gap:8px;align-items:center;margin-left:auto}
+#phoneSeat{color:var(--navy);background:var(--gold);padding:5px 9px;border-radius:8px;font-weight:900}
+#status{color:#bcd5ff;font-weight:700;font-size:14px}
+.ready #status{color:#86f4d2}
+#status:before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;background:currentColor;border-radius:100%}
+#leave{background:transparent;box-shadow:inset 0 0 0 1px #7799c6}
+#notice{margin:auto;width:min(100%,430px);text-align:center;display:grid;gap:16px;padding:16px 8px}
+h2,p{margin:0}
+h2{font-size:25px}
+p{color:#cbddff;line-height:1.55;text-wrap:pretty}
+#retry{width:min(100%,270px);justify-self:center;min-height:52px;font-size:17px}
+#controller{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,4vw,60px);flex:1;max-height:680px;margin-block:auto}
+.side{display:grid;grid-template-rows:1fr auto;gap:var(--gap);min-width:0}
+#directions,.power,.row{display:grid;gap:var(--gap)}
+#directions{grid-template-columns:1fr minmax(54px,.9fr) 1fr;grid-template-rows:minmax(44px,.65fr) minmax(52px,1fr) minmax(44px,.65fr);align-items:stretch}
+#directions button{background:#e5f0ff;color:#0e3f91}
+#directions :is(#up,#down){background:#214983;color:#e3f0ff}
+#directions svg{width:clamp(28px,10vmin,64px);height:auto;align-self:center}
+#directions :is(#up,#down) svg{width:26px}
+#left,#right{grid-row:1/4;border-radius:clamp(16px,4vmin,32px)}
+#left{grid-column:1}#right{grid-column:3}
+#up{grid-column:2;grid-row:1}#down{grid-column:2;grid-row:3}
+#dial{display:grid;align-items:center;justify-items:center;grid-column:2;grid-row:2}
+#dial svg{width:min(96%,16vmin,120px);stroke-width:3.5;color:#bedcff}
+#dial #wheel{transform-origin:center}
+.row{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row button{padding-inline:3px}
+.modes{grid-template-columns:1.4fr 1fr}
+.power{grid-template-columns:1fr 1.25fr;grid-template-rows:minmax(56px,.75fr) minmax(72px,1fr)}
+.power button{flex-direction:column;gap:4px;font-size:clamp(17px,4.4vmin,30px);font-weight:900;border-radius:clamp(15px,4vmin,28px);padding:6px}
+.power svg{width:clamp(28px,8vmin,62px);height:auto}
+#boost span{font-size:clamp(14px,3.3vmin,22px)}
+#fire{background:#b92c32}
+#throttle{background:#0057ea;position:relative}
+#throttle.held:after{content:"";position:absolute;bottom:8px;left:12%;right:12%;height:4px;border-radius:4px;background:var(--gold);transform-origin:left;transform:scaleX(var(--pull,1))}
+#brake{background:#dceaff;color:var(--navy)}
+#hint{color:#cee3ff;text-align:center;min-height:20px;font-size:14px;line-height:1.4}
+@media(orientation:portrait),(max-width:519px){
+ #controller{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:clamp(12px,3vh,24px);max-height:960px}
+ #directions{grid-template-columns:1fr .88fr 1fr}
+ #dial svg{width:min(96%,20vmin,120px)}
+ .power{grid-template-columns:1fr 1fr}
+}
+@media(max-height:370px),(max-width:519px) and (max-height:610px){
+ :root{--gap:6px}
+ button{border-radius:10px}
+ #controller{gap:10px}
+ #directions{grid-template-rows:44px minmax(44px,1fr) 44px}
+ .power{grid-template-rows:minmax(50px,.85fr) minmax(56px,1fr)}
+ .power button{flex-direction:row;gap:6px}
+ .power svg{width:24px}
+ #hint{font-size:13px}
+}
+@media(max-width:360px){
+ h1{font-size:19px}
+ h1:after{display:none}
+ #phoneSeat{padding:4px 6px}
+ header button{padding-inline:7px}
+ #connection{gap:5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>飞驰巢湖</h1>
+<div id="connection"><b id="phoneSeat" hidden></b><span id="status" role="status">手机手柄</span></div>
+<button id="leave" hidden>断开</button>
+</header>
+<section id="notice" aria-labelledby="message">
+<h2 id="message">连接手机手柄</h2>
+<p id="detail">请将手机和电脑连到同一网络，扫描游戏里的手柄二维码。</p>
+<button id="retry" class="gold" hidden>重新连接</button>
+<noscript>请在手机浏览器中允许 JavaScript 后重新打开。</noscript>
+</section>
+<section id="controller" aria-label="驾驶控制" hidden>
+ <div class="side">
+  <div id="directions" role="group" aria-label="转向与菜单导航">
+   <button id="left" data-key="14" aria-label="向左"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+   <button id="up" data-key="12" aria-label="菜单上移"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button>
+   <div id="dial" aria-hidden="true"><svg viewBox="0 0 64 64" id="wheel"><circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="7"/><path d="m5 29 20 2m14 0 20-2M32 39v20"/><path stroke="#ffcf45" stroke-width="6" d="M27 5.5Q32 4.5 37 5.5"/></svg></div>
+   <button id="down" data-key="13" aria-label="菜单下移"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+   <button id="right" data-key="15" aria-label="向右"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <div class="row modes"><button id="motion" aria-pressed="false">体感转向</button><button id="calibrate" disabled>校准</button></div>
+ </div>
+ <div class="side">
+  <div class="power">
+   <button id="fire" data-key="2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="7"/><path d="m14 8 2-3 3 3-3 2m2-4 2-3m-3 0V2m4 5h1"/></svg>投弹</button>
+   <button id="boost" data-key="0" class="gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m9-12 6 6-6 6"/></svg><span>冲刺 / 确认</span></button>
+   <button id="brake" data-key="brake"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5m0 3h.01"/></svg>刹车</button>
+   <button id="throttle" data-key="throttle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0M12 14l5-6M4 17h16"/><circle cx="12" cy="14" r="1"/></svg>油门</button>
+  </div>
+  <div class="row">
+   <button id="back" data-key="1">返回</button><button id="view" data-key="4">视角</button><button id="skill" data-key="3">技能</button><button id="pause" data-key="9">暂停</button>
+  </div>
+ </div>
+</section>
+<p id="hint" role="status" hidden></p>
+</main>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const motion=el('motion'),calibrate=el('calibrate'),hint=el('hint')
+const controls=[...document.querySelectorAll('[data-key]')]
+const held=new Map(),taps=new Set(),pulls=new Map()
+const touchHint=window.isSecureContext?'左右键转向。按住油门加速，下滑减小油门。':'当前仅支持触控。按住油门加速，下滑减小油门。'
+let code=location.hash.slice(1),token='',seq=0,client='',generation=0,timer,connected=false,pendingJoin=false
+let tilt=0,neutral=null,tilting=false,sensorTimer,angle=null
+const key='chaohu.phone.pad'
+try{
+ const saved=JSON.parse(sessionStorage.getItem(key))
+ if(saved?.code===code){client=saved.client;token=saved.token}
+}catch{}
+function session(clear=false){
+ try{
+  if(clear)sessionStorage.removeItem(key)
+  else sessionStorage.setItem(key,JSON.stringify({client,token,code}))
+ }catch{}
+}
+function show(status,title,detail,retry=true){
+ el('status').textContent=status
+ el('message').textContent=title
+ el('detail').textContent=detail
+ el('retry').hidden=!retry
+ el('phoneSeat').hidden=el('leave').hidden=el('controller').hidden=hint.hidden=true
+ el('notice').hidden=false
+ document.body.classList.remove('ready')
+}
+function ready(seat){
+ el('phoneSeat').textContent='手柄 '+seat
+ el('status').textContent='已连接'
+ el('notice').hidden=true
+ el('phoneSeat').hidden=el('leave').hidden=el('controller').hidden=hint.hidden=false
+ document.body.classList.add('ready')
+ hint.textContent=touchHint
+}
+async function post(action,data){
+ const ctl=new AbortController()
+ const timeout=setTimeout(()=>ctl.abort(),action==='join'?3500:1000)
+ try{
+  const res=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal,mode:'same-origin'})
+  const result=await res.json()
+  if(!res.ok)throw new Error(result.error)
+  return result
+ }finally{clearTimeout(timeout)}
+}
+function beacon(action,data){
+ const body=new Blob([JSON.stringify(data)],{type:'application/json'})
+ if(!navigator.sendBeacon?.('/api/'+action,body))post(action,data).catch(()=>{})
+}
+function release(){
+ held.clear();taps.clear();pulls.clear();tilt=0
+ for(const b of controls)b.classList.remove('held')
+ el('wheel').style.transform=''
+}
+function packet(){
+ const keys=new Set([...held.values(),...taps])
+ taps.clear()
+ const x=keys.has('14')||keys.has('15')?Number(keys.has('15'))-Number(keys.has('14')):tilt
+ el('wheel').style.transform='rotate('+x*58+'deg)'
+ const throttle=pulls.size?Math.max(...Array.from(pulls.values(),p=>p.amount)):Number(keys.has('throttle'))
+ if(keys.has('throttle'))el('throttle').style.setProperty('--pull',throttle)
+ return {token,seq:++seq,x,throttle,brake:Number(keys.has('brake')),
+  buttons:[...keys].filter(k=>/^\d+$/.test(k)).map(Number)}
+}
+function stop(){
+ ++generation;clearTimeout(timer);pendingJoin=false
+ disableTilt();release()
+ if(connected)beacon('input',packet())
+ connected=false
+}
+function recover(reason){
+ stop()
+ if(reason==='code'){session(true);show('未连接','二维码已失效','请在电脑上打开手机连接，重新扫描手柄二维码。',false);return}
+ if(reason==='full'){show('房间已满','已有 4 支手机手柄','等其他手机断开后，再点重新连接。');return}
+ if(reason==='origin'||reason==='invalid'||reason==='missing'){show('未连接','连接地址不可用','请用手机浏览器打开电脑显示的手柄链接。');return}
+ if(reason==='token'){token=client='';session(true)}
+ show('重连中','正在重新连接','请保持手机和电脑在同一网络，并确认电脑端服务仍在运行。')
+ timer=setTimeout(join,1200)
+}
+async function send(version){
+ if(!connected||version!==generation||document.hidden)return
+ const start=performance.now()
+ try{await post('input',packet())}
+ catch(e){if(version===generation)recover(e.message);return}
+ if(version===generation)timer=setTimeout(()=>send(version),Math.max(0,33-(performance.now()-start)))
+}
+async function join(){
+ stop()
+ if(!code||location.protocol==='file:'){show('未连接','请扫描手柄二维码','在电脑上启动手机连接服务，用手机扫描游戏里显示的手柄二维码。',false);return}
+ if(document.hidden){pendingJoin=true;return}
+ show('连接中','正在加入比赛','请保持手机和电脑连接同一网络。',false)
+ const version=generation
+ try{
+  if(!client)client=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+  const data=await post('join',{code,client,token})
+  if(version!==generation)return
+  token=data.token;seq=0;connected=true;session()
+  ready(data.seat);send(version)
+ }catch(e){if(version===generation)recover(e.message)}
+}
+function leave(){
+ stop()
+ if(token)beacon('leave',{token})
+ session(true);client=token=''
+ show('已断开','已退出本场比赛','可以重新连接，或扫描电脑上的新二维码。')
+}
+el('leave').onclick=leave
+el('retry').onclick=join
+window.addEventListener('hashchange',()=>{leave();code=location.hash.slice(1);join()})
+function background(){
+ if(!connected)return
+ release();disableTilt()
+ beacon('input',packet())
+}
+window.addEventListener('blur',background)
+function visibility(){
+ if(document.hidden)background()
+ else if(connected){clearTimeout(timer);send(++generation)}
+ else if(pendingJoin)join()
+}
+document.addEventListener('visibilitychange',visibility)
+window.addEventListener('pagehide',background)
+window.addEventListener('pageshow',e=>{if(e.persisted)visibility()})
+function press(id,button){
+ if(!connected)return
+ const key=button.dataset.key
+ held.set(id,key);taps.add(key);button.classList.add('held')
+}
+function lift(id,button,cancel=false){
+ const key=held.get(id)
+ held.delete(id);pulls.delete(id)
+ if(cancel)taps.delete(key)
+ if(![...held.values()].includes(button.dataset.key))button.classList.remove('held')
+}
+for(const button of controls){
+ button.addEventListener('contextmenu',e=>e.preventDefault())
+ button.onpointerdown=e=>{
+  if(e.button!==0)return
+  button.setPointerCapture(e.pointerId)
+  press(e.pointerId,button)
+  if(button.id==='throttle')pulls.set(e.pointerId,{start:e.clientY,amount:1})
+ }
+ button.onpointermove=e=>{
+  const pull=pulls.get(e.pointerId)
+  if(pull)pull.amount=1-Math.min(1,Math.max(0,e.clientY-pull.start-8)/64)
+ }
+ button.onpointerup=e=>lift(e.pointerId,button)
+ button.onpointercancel=button.onlostpointercapture=e=>lift(e.pointerId,button,true)
+ button.onkeydown=e=>{
+  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)press(e.code,button)}
+ }
+ button.onkeyup=e=>lift(e.code,button)
+ button.onblur=()=>{for(const id of ['Space','Enter'])if(held.get(id)===button.dataset.key)lift(id,button,true)}
+ button.onclick=e=>{if(!e.detail&&connected)taps.add(button.dataset.key)}
+}
+function disableTilt(message=touchHint){
+ tilting=false;tilt=0;neutral=null;angle=null
+ clearTimeout(sensorTimer)
+ window.removeEventListener('deviceorientation',sense)
+ motion.setAttribute('aria-pressed','false')
+ motion.textContent='体感转向';calibrate.disabled=true
+ hint.textContent=message
+}
+function sense(event){
+ if(!tilting||!Number.isFinite(event.gamma)||!Number.isFinite(event.beta))return
+ const next=screen.orientation?.angle??window.orientation??0
+ if(angle!==next){neutral=null;angle=next}
+ const rad=Math.PI/180
+ const across=Math.sin(event.gamma*rad)*Math.cos(event.beta*rad)*Math.cos(angle*rad)+Math.sin(event.beta*rad)*Math.sin(angle*rad)
+ const rotation=Math.asin(Math.max(-1,Math.min(1,across)))/rad
+ if(neutral===null){neutral=rotation;hint.textContent='体感已校准。左右倾斜手机转向，也可按方向键。';calibrate.disabled=false}
+ const delta=rotation-neutral
+ tilt=Math.sign(delta)*Math.max(0,Math.min(1,(Math.abs(delta)-3)/24))
+ clearTimeout(sensorTimer)
+ sensorTimer=setTimeout(()=>disableTilt('未收到体感数据，请用左右键转向。'),2200)
+}
+calibrate.onclick=()=>{neutral=null;tilt=0;hint.textContent='握稳手机，正在校准。'}
+motion.onclick=async()=>{
+ if(tilting){disableTilt();return}
+ if(!window.isSecureContext){disableTilt('体感需要 HTTPS 安全连接，当前请用左右键转向。');return}
+ const sensor=window.DeviceOrientationEvent
+ if(!sensor){disableTilt('浏览器不支持体感，请用左右键转向。');return}
+ const version=generation
+ try{
+  if(sensor.requestPermission&&await sensor.requestPermission()!=='granted'){disableTilt('未获体感权限，请用左右键转向。');return}
+ }catch{disableTilt('未获体感权限，请用左右键转向。');return}
+ if(version!==generation||!connected||document.hidden)return
+ tilting=true;neutral=null
+ motion.textContent='关闭体感';motion.setAttribute('aria-pressed','true')
+ hint.textContent='握稳手机，正在校准。'
+ window.addEventListener('deviceorientation',sense)
+ sensorTimer=setTimeout(()=>disableTilt('此设备未提供体感数据，请用左右键转向。'),2200)
+}
+join()
+</script>
+</body>
+</html>

@@ -70,3 +70,62 @@ test('a kart clearing another in mid-air is not shoved sideways until landing',(
  separate([a,b])
  assert.ok(a.x<0&&b.x>.1)
 })
+test('Manual throttle scales normal cruise while automatic driving keeps the old speed',()=>{
+ for(const id of teams.keys()){
+  const [auto,half,full]=Array.from({length:3},()=>raceGrid(id,0,1)[0])
+  for(let i=0;i<300;i++){
+   moveCar(auto,0,false,1/60,30,false)
+   moveCar(half,0,false,1/60,30,false,.5)
+   moveCar(full,0,false,1/60,30,false,1)
+  }
+  assert.ok(Math.abs(auto.speed-(30+(teams[id][3]-4)*.55))<.001)
+  assert.equal(half.speed,auto.speed/2)
+  assert.equal(full.speed,auto.speed)
+  assert.equal(full.s,auto.s)
+ }
+})
+test('No pedal keeps a manual kart still even with steering, a hit or a slipstream',()=>{
+ const [driver]=raceGrid(4,0,1)
+ const {s,x}=driver
+ impact(driver,.8)
+ for(let i=0;i<180;i++)moveCar(driver,1,false,1/60,30,true,0)
+ assert.equal(driver.speed,0)
+ assert.equal(driver.s,s)
+ assert.equal(driver.x,x)
+})
+test('Coasting is gradual, braking overrides throttle and a jet, and a stopped kart can restart',()=>{
+ for(const hz of [30,60,120]){
+  const [coast,brake,jet]=raceGrid(0,0,3)
+  for(const c of [coast,brake,jet])c.speed=30
+  brake.boost=jet.boost=1.5
+  const step=()=>{
+   moveCar(coast,0,false,1/hz,30,false,0)
+   moveCar(brake,0,true,1/hz,30,false,1)
+   moveCar(jet,0,false,1/hz,30,false,0)
+  }
+  for(let i=0;i<hz;i++)step()
+  assert.ok(coast.speed>15&&coast.speed<30)
+  assert.equal(brake.speed,0)
+  assert.ok(jet.speed>40)
+  const stopped=brake.s
+  for(let i=0;i<hz*7;i++)step()
+  assert.equal(brake.s,stopped)
+  assert.equal(coast.speed,0)
+  assert.equal(jet.speed,0)
+  moveCar(brake,0,false,1/hz,30,false,1)
+  assert.ok(brake.s>stopped)
+ }
+})
+test('AI traffic can pass a parked manual kart on the ten-car grid',()=>{
+ const cars=raceGrid(0,0),player=cars[4],start=player.s,shots=[]
+ for(let i=0;i<300;i++){
+  for(const c of cars){
+   if(c===player)moveCar(c,0,false,1/60,30,false,0)
+   else moveCar(c,driveAI(c,cars,[],shots,i/60,1/60,()=>.5),false,1/60,30,false)
+  }
+  separate(cars)
+ }
+ assert.equal(player.s,start)
+ assert.equal(player.speed,0)
+ assert.ok(cars.every(c=>c===player||c.s>start+50))
+})

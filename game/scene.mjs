@@ -86,7 +86,7 @@ function landscape(){
  sun.shadow.camera.updateProjectionMatrix()
  sun.shadow.normalBias=.04;sun.shadow.bias=-.00024;sun.shadow.radius=2.2
  world.add(sun,sun.target)
- renderer.shadowMap.enabled=true
+ renderer.shadowMap.enabled=!mobilePlay
  renderer.shadowMap.type=T.PCFShadowMap
  sky=group(world)
  const cylinderSky=new T.CylinderGeometry(460,460,543,128,1,true)
@@ -430,11 +430,14 @@ function renderRaceView(driver,shared=false){
  try{renderer.render(world,camera)}
  finally{kart.visible=true;world.fog.density=density}
 }
+const mobilePlay=document.documentElement.hasAttribute('data-mobile')||location.pathname.endsWith('/mobile.html')||matchMedia('(pointer:coarse)').matches
+if(mobilePlay)document.documentElement.setAttribute('data-mobile','1')
 function scenePixelRatio(w,h){
+ if(mobilePlay)return Math.min(devicePixelRatio,1.25,Math.sqrt(850000/(w*h)))
  return kart&&splitActive?Math.min(devicePixelRatio,1.4,Math.sqrt(1400000/(w*h))):Math.min(devicePixelRatio,1.75,Math.sqrt(2200000/(w*h)))
 }
 export async function initScene(){
- renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
+ renderer=new T.WebGLRenderer({canvas,antialias:!mobilePlay,alpha:false,powerPreference:'high-performance'})
  function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight
   renderer.setPixelRatio(scenePixelRatio(w,h))

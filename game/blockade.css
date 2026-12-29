@@ -13,7 +13,7 @@
 #banIcon{background:white;border-radius:11px;padding:5px;display:flex}
 #banIcon img{width:33px;height:33px}
 #banSignal i{position:absolute;left:0;bottom:0;width:100%;transform:scaleX(var(--remain));transform-origin:left;height:4px;background:var(--tone)}
-.lockedOut #weapons button,.lockedOut #ability:disabled{border:1px solid #ff894e;background:#79251f;color:white}
+.lockedOut #weapons button:disabled,.lockedOut #ability:disabled{border:1px solid #ff894e;background:#79251f;color:white}
 @media(max-width:950px){
  #banSignal{gap:7px;padding:6px 10px 8px}
  #banSignal strong,#banSignal span{font-size:14px}

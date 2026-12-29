@@ -68,7 +68,7 @@ export function leaveSplitView(){
  sharedRig=null
  block=-1
  for(const {p} of chunks)p.visible=true
- renderer.shadowMap.enabled=true
+ renderer.shadowMap.enabled=!mobilePlay
  const {x:w,y:h}=renderer.getSize(splitBufferSize)
  if(w&&h&&!renderer.getContext().isContextLost())renderer.setPixelRatio(scenePixelRatio(w,h))
  chooseLivery()

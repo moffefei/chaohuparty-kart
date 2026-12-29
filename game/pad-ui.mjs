@@ -1,6 +1,6 @@
 // One local player. All menu actions operate the same controls as touch
 // and keyboard. Analogue steering stays separate from the keyboard set.
-const padInput={index:null,id:'',family:'xbox',prev:null,nav:{},x:0,brake:false,used:false,neutral:true,heldLane:null}
+const padInput={index:null,id:'',family:'xbox',prev:null,nav:{},x:0,throttle:0,brake:false,used:false,neutral:true,heldLane:null}
 const layoutKey='beiyoo.chaohu.2026.controller'
 const padType=$('padType')
 try{
@@ -16,15 +16,20 @@ function describePad(){
  const {name,start,aux,left,right,lt,rt,fire,gear}=padLabels()
  const attached=padInput.index!==null
  $('padStatus').hidden=!attached
+ if(padInput.id.startsWith('手机')){
+  $('padStatus').textContent=padInput.id+' 已连接'
+  $('padHelp').textContent='手机手柄已连接。方向键选车，冲刺键确认，暂停键发车或暂停，返回键退出。'
+  return
+ }
  $('padStatus').textContent=name+' · A 确认 · '+start+' 发车'
- $('padHelp').textContent=(attached?'已连接 '+name:'未连接 · '+name+' 布局')+'　'+start+' 发车或暂停，'+left+' 切视角，'+lt+' 刹车，A 或 '+rt+' 起步和加速，'+fire+' 或 '+right+' 投弹，'+gear+' 释放技能。休闲骑行用 A 按铃，'+right+' 换速度，'+aux+' 看图鉴。'
+ $('padHelp').textContent=(attached?'已连接 '+name:'未连接 · '+name+' 布局')+'　'+start+' 发车或暂停，'+left+' 切视角，'+lt+' 刹车，标准档按住 '+rt+' 给油，A 起步和冲刺，'+fire+' 或 '+right+' 投弹，'+gear+' 释放技能。休闲骑行用 A 按铃，'+right+' 换速度，'+aux+' 看图鉴。'
 }
 function clearPad(){
- Object.assign(padInput,{x:0,brake:false,neutral:true,heldLane:null,prev:null,nav:{}})
+ Object.assign(padInput,{x:0,throttle:0,brake:false,neutral:true,heldLane:null,prev:null,nav:{}})
 }
 padType.onchange=()=>{
  localSave(layoutKey,padType.value)
- padInput.family=padFamily(padInput.id,padType.value)
+ padInput.family=padInput.id.startsWith('手机')?'xbox':padFamily(padInput.id,padType.value)
  clearPad();describePad()
 }
 function dropPad(index){
@@ -111,17 +116,17 @@ function padMenu(dialog,p,hit,now,dt){
 }
 function padDrive(p,hit){
  const d=padInput
- if(hit('menu')||hit('back')){clearPad();pause();return}
+ if(hit('menu')||hit('back')){clearPad();openOptions();return}
  if(hit('camera'))chooseCamera()
  if(hit('fire')||hit('right'))throwToken()
  if(hit('gear'))buttonE.click()
  if(hit('gas')||hit('ok'))boost()
  if(hit('view')){$('sound').click();return}
  if(d.neutral){
-  if(!p.x&&!p.brake)d.neutral=false
+  if(!p.x&&!p.brake&&!p.throttle)d.neutral=false
   else return
  }
- d.x=p.x;d.brake=p.brake
+ d.x=p.x;d.brake=p.brake;d.throttle=p.throttle
  if(d.heldLane&&p.dx!==d.heldLane.dir){
   const {dir,x,time}=d.heldLane
   if(!p.dx&&state.time>=time&&state.time-time<.19)state.nudge=lanes[bound(lane(x)+dir,0,2)]
@@ -138,14 +143,10 @@ function padCruise(hit){
  else if(hit('fire'))$('express').click()
  else if(hit('ok'))$(journey.paused||journey.finished?'rest':tripChoice.ride===3?'ring':'pace').click()
 }
-let padBlocked=false
+export let padBlocked=false
 export function pollController(now,dt){
- if(padBlocked||!navigator.getGamepads||document.hidden||!document.hasFocus())return
- let devices
- try{devices=navigator.getGamepads()}catch{
-  if(padInput.index!==null)dropPad(padInput.index)
-  padBlocked=true;$('padHelp').textContent='浏览器未开放手柄权限。仍可用键盘或触屏。';return
- }
+ if(document.hidden||!document.hasFocus())return
+ const devices=raceDevices()
  const d=padInput
  const supported=o=>o?.connected&&o.mapping==='standard'
  let device=devices[d.index]
@@ -160,21 +161,21 @@ export function pollController(now,dt){
    return
   }
   d.unsupported=false
-  d.index=device.index;d.id=device.id;d.family=padFamily(device.id,padType.value)
+  d.index=device.index;d.id=device.id;d.family=device.phone?'xbox':padFamily(device.id,padType.value)
   describePad()
   if(!onTrip&&!state.running&&!document.querySelector('dialog[open]'))padFocus($('teams').children[chosen])
  }
- const p=readPad(device,d.family),prev=d.prev
+ const p=readPad(device,d.family,driveManual()),prev=d.prev
  d.prev=p
  if(!prev)return // do not act on the button that made the controller visible
  const hit=k=>p[k]&&!prev[k]
- if(p.dir||p.x||p.brake||p.scroll||['ok','back','fire','gear','right','camera','view','menu','gas'].some(hit))d.used=true
- if(!d.used)return
- const dialog=sprintDialog.open?sprintDialog:book.open?book:logbook.open?logbook:shelf.open?shelf:roster.open?roster:manual.open?manual:result.open?result:null
+ if(p.dir||p.x||p.brake||p.throttle||p.scroll||['ok','back','fire','gear','right','camera','view','menu','gas'].some(hit))d.used=true
+ if(!d.used){if(!p.x&&!p.throttle&&!p.brake)d.neutral=false;return}
+ const dialog=phoneLink.open?phoneLink:sprintDialog.open?sprintDialog:book.open?book:logbook.open?logbook:shelf.open?shelf:roster.open?roster:manual.open?manual:pitOptions.open?pitOptions:result.open?result:null
  if(!dialog&&onTrip&&journey)padCruise(hit)
  else if(!dialog&&!onTrip&&state.running&&!state.done)padDrive(p,hit)
  else{
-  d.x=0;d.brake=false;d.heldLane=null;d.neutral=true
+  d.x=0;d.throttle=0;d.brake=false;d.heldLane=null;d.neutral=true
   padMenu(dialog,p,hit,now,dt)
  }
 }

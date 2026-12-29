@@ -70,6 +70,44 @@ test('Switch and Xbox keep A for confirmation; analogue dead zone ignores drift'
   assert(read().back&&!read().ok&&read().x===-1)
  }
 })
+test('Manual RT/ZR delivers continuous throttle while A still activates launch and boost',()=>{
+ for(const family of ['xbox','switch']){
+  const buttons=Array.from({length:17},()=>({value:0,pressed:false}))
+  const device={axes:[.6,0],buttons},confirm=family==='switch'?1:0
+  const read=()=>readPad(device,family,true)
+  for(const value of [0,.2,.5,.71,1,.23,0]){
+   buttons[7]={value,pressed:value>.5}
+   const input=read()
+   assert.equal(input.throttle,value)
+   assert.equal(input.gas,false)
+   assert.equal(input.ok,false)
+   assert.equal(input.x,stickValue(.6))
+  }
+  buttons[7]={value:.65,pressed:true}
+  buttons[confirm].pressed=true
+  buttons[6].value=.3
+  const input=read()
+  assert.equal(input.throttle,.65)
+  assert.ok(input.ok&&input.brake&&!input.gas)
+  buttons[7]={pressed:true}
+  assert.equal(read().throttle,1)
+  buttons[7]={value:NaN}
+  assert.equal(read().throttle,0)
+  buttons[7]={value:1.2}
+  assert.equal(read().throttle,1)
+  buttons[7]=undefined
+  assert.equal(read().throttle,0)
+ }
+})
+test('Automatic throttle preserves the existing RT/ZR boost threshold and digital press',()=>{
+ for(const [trigger,active] of [[{value:.5},false],[{value:.51},true],[{pressed:true},true],[{value:0},false]]){
+  const device={axes:[],buttons:{7:trigger}}
+  const input=readPad(device,'xbox')
+  assert.deepEqual(input,readPad(device,'xbox',false))
+  assert.equal(input.throttle,0)
+  assert.equal(input.gas,active)
+ }
+})
 test('Stick menu repeat waits, resets on release and reverses immediately',()=>{
  const nav={}
  assert(repeatDirection(nav,'right',0))
@@ -78,4 +116,18 @@ test('Stick menu repeat waits, resets on release and reverses immediately',()=>{
  assert(repeatDirection(nav,'left',350))
  assert(!repeatDirection(nav,'',360))
  assert(repeatDirection(nav,'left',365))
+})
+
+test('a phone accelerator controls pace and never doubles as the boost key',()=>{
+ const phone={phone:true,axes:[0,0],buttons:Array.from({length:17},()=>({value:0}))}
+ phone.buttons[7].value=.82
+ for(const manual of [false,true]){
+  const p=readPad(phone,'xbox',manual)
+  assert.equal(p.throttle,manual?.82:0)
+  assert.equal(p.gas,false)
+  assert.equal(p.ok,false)
+  phone.buttons[0].value=1
+  assert.equal(readPad(phone,'xbox',manual).ok,true)
+  phone.buttons[0].value=0
+ }
 })

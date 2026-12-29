@@ -1,0 +1,145 @@
+.difficulty{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;border-radius:13px;background:#092857}
+.difficulty button{min-width:0;min-height:44px;font-weight:750;font-size:clamp(13px,1.2vw,16px);gap:4px;background:transparent;color:white;border-radius:10px;padding:0 3px;box-shadow:none;white-space:nowrap}
+.difficulty button[aria-pressed=true]{color:#081e49;background:#ffcf45}
+.difficulty button[aria-pressed=true]:before{content:'✓';font-weight:950}
+#garagePhone{color:#fff;background:#081e49e8;font-size:15px;min-height:44px}
+#garagePhone svg{width:17px}
+#garageLinks{position:absolute;top:var(--top);right:var(--pad);display:flex;gap:8px}
+#garageLinks #library{position:static}
+#padStatus{right:var(--pad);top:calc(var(--top) + 54px);min-height:32px;font-size:13px}
+#lobby .panel{gap:clamp(8px,1.4vh,18px)}
+#pitOptions,#phoneLink{background:#f0f5ff;color:#081e49;padding:clamp(14px,2.3vw,26px);width:min(468px,95vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#pitOptions .pitHead,#phoneLink .pitHead{margin-bottom:10px}
+#pitRace{font-size:15px;font-weight:750;color:#335477;margin-bottom:16px}
+#pitOptions p,#phoneLink p,#phoneLink li{font-size:15px;line-height:1.6;margin:10px 0;color:#27466e}
+.pitGrid,.phoneCodes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pitOptions button,#phoneLink button,#splitTools button,#splitBreak button{font-size:15px;min-height:44px;padding-inline:10px;border-radius:11px;box-shadow:none}
+#pitOptions .difficulty button,#splitBreak .difficulty button{font-size:clamp(13px,2.9vw,15px);padding-inline:1px}
+#pitOptions .pitGrid button,#pitOptions [data-phone],#splitTools [data-phone],#splitBreak [data-phone],.roomActions button{background:#fff;color:#0b3975;border:1px solid #bdd1ee}
+#pitOptions .pitGrid [aria-pressed=true]{color:#05499d;background:#deebff;border-color:#9abff6}
+#pitOptions #pitResume{background:#0062ff;color:#fff;padding-inline:16px}
+#pitOptions [data-phone]{margin-top:10px;width:100%}
+#pitOptions .pitBottom{border-top:1px solid #c4d3eb;margin-top:16px;padding-top:16px}
+#splitBreak .difficulty,#splitSetup .difficulty{margin:10px 0}
+#splitBreak [data-phone]{width:100%;margin-bottom:16px}
+#splitTools{flex-wrap:wrap;gap:5px}
+#splitTools button,#splitCount{font-size:14px}
+#phoneLink{width:min(628px,95vw)}
+#phoneLink h2{font-size:19px;margin:0;line-height:1.5}
+#phoneLink ol{padding-left:23px}
+#phoneLink code,#phoneLink a{overflow-wrap:anywhere}
+.phoneCodes section{background:white;border-radius:16px;text-align:center;padding:12px 8px;min-width:0}
+#phoneLink .phoneCodes p{font-size:14px;margin:3px 0}
+.phoneCodes img{display:block;width:min(220px,100%);aspect-ratio:1;margin:auto}
+.phoneCodes a{color:#064eab;display:flex;align-items:center;justify-content:center;font-size:13px;min-height:44px;user-select:text}
+.roomActions{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+#phoneLink .roomTip{margin:14px 0 0;font-size:14px}
+#phoneLink #roomError{color:#9c3700}
+#pedal{display:none;color:#08204e;background:#ffcf45;box-shadow:0 4px #b66a0e;min-width:64px;font-size:16px;font-weight:900}
+#steer button,#weapons button{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#pedal:active{background:#76ffde}
+@media(pointer:coarse),(max-width:850px){#weapons #pedal{display:flex}}
+@media(max-aspect-ratio:11/10) and (min-height:501px){
+ #garageLinks{right:11px;top:52px;gap:6px}
+ #garagePhone{font-size:13px;padding:0 10px;gap:3px}
+ #padStatus{left:10px;right:auto;top:52px;padding:0 6px;min-height:44px;font-size:12px}
+ #lobby .panel{gap:8px}
+}
+@media(max-width:510px){
+ .phoneCodes{grid-template-columns:1fr}
+ #garagePhone svg{display:none}
+ #pitOptions .difficulty button,#splitBreak .difficulty button,.difficulty button{font-size:13px}
+ #pitOptions button,#splitBreak button{padding-inline:5px}
+ #padStatus{font-size:11px;max-width:calc(100vw - 209px);line-height:1.4}
+ #splitTools button{padding-inline:5px}
+ #splitCount{font-size:13px}
+ main.manualDrive #weapons{gap:4px}
+ main.manualDrive #weapons button{padding-inline:3px;min-width:52px}
+ main.manualDrive #weapons #fire svg{display:none}
+ main.manualDrive #steer button{width:clamp(44px,11.6vw,55px);min-width:44px}
+}
+@media(max-width:369px){
+ .difficulty button,#pitOptions .difficulty button,#splitBreak .difficulty button{font-size:12px;gap:2px}
+}
+@media(orientation:landscape) and (max-height:610px){
+ #lobby .panel{gap:5px;padding-block:6px}
+ #garagePhone{font-size:13px;padding-inline:8px}
+}
+/* On a phone running its own race the controller belongs to a separate host. */
+html[data-mobile]:not(.roomHost) [data-phone]{display:none}
+html[data-mobile] main.running:not(.splitting):not(.travelling) #steer{display:flex}
+html[data-mobile] #weapons #pedal{display:flex}
+@media(orientation:landscape) and (max-height:420px){
+ #lobby .panel{position:static;gap:4px}
+ #lobby .panel:before,#lobby .panel:after{right:calc(100% - var(--board) - 18px)}
+ #lobby .sponsor{display:none}
+ #lobby #garageDifficulty{position:absolute;left:calc(var(--board) + 7%);right:2%;bottom:calc(3% + 65px);z-index:1}
+ #lobby #garageDifficulty button{font-size:13px}
+ #lobby:has(#pickSprint:not([hidden])) #garageLinks{top:calc(var(--top) + 50px)}
+ #lobby:has(#pickSprint:not([hidden])) #padStatus{top:calc(var(--top) + 99px)}
+ #lobby #showcar{top:16%;bottom:33%}
+ #lobby:has(#pickSprint:not([hidden])) #showcar{bottom:33%}
+ #lobby #spec{bottom:2%;right:2%;padding-block:5px}
+}
+@media(orientation:landscape) and (max-height:355px){
+ #lobby .panel{gap:3px;padding-block:4px}
+ #lobby #garageDifficulty button{font-size:12px;gap:2px}
+ #lobby #garageDifficulty{bottom:calc(2% + 56px)}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:550px){
+ #pitOptions[open]{display:grid;width:min(740px,96vw);grid-template-columns:1.1fr 1fr;gap:8px 16px;align-items:center}
+ #pitOptions .pitHead,#pitRace,#pitHint,#pitOptions .pitBottom,#pitOptions [data-phone]{margin:0}
+ #pitOptions .pitHead,#pitRace,#pitDifficulty,#pitHint{grid-column:1}
+ #pitOptions .pitGrid{grid-column:2;grid-row:1/3;gap:8px}
+ #pitOptions [data-phone]{grid-column:2;grid-row:3}
+ #pitOptions .pitBottom{grid-row:4;padding-top:8px}
+ #pitOptions .difficulty button{font-size:13px}
+ #pitOptions #pitHint,#pitRace{font-size:14px}
+ #pitOptions #pitHint{margin:0}
+ html[data-mobile] #pitOptions .pitBottom{grid-row:3/5;align-self:start}
+}
+@media(orientation:landscape) and (pointer:coarse){
+ #game #steer{left:max(var(--pad),env(safe-area-inset-left))}
+ #game #weapons{right:max(var(--pad),env(safe-area-inset-right))}
+}
+@media(max-aspect-ratio:11/10) and (min-height:501px){
+ #lobby .panel,#lobby #spec{flex-shrink:0}
+}
+@media(max-height:620px) and (orientation:portrait){
+ #lobby .panel,#lobby:has(#pickSprint:not([hidden])) .panel{gap:5px;padding-block:7px 10px}
+ #lobby #teams{gap:5px}
+ #lobby #teams button{min-height:44px;height:44px;padding-block:2px}
+ #lobby #teams img{width:23px}
+ #lobby #showcar{min-height:76px;margin-bottom:0}
+ #lobby #spec{padding-block:3px}
+ #lobby #start{height:44px}
+ #lobby .modes button{min-height:44px}
+ #lobby .modes{padding:2px}
+}
+@media(max-width:369px){
+ main.manualDrive #weapons #fire{position:static;min-width:44px}
+ main.manualDrive #weapons #fire span{font-size:0;white-space:normal}
+ main.manualDrive #weapons #fire span:after{content:attr(data-compact);white-space:pre-line;line-height:1.24;font-size:12px;display:block}
+ main.manualDrive #weapons #power{min-width:46px;width:46px;font-size:12px;padding:0 3px;line-height:1.25}
+ main.manualDrive #weapons #pedal{min-width:44px;font-size:14px}
+ main.manualDrive #weapons{gap:3px;right:8px}
+ main.manualDrive #steer{gap:3px;left:8px}
+}
+@media(max-height:520px) and (orientation:landscape) and (max-width:740px){
+ #game.running #bottom{bottom:calc(var(--bot) + 61px);left:50%;right:auto;transform:translateX(-50%)}
+ #game.running #msg{font-size:12px;padding:5px 8px;max-width:44vw}
+}
+@media(orientation:portrait) and (max-height:600px){
+ #lobby:has(#pickSprint:not([hidden])) #spec{display:none}
+ #lobby:has(#pickSprint:not([hidden])) #showcar{min-height:76px;margin-top:48px}
+}
+#phoneRoom.offlineTrack section:first-child,#phoneRoom.offlineTrack .roomActions{display:none}
+#phoneRoom.offlineTrack .phoneCodes{grid-template-columns:1fr}
+#phoneRoom.offlineTrack ~ .roomTip{display:none}
+@media(orientation:landscape) and (max-height:520px) and (min-width:540px){
+ #game.running:not(.splitting):not(.travelling) #hud{display:flex;gap:4px;align-items:baseline;left:calc(var(--pad) + 51px);bottom:calc(var(--bot) + 61px);background:#081e49e8;border-radius:11px;padding:6px 10px;pointer-events:none}
+ #hud #velocity{display:block;font-size:21px}
+ #game #hud em{display:block;font-size:12px}
+ #hud #boxtally{display:none}
+}
+#weapons #pedal.pressed{background:#76ffde;color:#092857;box-shadow:0 3px #006451}

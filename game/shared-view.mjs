@@ -127,7 +127,7 @@ export function sharedInfo(order){
   set(p.rank,'第 '+(order.indexOf(c)+1)+' 名')
   const speed=Math.round(c.speed*3.6)
   set(p.info,c.finish?c.clock.toFixed(2)+' 秒':c.coins+' 币 · 弹 '+c.bomb)
-  const note=c.finish?'已冲线':t<c.until?c.notice:t<0?t>=-1?'现在点火':'准备':c.catching?'追赶中':c.boost>0?'冲刺中':c.shield>0?'护盾 '+Math.ceil(c.shield)+'s':''
+  const note=c.finish?'已冲线':t<c.until?c.notice:t<0?t>=-1?'现在点火':'准备':driveManual()&&c.speed<.3?splitPedal(i):c.catching?'追赶中':c.boost>0?'冲刺中':c.shield>0?'护盾 '+Math.ceil(c.shield)+'s':''
   const compact=innerWidth<=430&&note.length>6?note.split(' · ').at(-1):note
   set(p.note,compact||speed+' km/h')
  }

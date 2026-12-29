@@ -96,7 +96,7 @@ function mountGarage(){
  selectTeam(chosen);mode('season')
 }
 function lapKey(){
- return 'beiyoo.chaohu.2026.solo.fair.'+(annual?'season':tour?'tour':'stage-'+startAt)
+ return 'beiyoo.chaohu.2026.solo.fair.'+(annual?'season':tour?'tour':'stage-'+startAt)+(driveManual()?'.manual':'')
 }
 function soloBest(){
  const key=lapKey()
@@ -104,6 +104,7 @@ function soloBest(){
  return Number.isFinite(best)&&best>0?best:Infinity
 }
 export function recordSolo(clock){
+ if(mixedRun)return '途中更改难度 · 本局不计纪录'
  const best=soloBest()
  if(clock.toFixed(2)===best.toFixed(2))return '追平个人纪录 '+clock.toFixed(2)+' 秒'
  if(clock<best){

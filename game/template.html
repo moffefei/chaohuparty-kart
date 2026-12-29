@@ -129,7 +129,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 #bootTrouble a,#webglHelp button{display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;margin-top:16px;text-decoration:none;border-radius:12px;color:#142338;background:#ffda89;font-weight:800}
 #bootTrouble code{color:#fce4b8;overflow-wrap:anywhere}
 #webglHelp{width:100%;max-width:none;height:100dvh;max-height:none;border:none;border-radius:0;margin:0}
-#webglHelp:not([open]){display:none}
+#webglHelp:not([open]),html[data-mobile] #bootTrouble .desktopHelp,html[data-mobile] #webglHelp .desktopHelp,html:not([data-mobile]) .mobileHelp{display:none}
 
 </style></head>
 <body>
@@ -152,6 +152,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
   <button id="editGrid" aria-haspopup="dialog" aria-controls="roster">选对手 <span aria-hidden="true">›</span></button>
  </div>
  <div class="fieldRow" id="relayRow" hidden><strong>轮流开</strong><div id="relaySize" role="group" aria-label="接力人数"><button>2 人</button><button>3 人</button><button>4 人</button></div><button id="assist" aria-pressed="true">辅助开</button></div>
+ <div class="difficulty" id="garageDifficulty" role="group" aria-label="比赛难度"></div>
  <div class="modes" role="group" aria-label="赛程选择"><button id="season" aria-pressed="true" aria-label="年度进化">年度<span>进化</span></button><button id="dash" aria-pressed="false" aria-label="单站冲刺">单站<span>冲刺</span></button><button id="tour" aria-pressed="false" aria-label="环湖十站"><span>环湖</span>十站</button><button id="family" aria-pressed="false" aria-label="家庭接力"><span>家庭</span>接力</button><button id="openSplit" aria-haspopup="dialog" aria-label="同屏竞速" aria-controls="splitSetup">同屏<span>竞速</span></button></div>
  <button class="routeButton" id="pickSprint" aria-haspopup="dialog" aria-controls="sprintDialog" hidden><b></b><span></span><small></small></button>
  <div class="launch"><button id="start" hidden><span id="startText">开始竞速</span> <span>➜</span></button><a id="travelLink" href="#travel">休闲骑行</a><button id="guide">玩法</button></div>
@@ -159,6 +160,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 </div>
 <div id="spec"><div class="teamTitle"><img id="teamIcon" alt=""><b id="teamName"></b><span id="serial"></span></div><div id="stats"></div></div>
 <nav id="garageLinks" aria-label="更多玩法">
+<button id="garagePhone" data-phone aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg>手机畅玩</button>
 <button id="library">我的卡牌 <span id="stampCount">0/99</span></button></nav>
 </section>
 <div id="bar"><b id="prog"></b></div>
@@ -167,7 +169,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <button id="wallet" class="score" aria-label="算力币及规则"><i class="coin"></i><span id="cash">0</span></button>
 <button id="cam" aria-label="切换驾驶视角" title="切换视角 C"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <button id="sound" aria-label="关闭音效" title="引擎和道具音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="wave" d="M16 8q4 4 0 8M19 5q6 7 0 14"/></svg></button>
-<button id="pause" aria-label="暂停并阅读 AI 年鉴" title="暂停阅读 P"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>
+<button id="pause" aria-label="暂停与选项" title="暂停与选项 P"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>
 </div></div>
 <div id="info"><div id="rank"><b id="position"></b><span id="fieldTotal"></span></div><strong id="name">飞驰巢湖</strong><small id="intro">环湖十站 · 离线版</small>
 <button id="stage">01 / 10　合肥滨湖 ›</button>
@@ -185,7 +187,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 </aside>
 <div id="count" hidden></div><div id="startLight" hidden></div><div id="warning" hidden>Token 来袭 · 换道！</div>
 <button hidden id="ability" disabled title="释放已装配的进化技能 E"><span id="eKey">E</span><span id="eAction"></span><span id="eCells" aria-hidden="true"><i></i><i></i><i></i></span></button>
-<div id="weapons"><button id="fire" title="投掷 Token 炸弹 F"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="15" cy="22" r="11" fill="#192441" stroke="white"/><path d="M19 11l3-5 4 2 3-4 M29 1v6m-3-3h6" stroke="white"/><path d="M11 18h8m-4 0v9" stroke="#ffda3b" stroke-width="3"/></svg><span id="ammo"></span></button><button id="power" hidden>加速</button></div><div id="wait">正在装配赛车…</div>
+<div id="weapons"><button id="fire" title="投掷 Token 炸弹 F"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="15" cy="22" r="11" fill="#192441" stroke="white"/><path d="M19 11l3-5 4 2 3-4 M29 1v6m-3-3h6" stroke="white"/><path d="M11 18h8m-4 0v9" stroke="#ffda3b" stroke-width="3"/></svg><span id="ammo"></span></button><button id="power" hidden>加速</button><button id="pedal" data-go="pedal" hidden>油门</button></div><div id="wait">正在装配赛车…</div>
 <button id="fallbackShelf">我的卡牌</button>
 <a id="travelReading" href="#travel">模型图鉴</a>
 @@trip@@
@@ -197,17 +199,19 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <aside id="bootTrouble" aria-live="polite" aria-labelledby="bootHeading">
 <section>
 <h2 id="bootHeading">请用浏览器打开游戏</h2>
-<p id="bootMessage">此页面需要 JavaScript。请先完整解压文件夹，再用桌面版 Chrome 或 Edge 打开 <code>drive.html</code>。</p>
-<p>如果仍然停在这里，请打开同目录的 <code>HELP.txt</code>，按说明启动本机服务。</p>
-<a href="HELP.txt">查看启动说明</a>
+<p id="bootMessage">此页面需要 JavaScript。请先完整解压文件夹，用 Chrome、Edge 或 Safari 打开游戏文件。</p>
+<p class="desktopHelp">如果仍然停在这里，请打开同目录的 <code>HELP.txt</code>，按说明启动本机服务。</p>
+<p class="mobileHelp">请用手机浏览器打开，避开聊天软件和文件预览。也可在电脑试玩包启动手机联机，再用手机扫码直玩。</p>
+<a class="desktopHelp" href="HELP.txt">查看启动说明</a>
 </section>
 </aside>
 <script>document.getElementById('bootTrouble').hidden=true</script>
 <dialog id="webglHelp" aria-labelledby="webglHeading">
 <section>
 <h2 id="webglHeading">暂时无法启动 3D 赛道</h2>
-<p>请用新版 Chrome 或 Edge 打开，检查浏览器的图形加速设置，重启浏览器后再试。</p>
-<p>如果设备不支持 WebGL 2，可以继续浏览年鉴和已解锁的卡牌。更多方法见解压目录的 HELP.txt。</p>
+<p class="mobileHelp">请用新版 Safari 或 Chrome 打开，关闭占用资源的页面再试。设备需要支持 WebGL 2。你也可以继续翻阅年鉴和已解锁的卡牌。</p>
+<p class="desktopHelp">请用新版 Chrome 或 Edge 打开，检查浏览器的图形加速设置，重启浏览器后再试。</p>
+<p class="desktopHelp">如果设备不支持 WebGL 2，可以继续浏览年鉴和已解锁的卡牌。更多方法见解压目录的 HELP.txt。</p>
 <button type="button" autofocus>进入阅读模式</button>
 </section>
 </dialog>
@@ -224,6 +228,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <div id="collection"></div><div id="noMatches" hidden><p></p><button id="clearFilters">查看全集</button></div>
 <div id="carryInfo"></div>
 </dialog>
+@@options@@
 <dialog id="sprintDialog" class="pitModal" aria-labelledby="sprintHeading">
  <form class="pitHead" method="dialog"><h1 id="sprintHeading">选择赛段 <small id="lapDistance"></small></h1><button>取消</button></form>
  <div id="sprintList" role="group" aria-label="环湖十段"></div>
@@ -231,18 +236,21 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <dialog id="splitSetup" class="pitModal" aria-labelledby="splitTitle">
  <div class="pitHead"><h1 id="splitTitle">同屏竞速</h1>
  <div id="viewMode" role="group" aria-label="比赛画面">
-  <button id="viewShared" aria-pressed="false" title="所有赛车共用一个跟随镜头，落后时自动追赶"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/></svg>一屏<span>同场</span></button>
+  <button id="viewShared" aria-pressed="false" title="所有赛车共用一个跟随镜头，低难度自动追赶，标准难度车距过远暂时分屏"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/></svg>一屏<span>同场</span></button>
   <button id="viewMulti" aria-pressed="true" title="每人单独一个视角"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M2 12h20"/></svg>分屏<span>竞速</span></button>
  </div><button id="cancelSplit">取消</button></div>
  <div id="splitConfig"><div role="group" aria-label="同屏人数" id="splitSize"><button>2 人</button><button>3 人</button><button>4 人</button></div>
  <button class="routeButton" id="splitRoute" aria-haspopup="dialog" aria-controls="sprintDialog"><b></b><span></span><small></small></button></div>
+ <div class="difficulty" role="group" aria-label="比赛难度"></div>
  <div id="splitDrivers"></div>
- <div id="splitTools"><button id="keyboardSeat" aria-pressed="false">P1 用键盘</button><strong id="splitCount" role="status"></strong></div>
+ <div id="splitTools"><button id="keyboardSeat" aria-pressed="false">P1 用键盘</button><button data-phone aria-haspopup="dialog">手机手柄</button><strong id="splitCount" role="status"></strong></div>
  <p id="splitHelp">每人按一下手柄按键。用左右肩键换车，按菜单键一起出发。</p>
  <button id="splitStart" class="primary" disabled>开始同屏竞速</button>
 </dialog>
 <dialog id="splitBreak" class="pitModal" aria-labelledby="breakTitle">
  <div class="pitHead"><h1 id="breakTitle">全场暂停</h1><button id="switchView"></button><button id="splitMusic" aria-pressed="true">音乐开</button></div><p id="breakInfo" role="status"></p>
+ <div class="difficulty" role="group" aria-label="比赛难度"></div>
+ <button data-phone aria-haspopup="dialog">连接手机手柄</button>
  <div class="pitActions"><button id="backToSetup">重新设置</button><button id="splitRestart">重跑</button><button class="primary" id="splitResume" autofocus>继续</button></div>
 </dialog>
 <dialog id="splitResult" class="pitModal" aria-labelledby="splitWin">
@@ -257,8 +265,11 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
  <footer><button id="shuffleGrid">换一组</button><button class="primary" id="saveGrid">确认</button></footer>
 </dialog>
 <dialog id="manual" aria-labelledby="howtitle"><article><h2 id="howtitle">竞速指南</h2>
+<p><b>标准难度</b>　按住 W / ↑、手柄 RT / ZR 或屏幕油门行驶，松开滑行至停止。空格、手柄 A 或加速键用于点火和冲刺。按 F 或点炸弹投弹。</p>
+<p><b>低难度</b>　自动给油，正常巡航。实体手柄右扳机也可用于冲刺。按 P 或暂停键可改难度，两档单车纪录分开保存。发车后改难度，本局不计纪录。</p>
+<p><b>手机畅玩</b>　电脑开启局域网房间后，同一 Wi-Fi 下扫码。选「手机当手柄」可触控转向、给油、冲刺和投弹。选「手机直接玩」在手机上独立开局。</p>
 <p><b>单站冲刺</b>　点「选赛段」，从顺时针十段中任选一段。选 1 辆挑战分站纪录，或搭配对手竞速。</p>
-<p><b>同屏竞速</b>　2～4 人同时开车。「一屏同场」全员共用一个跟随镜头，落后较远时自动追赶。「分屏竞速」各自驾驶，可独立切视角。暂停时也能切换画面。每人按一下手柄按键，看座位亮起，确认自己是 P 几。P1 也可改用键盘。LB / RB 或 L / R 换车。比赛中按 A 或右扳机加速，左扳机刹车，X（Switch 用 Y）或右肩键投弹，分屏时左肩键换视角，菜单键暂停全场。道具每人单独拾取，蓝色芯片可换 5 币，正好加速一次。先到终点的人等全员完赛。</p>
+<p><b>同屏竞速</b>　2～4 人同时开车。「一屏同场」全员共用一个跟随镜头，低难度自动追赶，标准难度车距超过 40 米时暂时分屏。「分屏竞速」各自驾驶，可独立切视角。暂停时也能切换画面。每人按一下手柄按键，看座位亮起，确认自己是 P 几。P1 也可改用键盘。LB / RB 或 L / R 换车。比赛中按 A 冲刺，左扳机刹车，X（Switch 用 Y）或右肩键投弹，分屏时左肩键换视角，菜单键暂停全场。道具每人单独拾取，蓝色芯片可换 5 币，正好加速一次。先到终点的人等全员完赛。</p>
 <p><b>巢湖欢乐赛</b>　方向键选车道，撞上礼物就能用。冲上彩虹跳台，腾空时按空格、手柄 A 或点「转体」，落地送 3 枚币和加速。家庭副驾还可以按 F 帮忙转体。</p>
 <p><b>一起攒欢乐星</b>　撞彩球得 1 星，连破 3 个再得 2 星。飞车转体和穿过移动星门各得 3 星。接力时副驾助威得 1 星。星星记在成绩里，不用它换道具。</p>
 <details id="giftList"><summary>看看六种礼物</summary>
@@ -267,7 +278,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <p><b>家庭接力</b>　2～4 人轮流开一辆车，每人一站，按下一棒再出发。副驾点「助威」或按 F 送出护盾和加速，8 秒后可以再按。辅助开启时松开方向，车会向附近的金币和芯片靠拢。谁来开都能为全家收卡。</p>
 <p><b>连收冲刺</b>　对准一排 5 枚算力币，一枚不漏就能免费加速。蓝芯片和月份卡自动入册，完赛看本局收获。</p>
 <p><b>巢湖之声</b>　点唱片或按 R 展开，换歌和音量不影响引擎、车铃和道具音效。</p>
-<p>参赛总数包含自己。选 1 辆跑单车计时，选 2～10 辆可以点名对手。自动给油，贴近前车可借尾流。左右键或 A / D 转向，下键或 S 刹车。年度进化中轻点方向键也能切道。手机点按切道，按住持续转向。</p>
+<p>参赛总数包含自己。选 1 辆跑单车计时，选 2～10 辆可以点名对手。贴近前车可借尾流。左右键或 A / D 转向，下键或 S 刹车。年度进化中轻点方向键也能切道。手机点按切道，按住持续转向。</p>
 <p><b>里程</b>　赛段长度按游戏赛道相邻站点计算。比赛中「剩」表示从当前位置到终点的距离，一屏同场显示领跑车辆的剩余距离。</p>
 <p><b>环湖小地图</b>　橙色圆环是你，小青点是对手，白点是站点。所有赛车沿同一条线显示，车距很近时标记会重叠。</p>
 <p><b>起步喷射</b>　倒数到 1 时，点加速键或按空格。越接近亮绿灯越好，最后 0.35 秒出手能完美起步。每场一次，不花币。</p>
@@ -286,7 +297,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <p><b>F · Token 炸弹</b>　开局两枚。优先瞄准前车，前方没车时向后扔。炸弹锁定落点后可以换道躲避。拾取黑色炸弹补充弹药，最多三枚。</p>
 <p><b>Claude · 封杀炸弹</b>　留神路肩！戴护目镜的「达里鸥」会突然探头，把红色急停弹扔向标记车道。及时换道，或用护盾、已启动的核验雷达拦截。中招后 3 秒内无法投弹、加速或启动技能，仍可转向、刹车和收卡。这个虚构角色和道具只在竞速中出现。</p>
 <p><b>空格 · 加速</b>　消耗 5 枚算力币。绿色护盾能挡一次攻击，幻觉怪和 429 限流路障会让你减速。沿途还可收集包裹。</p>
-<p><b>C</b> 切换视角　<b>P</b> 暂停读年鉴。单站冲刺可在车库选段，环湖赛连续跑完十站。</p>
+<p><b>C</b> 切换视角　<b>P</b> 暂停，可改选项或读年鉴。单站冲刺可在车库选段，环湖赛连续跑完十站。</p>
 <small>车型参数为游戏设定。BEIYOO AI 出品。第三方标志仅作产品识别，来源 Lobe Icons。名称和标志不代表相应厂商赞助或代言。</small>
 <details id="geoSources"><summary>环湖路线与地形来源</summary><p>从合肥滨湖出发，顺时针经过南淝河、巢湖、兆河、白石天河、杭埠河和派河六座大桥。道路、桥位与沿岸地貌均为游戏缩景，不能用于导航。</p><small>@@geoCredits@@</small></details>
 <button class="primary" id="dismiss">返回选车</button></article></dialog>
@@ -331,7 +342,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 window.setTimeout(()=>{
  if(document.getElementById('wait').hidden)return
  document.getElementById('bootHeading').textContent='赛车还没有加载完成'
- document.getElementById('bootMessage').textContent='请确认已完整解压，并用新版 Chrome 或 Edge 直接打开 drive.html。不要在压缩包或聊天窗口中预览。'
+ document.getElementById('bootMessage').textContent=document.documentElement.hasAttribute('data-mobile')?'请检查 Wi-Fi，等待页面加载完成后再试。':'请确认已完整解压，并用新版 Chrome 或 Edge 直接打开 drive.html。不要在压缩包或聊天窗口中预览。'
  document.getElementById('bootTrouble').hidden=false
 },12000)</script>
 <script type="module">

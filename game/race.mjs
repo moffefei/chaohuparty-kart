@@ -133,15 +133,24 @@ export function driveAI(c,cars,targets,shots,time,dt,rand){
  }
  return bound((lanes[c.col]-c.x)*.8,-1,1)
 }
-export function moveCar(c,turn,brake,dt,pace,slipstream){
+// Omitted throttle keeps the original auto-cruise for easy mode and bots.
+// On a manual kart, zero is a released pedal, even in a slipstream.
+export function moveCar(c,turn,brake,dt,pace,slipstream,throttle){
  const [,,,top,acc,grip]=teams[c.id]
+ const manual=throttle!==undefined
+ const pedal=manual?bound(throttle||0,0,1):1
  if(c.ban>0)c.ban=c.ban<=dt+1e-9?0:c.ban-dt
  for(const k of ['hit','boost','immune','cool','shield'])c[k]=Math.max(0,c[k]-dt)
  c.steer+=(turn-c.steer)*(1-Math.exp(-(7+grip*2)*dt))
- c.x=bound(c.x+c.steer*dt*(7.5+grip*.6),-4.5,4.5)
+ const steering=manual?Math.min(1,c.speed/5):1
+ c.x=bound(c.x+c.steer*dt*(7.5+grip*.6)*steering,-4.5,4.5)
  c.slip=slipstream?Math.min(1,c.slip+dt*1.8):Math.max(0,c.slip-dt*1.6)
- const target=brake?8:c.hit?10:c.boost?46:pace+(top-4)*.55+c.slip*2.4-Math.abs(c.steer)*1.25
- c.speed+=(target-c.speed)*(1-Math.exp(-(brake?5:1.35+acc*.4)*dt))
+ const cruise=pace+(top-4)*.55+c.slip*2.4-Math.abs(c.steer)*1.25
+ const target=brake?8:c.hit?10*pedal:c.boost?46:cruise*pedal
+ // Let an active jet carry the kart. Coasting and braking both end at rest.
+ if(manual&&brake)c.speed=Math.max(0,c.speed-36*dt)
+ else if(manual&&c.speed>target)c.speed=Math.max(target,c.speed-9*dt)
+ else c.speed+=(target-c.speed)*(1-Math.exp(-(brake?5:1.35+acc*.4)*dt))
  c.s+=c.speed*dt
 }
 export function separate(cars){

@@ -51,7 +51,7 @@ function selectTeam(id){
  if(ready&&!state.running){chooseLivery();draw();fx(500+id*20)}
 }
 function mode(v){
- familyMode=v==='family';annual=v==='season';tour=v===true
+ familyMode=v==='family';annual=v==='season';tour=v===true;showDifficulty()
  $('game').classList.toggle('relaying',familyMode)
  for(const id of ['season','dash','tour','family'])$(id).setAttribute('aria-pressed',id===(familyMode?'family':annual?'season':tour?'tour':'dash'))
  updateLineup()
@@ -82,15 +82,18 @@ function updateHud(){
  $('count').classList.toggle('above',time< -1.2&&!reduce&&!state.cockpit)
  if(time<=.65)$('count').textContent=time<0?Math.ceil(-time):'GO!'
  $('velocity').textContent=Math.round(state.speed*3.6)
+ $('pedal').classList.toggle('pressed',held.has('pedal'))
  $('cash').textContent=coins
  $('boxtally').textContent=(state.shield>0?'护盾 '+Math.ceil(state.shield)+'s':state.slip>.72?'尾流加速':'包裹 '+parcels+'/3')+' · '+Math.max(0,time).toFixed(1)+'s'
  const priming=time<0,perfect=time>=-.35
- $('startLight').hidden=!priming
+ const stopped=driveManual()&&time>=0&&state.speed<.3&&!state.done
+ $('startLight').hidden=!priming&&!stopped
+ if(stopped){$('startLight').classList.remove('hot');$('startLight').textContent=throttleHint()}
  $('power').classList.toggle('primed',priming&&time>=-1&&!state.launch)
  if(priming){
   $('power').disabled=time< -1||!!state.launch
   $('power').textContent=state.launch?'已就绪':time< -1?'起步':'点火！'
-  $('startLight').textContent=state.launch?(state.launch>1?'完美起步':'起步喷射'):time< -1?'倒数到 1 时点火':perfect?'现在！':padInput.used?'按 A 或 '+padLabels().rt+' 点火':matchMedia('(pointer:coarse)').matches?'点右下角「点火」':'按空格点火'
+  $('startLight').textContent=state.launch?(state.launch>1?'完美起步':'起步喷射'):time< -1?driveManual()?throttleHint():'倒数到 1 时点火':perfect?'现在！':padInput.id.startsWith('手机')?'按冲刺点火':padInput.used?'按 A 点火':mobilePlay?'点右下角「点火」':'按空格点火'
   $('startLight').classList.toggle('hot',state.launch>1||!state.launch&&perfect)
  }else{
   $('power').disabled=state.ban>0||coins<cost()||boost>0||state.hit>0
@@ -100,6 +103,8 @@ function updateHud(){
  const target=lockOn(state,sameRoad(state,cars))
  const dir=target&&!nearMonster(target)&&target.s<s?'后投':'前投'
  $('ammo').textContent='Token ×'+bomb+'\n'+(state.ban>0?'封锁中':cool>0?cool.toFixed(1)+'s':bomb?dir:'待补给')
+ const compact=(state.ban>0?'封锁中':cool>0?cool.toFixed(1)+'s':bomb?dir:'补给')+'\n×'+bomb
+ if($('ammo').dataset.compact!==compact)$('ammo').dataset.compact=compact
  $('fire').setAttribute('aria-label',state.ban>0?'Token 炸弹暂时封锁':'Token 炸弹 '+dir+' 剩余 '+bomb+' 枚')
  if(familyMode){
   const delay=Math.max(0,Math.ceil(state.cheerAt-time))
@@ -163,7 +168,7 @@ function pause(monthIndex){
  held.clear();clearPad();cancelDrift(state);motor(false)
  if(readingMonth||evo)monthCard(readingMonth?monthIndex:Math.max(0,evo.index-1))
  else news(state.stage)
- $('resume').textContent=shelf.open?'返回卡册':result.open?'返回成绩':state.running?'继续驾驶':ready?'返回选车':'返回'
+ $('resume').textContent=pitOptions.open?'返回选项':shelf.open?'返回卡册':result.open?'返回成绩':state.running?'继续驾驶':ready?'返回选车':'返回'
  $('reset').hidden=onTrip||!ready||result.open
  $('exit').hidden=!state.running||result.open||shelf.open
  $('reset').textContent=state.running?'重新开赛':inCalendar?'年度进化':'本站冲刺'
@@ -176,6 +181,7 @@ function clearRaceMap(){
  $('map').setAttribute('aria-label','环巢湖赛道进度')
 }
 function garage(){
+ closeOptions()
  clearRaceMap()
  if(splitActive)exitSplit()
  quietFair();fairArt(0,0,false)
@@ -193,6 +199,7 @@ function garage(){
 }
 function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
  if(!ready)return
+ closeOptions();mixedRun=false;showDifficulty()
  if(!annual&&!tour&&!familyMode){sprintStage=i;updateLineup()}
  if(shelf.open)shelf.close()
  if(book.open)book.close()
@@ -228,8 +235,8 @@ function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
  $('game').classList.remove('garage');$('game').classList.add('running')
  $('steer').hidden=$('power').hidden=$('hint').hidden=false
  document.activeElement.blur()
- prepare();stageInfo();say(familyMode?'第 '+(i+1)+' 棒 · 副驾可按助威':supply?'起跑 · '+supply:padInput.used?padLabels().fire+' 投弹 · '+padLabels().left+' 切视角':evo?'撞牌收卡 · 按住转向，松手喷射':matchMedia('(pointer:coarse)').matches?'点 Token 投弹 · 左右切道':'F 投 Token 炸弹 · 空格加速')
- toastEnd=2.6;last=performance.now();fx(400);updateHud();draw()
+ prepare();stageInfo();say(familyMode?'第 '+(i+1)+' 棒 · 副驾可按助威':supply?'起跑 · '+supply:padInput.id.startsWith('手机')?'冲刺加速 · 投弹攻击':padInput.used?padLabels().fire+' 投弹 · '+padLabels().left+' 切视角':evo?'撞牌收卡 · 按住转向，松手喷射':matchMedia('(pointer:coarse)').matches?'点 Token 投弹 · 左右切道':'F 投 Token 炸弹 · 空格加速')
+ toastEnd=!supply&&driveManual()?0:2.6;last=performance.now();fx(400);updateHud();draw()
 }
 function finish(){
  state.done=true;held.clear();motor(false);stopRadio()
@@ -306,7 +313,7 @@ $('prev').onclick=()=>flip(-1);$('next').onclick=()=>flip(1)
 $('reset').onclick=()=>{if(state.running)start(startAt,familyMode&&legs.length>0);else if(inCalendar){mode('season');start()}else{mode(false);start(current)}}
 $('resume').onclick=()=>dismissCard()
 $('start').onclick=()=>start();$('fire').onclick=throwToken;$('power').onclick=boost
-for(const id of ['wallet','stage','pause','hint'])$(id).onclick=pause
+for(const id of ['wallet','stage','hint'])$(id).onclick=pause
 $('cam').onclick=chooseCamera
 $('sound').onclick=()=>{
  muted=!muted
@@ -320,17 +327,25 @@ for(const b of document.querySelectorAll('[data-go]')){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);downAt=state.time;touchX=state.x;held.add(k)}
  b.onlostpointercapture=b.onpointercancel=()=>held.delete(k)
  b.onpointerup=()=>{
-  if(held.has(k)&&k!=='0'&&state.time-downAt<.19)state.nudge=lanes[bound(lane(touchX)+Number(k),0,2)]
+  if(held.has(k)&&(k==='1'||k==='-1')&&state.time-downAt<.19)state.nudge=lanes[bound(lane(touchX)+Number(k),0,2)]
   held.delete(k)
  }
 }
 let lanePress
-const controls={ArrowLeft:'-1',KeyA:'-1',ArrowRight:'1',KeyD:'1',ArrowDown:'0',KeyS:'0'}
+const controls={KeyW:'w',ArrowUp:'up',ArrowLeft:'-1',KeyA:'-1',ArrowRight:'1',KeyD:'1',ArrowDown:'0',KeyS:'0'}
 document.addEventListener('keydown',e=>{
+ if(phoneLink.open)return
  if(splitActive){splitKey(e);return}
  if(sprintDialog.open||$('splitSetup').open||onTrip||shelf.open||roster.open||e.target===sizeControl||e.target===radioVolume)return
  if(e.metaKey||e.ctrlKey||e.altKey||manual.open||result.open)return
- if(e.code==='KeyP'&&!e.repeat){if(!book.open)pause();else if($('longread').hidden)dismissCard();return}
+ if(e.code==='KeyP'&&!e.repeat){
+  if(book.open){if($('longread').hidden)dismissCard()}
+  else if(pitOptions.open)pitOptions.close()
+  else if(state.running)openOptions()
+  else pause()
+  return
+ }
+ if(pitOptions.open)return
  if(book.open||!ready)return
  if(!state.running){
   const n=({ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5})[e.code]
@@ -339,7 +354,7 @@ document.addEventListener('keydown',e=>{
   return
  }
  if(controls[e.code]){
-  if(!e.repeat&&controls[e.code]!=='0'&&state.time>=0)
+  if(!e.repeat&&Math.abs(Number(controls[e.code]))===1&&state.time>=0)
    lanePress={code:e.code,x:state.nudge??state.x,time:state.time}
   held.add(controls[e.code]);e.preventDefault()
  }
@@ -347,7 +362,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space')e.preventDefault()
  if(e.repeat)return
  if(e.code==='KeyC')chooseCamera()
- if(e.code==='Escape')pause()
+ if(e.code==='Escape'){e.preventDefault();openOptions()}
  if(e.code==='KeyE')useGear()
  if(e.code==='KeyF')throwToken()
  if(e.code==='Space')boost()
@@ -361,7 +376,7 @@ document.addEventListener('keyup',e=>{
  }
  held.delete(dir)
 })
-function freeze(){held.clear();if(splitActive){pauseSplit();return}if(onTrip){restTrip();return}if(state.running&&!book.open&&!state.done)pause()}
+function freeze(){held.clear();if(splitActive){pauseSplit();return}if(onTrip){restTrip();return}if(state.running&&!book.open&&!state.done)openOptions()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)freeze()})
 window.addEventListener('blur',freeze)
 function grab(a){
@@ -428,7 +443,7 @@ function report(b,c,hit){
  }
 }
 function step(dt){
- if(book.open||state.done)return
+ if(book.open||pitOptions.open||state.done)return
  const a=state,previous=a.time
  a.time+=dt
  if(previous<0){
@@ -475,7 +490,7 @@ function step(dt){
   const pace=c===a?(familyMode&&assisted?24:30):28.9+Math.sin(c.grid*4+a.time*.58)*2.1+catchUp
   const braking=c===a&&brake
   const onFork=c.detour
-  moveCar(c,dir,braking,dt,onFork?.height?pace+4:pace,slip)
+  moveCar(c,dir,braking,dt,onFork?.height?pace+4:pace,slip,c===a&&driveManual()?(keyboardPedal()?1:padInput.throttle):undefined)
   const result=passJunction(c,before,branch)
   if(c===a&&result){
    if(result==='fork'){cancelDrift(a);fx(660,.65)}
@@ -542,14 +557,16 @@ function tick(now){
  else pollController(now,dt)
  if(splitActive)splitTick(dt)
  else if(onTrip)tickTrip(dt)
- else if(state.running&&!book.open&&!state.done){
-  while(dt>0&&!state.done&&!book.open){const d=Math.min(dt,1/60);step(d);dt-=d}
-  motor(!book.open&&!state.done);updateHud();fairHud();draw()
+ else if(state.running&&!book.open&&!pitOptions.open&&!state.done){
+  while(dt>0&&!state.done&&!book.open&&!pitOptions.open){const d=Math.min(dt,1/60);step(d);dt-=d}
+  motor(!book.open&&!pitOptions.open&&!state.done);updateHud();fairHud();draw()
  }
  requestAnimationFrame(tick)
 }
 $('webglHelp').querySelector('button').onclick=()=>$('webglHelp').close()
 function fallback(err){
+ if(!roomHost)closeOptions()
+ else if(pitOptions.open)pitOptions.close()
  clearRaceMap()
  $('bootTrouble').hidden=true
  exitSplit()
@@ -562,6 +579,7 @@ function fallback(err){
  if(result.open)result.close()
  motor(false);console.warn(err);ready=false;state.running=false
  $('game').className='reading'
+ mobileOnlyRoom()
  $('lobby').hidden=true
  $('game').style.setProperty('--lake','url("'+assets.lake+'")')
  $('name').textContent='AI 2026';$('intro').hidden=false;$('intro').textContent='环湖十站 · 阅读模式'

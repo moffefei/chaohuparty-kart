@@ -25,6 +25,20 @@ function running(r){
  return r
 }
 
+test('manual shared and split races never supply throttle to an idle driver',()=>{
+ for(const shared of [true,false]){
+  const r=race([0,1,2,3])
+  const inputs=[{throttle:1},{throttle:0},{throttle:.5},{throttle:1,brake:true}]
+  const start=r.cars[1].s
+  for(let i=0;i<450;i++)r.step(tick,inputs,shared)
+  assert.equal(r.cars[1].s,start)
+  assert.equal(r.cars[3].s,start)
+  assert(r.cars[0].s>start+90)
+  assert(r.cars[2].s>start+45&&r.cars[2].s<start+80)
+  assert(r.cars.every(c=>!c.catching))
+ }
+})
+
 test('2–4 cars line up abreast, in pad order, and do not move one another at launch',()=>{
  for(const ids of [[8,4],[12,3,1],[9,3,11,0]]){
   const r=race(ids,9)

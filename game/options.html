@@ -1,0 +1,31 @@
+<dialog class="pitModal" id="pitOptions" aria-labelledby="pitTitle">
+ <div class="pitHead"><h1 id="pitTitle">比赛暂停</h1><button id="pitResume" class="primary" autofocus>继续比赛 ▶</button></div>
+ <div id="pitRace"></div>
+ <div class="difficulty" id="pitDifficulty" role="group" aria-label="比赛难度"></div>
+ <p id="pitHint" aria-live="polite"></p>
+ <div class="pitGrid">
+  <button id="pitMusic"></button><button id="pitSound"></button>
+  <button id="pitHelp" aria-haspopup="dialog">操作指南</button><button id="pitBook" aria-haspopup="dialog">本站年鉴</button>
+ </div>
+ <button data-phone aria-haspopup="dialog">连接手机手柄</button>
+ <div class="pitGrid pitBottom"><button id="pitExit">返回车库</button><button id="pitRestart">重新开赛</button></div>
+</dialog>
+<dialog class="pitModal" id="phoneLink" aria-labelledby="phoneTitle">
+ <div class="pitHead"><h1 id="phoneTitle">手机畅玩</h1><button id="phoneClose" autofocus>关闭</button></div>
+ <div id="phoneOffline">
+  <h2>用电脑开启局域网房间</h2>
+  <ol><li>电脑和手机连入同一个可信 Wi-Fi。</li>
+   <li>电脑安装 Python 3 后，解压完整试玩包。Windows 双击 <code>Phone-Windows.bat</code>，Mac 双击 <code>Phone-macOS.command</code>。</li>
+   <li>在新窗口扫码，选择当手柄或手机直接玩。游戏期间保持启动窗口开启。</li></ol>
+ </div>
+ <div id="phoneRoom" hidden>
+  <p id="roomIntro">手机和电脑连同一 Wi-Fi，扫描下方二维码。</p>
+  <div class="phoneCodes">
+   <section><h2>手机当手柄</h2><p>看电脑屏幕，用手机操控</p><img id="padCode" alt="手机手柄配对二维码"><a id="padAddress" target="_blank" rel="noopener noreferrer"></a></section>
+   <section><h2>手机直接玩</h2><p>手机独立开局，无需配对</p><img id="mobileCode" alt="手机直玩二维码"><a id="mobileAddress" target="_blank" rel="noopener noreferrer"></a></section>
+  </div>
+  <div class="roomActions"><strong id="roomCount" role="status"></strong><button id="roomReset">换码并断开手柄</button></div>
+ </div>
+ <p id="roomError" role="status" hidden></p>
+ <p class="roomTip">手柄默认触控转向。体感转向需手机浏览器支持、允许访问运动传感器并使用受信任的 HTTPS。仅向一起玩的朋友展示配对码。</p>
+</dialog>

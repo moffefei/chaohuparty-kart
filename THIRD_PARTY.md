@@ -6,6 +6,7 @@
 
 - [Three.js 0.185.1](https://www.npmjs.com/package/three/v/0.185.1) 提供 3D 引擎和 RoundedBoxGeometry。构建时将模块引用改为内嵌数据。保留 [MIT 许可](licenses/THREE.txt)。
 - [Lobe Icons 1.107.0](https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0) 提供车队和路牌图标，调整显示尺寸后嵌入。保留 [MIT 许可](licenses/LOBE-ICONS.txt)。
+- [qrcode 1.5.4](https://www.npmjs.com/package/qrcode/v/1.5.4) 与 [dijkstrajs 1.0.3](https://www.npmjs.com/package/dijkstrajs/v/1.0.3) 用于在浏览器内生成手机手柄和手机直玩的二维码。相关代码已内嵌，生成二维码时无需联网。保留[版权声明与 MIT 许可](licenses/QR.txt)。
 - 本项目未另外指定自有源码、品牌、插画和游戏配乐的开源许可。游戏中的三首配乐《逐浪冲刺》《湖畔微风》《小鹕大巡游》使用 Sound 制作。知识卡概念插画使用 ImageGen 生成。
 
 ## 地图与摄影
