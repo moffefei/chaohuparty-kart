@@ -1,12 +1,12 @@
 {
   "name": "chaohuparty",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "飞驰巢湖 · 离线环湖卡丁车",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node game/build.mjs",
-    "test": "node --test game",
+    "test": "node --test",
     "pack:game": "node game/build.mjs && python3 tools/package.py"
   },
   "engines": { "node": ">=20" },

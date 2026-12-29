@@ -58,6 +58,11 @@ article{padding:17px}dialog h2{font-size:22px}footer{padding:10px 15px}#boxtally
 @media(max-width:365px){.brand img{width:79px}.tools .score{padding:0 6px}.bar{gap:2px}.tools{gap:3px}.mobile button{width:46px}}
 @media(max-height:520px){main{--pad:10px}#map,#help,#velocity,#hud em{display:none}#info{top:64px}#info strong{font-size:20px}#hint{top:66px;padding:6px 10px}main.running #bottom{bottom:12px}#msg{max-width:38vw;font-size:13px}#stage{font-size:13px}#start{height:47px;font-size:17px}#boxtally{font-size:14px}main.running #hud{bottom:78px}.brand{padding-block:0}.brand img{width:103px}}
 @media(max-height:620px){#map{display:none}}
+#map.racing{min-width:110px}
+@media(forced-colors:active){
+ #map #mapRivals{fill:Canvas;stroke:CanvasText}
+ #map #pin{fill:Highlight;stroke:Canvas}
+}
 @media(max-width:540px){main.running #msg{max-width:88vw}#stage{max-width:47vw}#info strong{font-size:20px}}
 @media(min-width:851px) and (min-height:630px){main.running #bottom{bottom:auto;top:13%}}
 @media(max-height:520px){#stage{margin-top:0}#info strong{font-size:17px}#hud{font-size:14px}}
@@ -166,7 +171,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <button id="stage">01 / 10　合肥滨湖 ›</button>
 <div id="raceCards" class="cardCounter" hidden><i aria-hidden="true"></i><span>卡牌</span><b id="runCount">0</b><em hidden>+1</em></div>
 <div id="fairMark" hidden></div>
-<svg viewBox="-833 -524 1600 1048" id="map" aria-label="环巢湖赛道进度"><path id="outline" fill="#06325466" stroke="white" stroke-width="34"/><g id="dots"></g><circle id="pin" r="64" stroke-width="22" fill="#ff7a00" stroke="white"/></svg></div>
+<svg viewBox="-833 -524 1600 1048" id="map" role="img" aria-label="环巢湖赛道进度"><path id="outline" fill="#06325466" stroke="white" stroke-width="34"/><g id="dots"><g id="mapRivals" fill="#50f4ff" stroke="#081e49" stroke-width="18"></g></g><circle id="pin" r="64" stroke-width="22" fill="#ff7a00" stroke="white"/></svg></div>
 <button id="hint" hidden><span id="loot"></span><span id="read">暂停看 AI 进展 ›</span><span id="forecast" hidden></span></button>
 <div id="hud"><b id="velocity">0</b> <em>km/h</em><div id="boxtally"></div></div>
 <div id="bottom"><div id="help"></div><div id="msg" hidden></div></div>
@@ -218,7 +223,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <div id="carryInfo"></div>
 </dialog>
 <dialog id="sprintDialog" class="pitModal" aria-labelledby="sprintHeading">
- <form class="pitHead" method="dialog"><h1 id="sprintHeading">选择赛段</h1><button>取消</button></form>
+ <form class="pitHead" method="dialog"><h1 id="sprintHeading">选择赛段 <small id="lapDistance"></small></h1><button>取消</button></form>
  <div id="sprintList" role="group" aria-label="环湖十段"></div>
 </dialog>
 <dialog id="splitSetup" class="pitModal" aria-labelledby="splitTitle">
@@ -261,6 +266,8 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <p><b>连收冲刺</b>　对准一排 5 枚算力币，一枚不漏就能免费加速。蓝芯片和月份卡自动入册，完赛看本局收获。</p>
 <p><b>巢湖之声</b>　点唱片或按 R 展开，换歌和音量不影响引擎、车铃和道具音效。</p>
 <p>参赛总数包含自己。选 1 辆跑单车计时，选 2～10 辆可以点名对手。自动给油，贴近前车可借尾流。左右键或 A / D 转向，下键或 S 刹车。年度进化中轻点方向键也能切道。手机点按切道，按住持续转向。</p>
+<p><b>里程</b>　赛段长度按游戏赛道相邻站点计算。比赛中「剩」表示从当前位置到终点的距离，一屏同场显示领跑车辆的剩余距离。</p>
+<p><b>环湖小地图</b>　大橙点是你，小青点是对手，白点是站点。车距近时，青点会错开，细线连回赛道上的实际位置。</p>
 <p><b>起步喷射</b>　倒数到 1 时，点加速键或按空格。越接近亮绿灯越好，最后 0.35 秒出手能完美起步。每场一次，不花币。</p>
 <p><b>右道岔路</b>　看到「右道取伞」就提前靠右，撞到伞标自动起飞。中道和左道留在公路。环湖还有水上栈道。左右转向穿金环，每环得 2 币，同一条岔道穿过 2 环即可在并道时喷射。两条路上的车互不攻击。休闲骑行会自动驶上栈道。</p>
 <p><b>算力加速带</b>　压过路面上蓝绿色的三箭头，免费加速 1.2 秒。对手也能用。刹车、受击或被封锁时无法触发。</p>

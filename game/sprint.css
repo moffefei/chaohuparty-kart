@@ -10,6 +10,13 @@
 #sprintDialog,#splitSetup,#splitBreak,#splitResult{--room:clamp(12px,2vw,22px);width:min(746px,95vw);padding:var(--room);background:#f0f5ff;color:#081e49}
 .pitHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px}
 .pitHead h1{margin:0;font-weight:950;font-size:clamp(21px,3vw,27px);line-height:1.35}
+#sprintDialog .pitHead button{flex:none;white-space:nowrap}
+@media(max-width:355px){
+ #sprintDialog .pitHead{gap:4px}
+ #sprintDialog .pitHead h1{font-size:18px}
+ #sprintDialog .pitHead button{padding-inline:9px}
+}
+#lapDistance{display:inline-block;white-space:nowrap;color:#435676;font:700 14px/1.4 Arial,sans-serif;vertical-align:middle}
 .pitHead button{min-height:44px;color:#0a438d;font-size:15px;background:#dce8ff;box-shadow:none;border-radius:11px}
 #sprintList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 #sprintList button{min-height:62px;position:relative;border:1px solid #d0def2;text-align:left;scroll-margin-block:7px}

@@ -3,7 +3,9 @@
 let sprintStage=0
 const sprintDialog=$('sprintDialog'),sprintList=$('sprintList')
 const sprintRoute=i=>gate(i).area+' → '+gate((i+1)%map.gates.length).area
-const sprintLength=i=>((stops[i+1]-stops[i])/1000).toFixed(2)+' km'
+const courseKm=courseDistances(stops)
+const sprintLength=i=>courseKm.stages[i]
+$('lapDistance').textContent='全程 '+courseKm.lap
 export function refreshSprint(){
  $('pickSprint').hidden=familyMode||annual||tour
  for(const name of ['pickSprint','splitRoute']){

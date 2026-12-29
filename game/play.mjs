@@ -25,7 +25,7 @@ const chance=()=>((aiRand=(Math.imul(aiRand,1664525)+1013904223)>>>0)/4294967296
 $('outline').setAttribute('d','M'+map.centerline.map(p=>p.join(',')).join('L')+'Z')
 for(const g of map.gates){
  const c=document.createElementNS('http://www.w3.org/2000/svg','circle')
- c.setAttribute('cx',g.xz[0]);c.setAttribute('cy',g.xz[1]);c.setAttribute('r',36);c.setAttribute('fill','#fff');$('dots').appendChild(c)
+ c.setAttribute('cx',g.xz[0]);c.setAttribute('cy',g.xz[1]);c.setAttribute('r',36);c.setAttribute('fill','#fff');$('dots').insertBefore(c,$('mapRivals'))
 }
 function fx(note,pan=0){
  if(!ctx||muted||book.open)return
@@ -72,10 +72,14 @@ function stageInfo(){
 function orderNow(){
  return cars.slice().sort((a,b)=>a.finish&&b.finish?a.finish-b.finish:a.finish?-1:b.finish?1:b.s-a.s)
 }
+function raceMapPoint(car){
+ const p=shoreAt(car.detour,car.s,car.x)
+ return {x:p.x/scale,y:p.z/scale}
+}
+let updateRaceMap
 function updateHud(){
  const {s,time,coins,parcels,boost,bomb,cool}=state
- const p=shoreAt(state.detour,s,state.x)
- $('pin').setAttribute('cx',p.x/scale);$('pin').setAttribute('cy',p.z/scale)
+ updateRaceMap()
  $('prog').style.width=100*clamp((s-stops[startAt])/(goal-stops[startAt]),0,1)+'%'
  $('position').textContent=familyMode?'第 '+(state.stage+1)+' 棒':cars.length===1?Math.max(0,time).toFixed(1)+'s':orderNow().indexOf(state)+1
  $('count').hidden=time>.42
@@ -169,7 +173,14 @@ function pause(monthIndex){
  $('reset').textContent=state.running?'重新开赛':inCalendar?'年度进化':'本站冲刺'
  book.showModal()
 }
+function clearRaceMap(){
+ updateRaceMap=null
+ $('mapRivals').replaceChildren()
+ $('map').classList.remove('racing')
+ $('map').setAttribute('aria-label','环巢湖赛道进度')
+}
 function garage(){
+ clearRaceMap()
  if(splitActive)exitSplit()
  quietFair();fairArt(0,0,false)
  stopRadio();$('raceCards').hidden=true
@@ -206,6 +217,7 @@ function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
  $('fieldTotal').textContent=familyMode?' / '+playerCount:cars.length===1?' 计时':' / '+cars.length
  Object.assign(state,cars[slot],{stage:i,time:-3,nudge:undefined,cheerAt:0,prevCoin:null,prevBank:null,chainSize:0,streaks:0,collectedCoins:0,total:0,parcels:0,power:false,done:false,running:true})
  cars[slot]=state;resetDrift(state)
+ updateRaceMap=mountRaceMap($('map'),cars,state,raceMapPoint)
  const supply=startSupply(state,carried)
  // Compare solo runs against the same course hazards on each restart.
  let soloSeed=2026+i
@@ -542,6 +554,7 @@ function tick(now){
 }
 $('webglHelp').querySelector('button').onclick=()=>$('webglHelp').close()
 function fallback(err){
+ clearRaceMap()
  $('bootTrouble').hidden=true
  exitSplit()
  stopRadio()

@@ -23,7 +23,7 @@ function updateLineup(){
  $('fewer').disabled=fieldCount<=1
  $('more').disabled=fieldCount>=maxGrid
  refreshSprint()
- const track=annual?'年度收卡':tour?'环湖 15.6 km':'第 '+num(sprintStage)+' 段'
+ const track=annual?'年度收卡':tour?'环湖 '+courseKm.lap:'第 '+num(sprintStage)+' 段'
  const lineup=fieldCount===1?'单车计时 · 挑战个人纪录':(fieldCount-1)+' 名对手 · 第 '+(startSlot(fieldCount)+1)+' 位发车'
  $('raceInfo').textContent=track+'　·　'+lineup
  familySetup()

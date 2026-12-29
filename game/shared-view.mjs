@@ -120,7 +120,7 @@ export function sharedInfo(order){
  const set=(el,value)=>{if(el.textContent!==value)el.textContent=value}
  const t=state.time
  set(sharedCount,t<0?String(Math.ceil(-t)):t<.55?'GO!':'')
- set(sharedDistance,Math.max(0,Math.ceil(goal-order[0].s))+' m')
+ set(sharedDistance,'剩 '+Math.max(0,Math.ceil(goal-order[0].s))+' m')
  sharedBar.style.transform='scaleX('+clamp((order[0].s-stops[startAt])/(goal-stops[startAt]),0,1)+')'
  for(const [i,c] of cars.entries()){
   const p=sharedSeats[i]
