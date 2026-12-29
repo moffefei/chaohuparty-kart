@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081e49">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="same-origin">
 <link rel="icon" href="data:,">
 <title>飞驰巢湖 · 手机手柄</title>
 <style>
@@ -292,7 +292,12 @@ async function post(action,data){
  const ctl=new AbortController()
  const timeout=setTimeout(()=>ctl.abort(),action==='join'?3500:1000)
  try{
-  const res=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal,mode:'same-origin'})
+  // With no-referrer, WebKit can serialize a same-origin POST's Origin as null.
+  // Keep this aligned with the page policy used by sendBeacon on release.
+  const res=await fetch('/api/'+action,{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),
+   signal:ctl.signal,mode:'same-origin',referrerPolicy:'same-origin',redirect:'error'
+  })
   const result=await res.json()
   if(!res.ok)throw new Error(result.error)
   return result
@@ -327,7 +332,9 @@ function recover(reason){
  stop()
  if(reason==='code'){session(true);show('未连接','二维码已失效','请在电脑上打开手机连接，重新扫描手柄二维码。',false);return}
  if(reason==='full'){show('房间已满','已有 4 支手机手柄','等其他手机断开后，再点重新连接。');return}
- if(reason==='origin'||reason==='invalid'||reason==='missing'){show('未连接','连接地址不可用','请用手机浏览器打开电脑显示的手柄链接。');return}
+ if(reason==='origin'){show('未连接','无法确认手柄来源','请用系统相机重新扫码。iPhone 请用 Safari 打开，避开聊天软件内的预览。');return}
+ if(reason==='invalid'){show('未连接','手柄数据异常','请刷新本页再连接。如果仍然失败，请更新电脑端游戏后重新扫码。');return}
+ if(reason==='missing'){show('未连接','找不到手机房间','请在电脑开启「手机联机」，重新扫描「手机当手柄」二维码。');return}
  if(reason==='token'){token=client='';session(true)}
  show('重连中','正在重新连接','请保持手机和电脑在同一网络，并确认电脑端服务仍在运行。')
  timer=setTimeout(join,1200)

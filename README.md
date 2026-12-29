@@ -2,14 +2,14 @@
 
 [第一次玩？先看《说明.txt》](release/说明.txt)　选版本、开房间、扫码和按键操作都在这里。
 
-## 桌面安装版 1.1.1
+## 桌面安装版 1.1.2
 
 选对应的系统下载，先解压 ZIP，再运行里面的安装程序。两个下载分别来自 windows 和 macos 分支，仅含安装包、安装说明及 SHA-256 校验文件。Gitee 直接下载大文件可能要求登录。
 
 | 系统 | 安装包 | 如何启动 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | [下载 Windows 安装包 ZIP，约 14.1 MiB](https://gitee.com/moffe/chaohuparty/repository/archive/windows.zip) · [校验值](release/ChaohuParty-1.1.1-Windows-x64-Setup.exe.sha256) | 双击 EXE 安装，从桌面或开始菜单启动 |
-| macOS 13 及以上，Apple 芯片和 Intel | [下载 Mac 通用版 ZIP，约 17.7 MiB](https://gitee.com/moffe/chaohuparty/repository/archive/macos.zip) · [校验值](release/ChaohuParty-1.1.1-macOS-Universal.dmg.sha256) | 打开 DMG，将「飞驰巢湖」拖进 Applications，再从应用程序启动 |
+| Windows 10 / 11 x64 | [下载 Windows 安装包 ZIP，约 14.1 MiB](https://gitee.com/moffe/chaohuparty/repository/archive/windows.zip) · [校验值](release/ChaohuParty-1.1.2-Windows-x64-Setup.exe.sha256) | 双击 EXE 安装，从桌面或开始菜单启动 |
+| macOS 13 及以上，Apple 芯片和 Intel | [下载 Mac 通用版 ZIP，约 17.7 MiB](https://gitee.com/moffe/chaohuparty/repository/archive/macos.zip) · [校验值](release/ChaohuParty-1.1.2-macOS-Universal.dmg.sha256) | 打开 DMG，将「飞驰巢湖」拖进 Applications，再从应用程序启动 |
 
 打开「飞驰巢湖」，选「本机游戏」用键盘或实体手柄玩，选「手机联机」让同一可信 Wi-Fi 下的朋友扫码。启动器内置本地服务，游戏在默认浏览器里运行，无需安装 Python。游戏期间保留启动窗口，玩完点「退出」。普通局域网使用触控，需配置体感转向时请用电脑 ZIP 版和受信任的 HTTPS。
 
@@ -17,7 +17,7 @@ Windows 安装包未签名，Mac 使用本地临时签名，未获 Apple 公证�
 
 ## 免安装 ZIP
 
-[**下载电脑试玩包 1.1.1（约 11.1 MiB）**](https://gitee.com/moffe/chaohuparty/repository/archive/play.zip)　·　[**手机独立版 ZIP**](https://gitee.com/moffe/chaohuparty/repository/archive/mobile.zip)　·　[启动与故障排查](HELP.txt)
+[**下载电脑试玩包 1.1.2（约 11.1 MiB）**](https://gitee.com/moffe/chaohuparty/repository/archive/play.zip)　·　[**手机独立版 ZIP**](https://gitee.com/moffe/chaohuparty/repository/archive/mobile.zip)　·　[启动与故障排查](HELP.txt)
 
 两个下载都只含游玩文件和署名，不含开发工程和依赖目录。Gitee 可能会显示「下载仓库」及图形验证。电脑包来自 play 分支，手机包来自 mobile 分支。
 
@@ -26,6 +26,8 @@ Windows 安装包未签名，Mac 使用本地临时签名，未获 Apple 公证�
 ![四辆卡丁车驶上巢湖大桥](docs/bridge.jpg)
 
 ## 手机怎么玩
+
+**iPhone 扫手柄码遇到「连接地址不可用」**　1.1.2 已修复 Safari 的配对问题。手柄网页由电脑提供，请更新电脑安装版或电脑 ZIP 版，再开启「手机联机」。用 iPhone 系统相机扫描「手机当手柄」二维码，在 Safari 打开。已经在用新版房间的玩家刷新原页面即可，无需下载手机独立版。
 
 **想在手机上跑一局，推荐扫「手机直接玩」。** 电脑和手机接入同一个可信 Wi-Fi。安装版在启动窗口选「手机联机」即可。使用电脑 ZIP 版时，先解压并准备 Python 3.8 或更新版。Windows 双击 `Phone-Windows.bat`，macOS 双击 `Phone-macOS.command`。也可在解压目录运行 `py -3 phone.py`（Windows）或 `python3 phone.py`（macOS、Linux）。保持启动窗口开启，电脑会打开两个二维码。
 
@@ -104,9 +106,11 @@ npm run build
 
 输出为独立的 `drive.html`。在已安装 Python 3 的环境运行 `python3 tools/package.py`，Windows 使用 `py -3 tools/package.py`，可重建电脑和手机两份玩家 ZIP、手机单文件与 SHA-256 校验文件。构建过程使用本地素材，无需地图 API 密钥。
 
-[电脑版校验文件](release/ChaohuParty-1.1.1.zip.sha256)和[手机版校验文件](release/ChaohuParty-Mobile-1.1.1.zip.sha256)仅对应 release 目录中的同名归档。Gitee 自动生成的分支 ZIP 使用不同的顶层目录和压缩参数。
+[电脑版校验文件](release/ChaohuParty-1.1.2.zip.sha256)和[手机版校验文件](release/ChaohuParty-Mobile-1.1.2.zip.sha256)仅对应 release 目录中的同名归档。Gitee 自动生成的分支 ZIP 使用不同的顶层目录和压缩参数。
 
 `python3 -B tools/test_phone.py` 检查配对、权限、断线、换码和席位回收。装有 Python Playwright 和 Chrome 时可运行 `python3 -B tools/check-phone-play.py`，在本机回环网络联调四个手机手柄。运行 `python3 -B tools/check-pad-orientation.py` 检查横竖屏切换、滑动转向和多指操控。二维码解码测试 `python3 tools/check-phone-qr.py` 还需 OpenCV 和 NumPy。
+
+在 Mac 上启动一个专用 iPhone 模拟器，使用 `python3 -B tools/check-pad-safari.py <模拟器UDID>` 测试 Safari 配对和连续输入。测试使用独立的临时回环房间，无需扫描真实房间的二维码。
 
 ### 构建桌面安装版
 
