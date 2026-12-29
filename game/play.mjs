@@ -72,10 +72,6 @@ function stageInfo(){
 function orderNow(){
  return cars.slice().sort((a,b)=>a.finish&&b.finish?a.finish-b.finish:a.finish?-1:b.finish?1:b.s-a.s)
 }
-function raceMapPoint(car){
- const p=shoreAt(car.detour,car.s,car.x)
- return {x:p.x/scale,y:p.z/scale}
-}
 let updateRaceMap
 function updateHud(){
  const {s,time,coins,parcels,boost,bomb,cool}=state
@@ -217,7 +213,7 @@ function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
  $('fieldTotal').textContent=familyMode?' / '+playerCount:cars.length===1?' 计时':' / '+cars.length
  Object.assign(state,cars[slot],{stage:i,time:-3,nudge:undefined,cheerAt:0,prevCoin:null,prevBank:null,chainSize:0,streaks:0,collectedCoins:0,total:0,parcels:0,power:false,done:false,running:true})
  cars[slot]=state;resetDrift(state)
- updateRaceMap=mountRaceMap($('map'),cars,state,raceMapPoint)
+ updateRaceMap=mountRaceMap($('map'),cars,state,s=>road.getPointAt(wrap(s)/length),scale)
  const supply=startSupply(state,carried)
  // Compare solo runs against the same course hazards on each restart.
  let soloSeed=2026+i

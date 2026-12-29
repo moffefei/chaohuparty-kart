@@ -59,9 +59,11 @@ article{padding:17px}dialog h2{font-size:22px}footer{padding:10px 15px}#boxtally
 @media(max-height:520px){main{--pad:10px}#map,#help,#velocity,#hud em{display:none}#info{top:64px}#info strong{font-size:20px}#hint{top:66px;padding:6px 10px}main.running #bottom{bottom:12px}#msg{max-width:38vw;font-size:13px}#stage{font-size:13px}#start{height:47px;font-size:17px}#boxtally{font-size:14px}main.running #hud{bottom:78px}.brand{padding-block:0}.brand img{width:103px}}
 @media(max-height:620px){#map{display:none}}
 #map.racing{min-width:110px}
+#map.racing #pin{fill:none;stroke:#ff7600;stroke-width:30}
 @media(forced-colors:active){
  #map #mapRivals{fill:Canvas;stroke:CanvasText}
  #map #pin{fill:Highlight;stroke:Canvas}
+ #map.racing #pin{stroke:Highlight}
 }
 @media(max-width:540px){main.running #msg{max-width:88vw}#stage{max-width:47vw}#info strong{font-size:20px}}
 @media(min-width:851px) and (min-height:630px){main.running #bottom{bottom:auto;top:13%}}
@@ -267,7 +269,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <p><b>巢湖之声</b>　点唱片或按 R 展开，换歌和音量不影响引擎、车铃和道具音效。</p>
 <p>参赛总数包含自己。选 1 辆跑单车计时，选 2～10 辆可以点名对手。自动给油，贴近前车可借尾流。左右键或 A / D 转向，下键或 S 刹车。年度进化中轻点方向键也能切道。手机点按切道，按住持续转向。</p>
 <p><b>里程</b>　赛段长度按游戏赛道相邻站点计算。比赛中「剩」表示从当前位置到终点的距离，一屏同场显示领跑车辆的剩余距离。</p>
-<p><b>环湖小地图</b>　大橙点是你，小青点是对手，白点是站点。车距近时，青点会错开，细线连回赛道上的实际位置。</p>
+<p><b>环湖小地图</b>　橙色圆环是你，小青点是对手，白点是站点。所有赛车沿同一条线显示，车距很近时标记会重叠。</p>
 <p><b>起步喷射</b>　倒数到 1 时，点加速键或按空格。越接近亮绿灯越好，最后 0.35 秒出手能完美起步。每场一次，不花币。</p>
 <p><b>右道岔路</b>　看到「右道取伞」就提前靠右，撞到伞标自动起飞。中道和左道留在公路。环湖还有水上栈道。左右转向穿金环，每环得 2 币，同一条岔道穿过 2 环即可在并道时喷射。两条路上的车互不攻击。休闲骑行会自动驶上栈道。</p>
 <p><b>算力加速带</b>　压过路面上蓝绿色的三箭头，免费加速 1.2 秒。对手也能用。刹车、受击或被封锁时无法触发。</p>
