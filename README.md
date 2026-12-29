@@ -1,5 +1,7 @@
 # 飞驰巢湖 · Chaohu Party
 
+[第一次玩？先看《说明.txt》](release/说明.txt)　选版本、开房间、扫码和按键操作都在这里。
+
 [**下载电脑试玩包 1.1.1（约 11.1 MiB）**](https://gitee.com/moffe/chaohuparty/repository/archive/play.zip)　·　[**手机独立版 ZIP**](https://gitee.com/moffe/chaohuparty/repository/archive/mobile.zip)　·　[启动与故障排查](HELP.txt)
 
 两个下载都只含游玩文件和署名，不含开发工程和依赖目录。Gitee 可能会显示「下载仓库」及图形验证。电脑包来自 play 分支，手机包来自 mobile 分支。
