@@ -1,0 +1,229 @@
+/* Shoreline ticket. The race and tour share a canvas but never an active HUD. */
+main.travelling>:not(#trip,#view,#tuner,#awardLive){display:none!important}
+#trip,#logbook{--ink:#073958;--pine:#006d64;--gold:#ffcf4f;--paper:#fffbed;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+#trip,#departure,#onLake{position:absolute;inset:0}
+#trip{--edge:max(16px,3.6vw);--ticket:clamp(395px,35vw,552px)}
+#departure{display:flex;align-items:center;padding:var(--top) var(--edge) var(--bot);overflow:auto;touch-action:pan-y}
+#ticket{position:relative;flex:none;width:var(--ticket);padding:clamp(19px,3.4vh,42px) clamp(18px,2.1vw,38px);margin-block:auto;border:2px solid #fffdf7;border-radius:23px;background:var(--paper);box-shadow:0 14px 45px #11365a42,0 5px #d5d4be;display:grid;gap:clamp(14px,2.1vh,25px)}
+.tourBrand,.lakeHead,.lakeKeys,.lakeFoot,.travelStart,#passenger,#backRace,.folio{display:flex;align-items:center}
+.tourBrand{gap:11px;color:var(--pine);font-size:14px}
+.tourBrand img,.lakeLogo img,.folio img{width:112px;background:white;border-radius:10px;display:block}
+.tourBrand strong{letter-spacing:.06em;border-left:1px solid #a1c7b9;padding-left:14px}
+#tripTitle h1{font-weight:950;font-size:clamp(35px,3.25vw,51px);letter-spacing:-.04em;line-height:1.12;margin:0 0 9px}
+#tripTitle p{margin:0;font-size:16px;color:#32526a}
+#ticket fieldset{padding:0;margin:0;border:0;min-width:0}
+#ticket legend{font-size:17px;font-weight:850;padding:0;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+#ticket legend:before{content:"";width:10px;height:10px;background:var(--gold);border:2px solid #996309;border-radius:50%}
+#critters,#rides{display:grid;gap:9px;grid-template-columns:repeat(4,minmax(0,1fr))}
+
+#ticket fieldset button{position:relative;background:#e8f5ee;border:2px solid #bfdbd3;border-radius:13px;padding:4px 0 7px;box-shadow:none;display:flex;flex-direction:column;font-size:14px;gap:3px;min-width:0;line-height:1.35}
+#ticket fieldset img{height:clamp(54px,8vh,89px);width:100%;object-fit:contain;mix-blend-mode:multiply}
+#ticket fieldset [aria-pressed=true]{border-color:var(--pine);box-shadow:0 0 0 1px var(--pine);background:#d9f5df;color:#00473c}
+#ticket fieldset [aria-pressed=true]:after{content:'✓';display:grid;place-items:center;position:absolute;right:-3px;top:-3px;background:var(--pine);color:white;width:23px;height:23px;font-weight:850;border-radius:0 11px 0 11px}
+#ticket fieldset button:focus-visible,#ticket button:focus-visible{outline-color:#ae4700}
+#ticket .cutLine{height:1px;border-top:2px dashed #99c3b7}
+.travelStart{gap:10px}
+#depart,#browseModels,#backRace,#trip .lakeKeys button,.lakeFoot button{box-shadow:0 3px 0 #02283b41;min-height:48px;border-radius:13px}
+#depart{flex:1;background:var(--gold);box-shadow:0 4px 0 #c47c11;font-size:20px;font-weight:900}
+#browseModels,#trip #logButton{background:var(--pine);color:white}
+#tripStatus{color:#385c64;text-align:center;font-size:13px}
+#tripPreview{position:absolute;left:calc(var(--edge) + var(--ticket) + 1.5vw);right:2vw;top:10%;bottom:15%}
+#passenger{position:absolute;bottom:6%;left:calc(50% + (var(--edge) + var(--ticket)) * .5);transform:translateX(-50%) rotate(-1.5deg);gap:12px;background:#073958f7;color:white;white-space:nowrap;font-size:clamp(17px,1.7vw,25px);font-weight:850;line-height:1.3;padding:12px 24px;border-radius:14px;border-bottom:4px solid #ffcb4a}
+#passenger b{color:#ffda78}
+#backRace{position:absolute;right:var(--pad);top:var(--top);background:#073958ee;text-decoration:none;color:white;padding:0 17px}
+.lakeHead,.lakeFoot{position:absolute;left:var(--pad);right:var(--pad);gap:10px;justify-content:space-between}
+.lakeHead{top:var(--top);align-items:flex-start}
+.lakeKeys{gap:7px}
+#trip .lakeKeys button,.lakeFoot button{background:#fffcf0f7;box-shadow:0 3px 0 #16364d55;color:#073958}
+#wayfinding{position:absolute;left:var(--pad);top:calc(var(--top) + 62px);color:white;background:#062d47ee;padding:13px 17px;border-radius:14px;font-size:17px;font-weight:750}
+#toNext{font-size:15px;color:#fff2bf;margin:4px 0 9px}
+#lakeProgress{background:#ffffff4d;height:5px;border-radius:5px;overflow:hidden}
+#lakeProgress i{display:block;height:100%;background:var(--gold)}
+#lakeMap{position:absolute;top:calc(var(--top) + 176px);left:var(--pad);width:155px;filter:drop-shadow(0 2px 4px #04284499)}
+#lakeMap svg{width:100%}
+.lakeFoot{bottom:var(--bot);justify-content:center}
+.lakeFoot button{min-width:100px}
+#trip #express{background:var(--gold)}
+.atStop #onLake,.atStop #ticket,.atStop #passenger,.atStop #backRace{visibility:hidden}
+@media(max-height:755px){
+ #ticket{gap:12px;padding:16px 21px}
+ #ticket fieldset img{height:53px}
+ #tripTitle h1{font-size:37px}
+ #ticket legend{margin-bottom:6px;font-size:16px}
+ #tripStatus{font-size:12px}
+}
+@media(max-aspect-ratio:11/10) and (min-height:501px){
+ #departure{flex-direction:column;padding:0}
+ #ticket{width:100%;margin:0;gap:12px;padding:14px max(14px,calc(50vw - 270px)) max(16px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;position:static;grid-template-columns:minmax(0,1fr)}
+ #tripPreview{position:static;width:100%;flex:1;min-height:191px;margin:55px 0 3px}
+ .tourBrand{position:absolute;top:10px;left:12px}
+ .tourBrand img{width:101px}
+ .tourBrand strong{display:none}
+ #backRace{font-size:14px;min-height:44px;top:10px;right:12px}
+ #tripTitle h1{font-size:30px;margin-bottom:3px}
+ #tripTitle p{font-size:14px}
+ #passenger{position:static;transform:none;order:0;margin-bottom:8px;font-size:15px;padding:8px 16px;gap:9px;border-bottom-width:3px}
+ #ticket{order:1}
+ #ticket fieldset img{height:clamp(45px,7vh,77px)}
+ #ticket fieldset button{font-size:13px}
+ #ticket legend{font-size:15px;margin:0 0 5px}
+ #ticket .cutLine{display:none}
+ #tripStatus{font-size:12px}
+}
+@media(max-width:510px){
+ .lakeKeys{gap:6px}
+ #trip .lakeKeys button,.lakeFoot button{font-size:14px;min-width:0;min-height:46px;padding:0 9px}
+ .lakeFoot{gap:6px}
+ .lakeFoot button{flex:1;white-space:nowrap;padding:0 3px}
+ .lakeLogo img{width:104px}
+ #wayfinding{font-size:15px;padding:8px 11px;top:calc(var(--top) + 56px)}
+ #toNext{font-size:13px;margin:3px 0 6px}
+ #lakeMap{top:calc(var(--top) + 140px);width:105px}
+}
+@media(max-height:705px) and (orientation:portrait){
+ #ticket{gap:6px;padding:10px 10px 12px}
+ #ticket fieldset img{height:36px}
+ #ticket fieldset button{font-size:12px;padding:2px 0 5px}
+ #ticket legend{margin-bottom:4px;font-size:14px}
+ #tripTitle h1{font-size:25px}
+ #tripTitle p{font-size:13px}
+ #tripPreview{min-height:128px;margin-top:53px}
+ #passenger{font-size:13px;margin-bottom:5px;padding:5px 10px}
+ #tripStatus{font-size:11px}
+ #ticket #depart,#ticket #browseModels{min-height:44px;font-size:16px}
+ #tripStatus{margin-top:3px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #trip{--ticket:max(277px,44vw);--edge:10px}
+ #ticket{gap:7px;padding:11px 10px}
+ .tourBrand{display:none}
+ #tripTitle h1{font-size:23px;margin:0}
+ #tripTitle p{font-size:12px}
+ #ticket fieldset img{height:clamp(31px,10vh,61px)}
+ #ticket fieldset button{font-size:12px;gap:0;padding:1px 0 4px}
+ #ticket legend{font-size:13px;margin-bottom:2px}
+ #ticket .cutLine,#tripStatus{display:none}
+ #critters,#rides{gap:6px}
+ #ticket #depart,#ticket #browseModels,#backRace{font-size:14px;min-height:44px;padding:0 9px}
+ #tripPreview{top:15%;bottom:20%}
+ #passenger{font-size:14px;gap:5px;padding:6px 10px;bottom:5%}
+ #wayfinding{font-size:13px;padding:7px 12px;max-width:46vw}
+ #toNext{font-size:12px;margin:0 0 3px}
+ #lakeMap{display:none}
+ #trip .lakeKeys button,.lakeFoot button{min-height:44px;font-size:14px;min-width:72px}
+}
+@media(max-width:700px) and (max-height:500px) and (orientation:landscape){
+ #tripTitle p{display:none}
+ #ticket{gap:4px;padding:7px}
+ #ticket fieldset button{font-size:11px}
+ #lobby .sponsor{display:none}
+ #departure{padding-block:5px}
+ #tripPreview{left:calc(var(--edge) + var(--ticket) + 5vw)}
+}
+#game.tripPending #lobby,#travelReading,.reading #trip fieldset,.reading #passenger,.reading #depart{display:none}
+.reading:not(.travelling) #travelReading{display:flex;align-items:center;position:absolute;bottom:var(--bot);right:var(--pad);padding:0 16px;color:white;background:#073958;border-radius:12px;text-decoration:none}
+.reading #tripStatus{display:block}
+.reading #ticket .travelStart button{flex:1}
+#wayfinding{max-width:min(90vw,440px);font-variant-numeric:tabular-nums}
+@media(max-height:360px) and (orientation:landscape){#wayfinding{max-width:50vw}}
+@media(max-width:365px),(max-height:410px){#legText{font-size:13px}}
+#trip #ring{position:absolute;min-height:46px;box-shadow:0 3px 0 #10234166;gap:6px;font-weight:850;border-radius:14px}
+#trip #ring{bottom:calc(var(--bot) + 68px);right:var(--pad);color:#412004;background:linear-gradient(#ffe472,#ff9e23);min-width:102px}
+#trip #ring:disabled{opacity:1;background:#063d51;color:#fff0af}
+#ticket fieldset span{white-space:normal}
+#ticket fieldset button{min-height:44px}
+#trip .lakeFoot button{font-variant-numeric:tabular-nums}
+@media(max-width:720px){
+ #trip #ring{font-size:14px;padding:0 8px;min-width:88px}
+}
+@media(max-height:500px){
+ #trip #ring{bottom:calc(var(--bot) + 55px)}
+}
+@media(max-width:345px),(max-width:700px) and (max-height:500px){
+ #ticket fieldset button{font-size:12px}
+ #trip .lakeFoot button{font-size:13px}
+}
+
+
+@media(max-width:360px){.reading:not(.travelling) #bottom{bottom:calc(var(--bot) + 64px)}}
+
+
+/* Artwork belongs to the album. The facing page follows the release calendar. */
+#logbook{--plateWidth:min(210px,33vw);width:min(634px,95vw);max-height:96dvh;padding:12px 14px 0;background:#09182e;border:1px solid #d9b16a;border-radius:20px;box-shadow:0 14px 40px #00152d5e;overflow:auto;scroll-padding-bottom:68px}
+#logbook::backdrop{background:#001c32ba;backdrop-filter:blur(5px)}
+#turnPage{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:7px}
+#turnPage button,#monthPicker{border:1px solid #ffeac9ad;color:#fffbee;background:#133454;border-radius:12px;min-width:0;box-shadow:none;min-height:46px}
+#turnPage button{font-size:21px}
+#monthPicker{font:inherit;font-size:16px;font-weight:700;padding:0 10px;text-align:center;cursor:pointer}
+#monthPicker:focus-visible,#logbook button:focus-visible{outline:3px solid #ffbf4b;outline-offset:2px}
+.journal{display:grid;grid-template-columns:var(--plateWidth) minmax(0,1fr);gap:16px;margin:16px 0 0}
+#flipTripCard{flex-direction:column;align-self:center;width:var(--plateWidth);padding:0;gap:6px;background:none;box-shadow:none;scroll-margin:6px}
+#tripPrint{display:block;width:100%;aspect-ratio:63/88}
+#tripFlipHint{font-size:14px;line-height:1.6;color:#ffda93}
+#logbook .paper{min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:16px 18px 6px;background:var(--paper);border-radius:13px;overflow-wrap:anywhere}
+.folio,.releaseMeta{width:100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 6px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.folio{color:#125d59;border-bottom:1px dashed #83ada5;padding-bottom:10px}
+.folio img{width:75px}
+.releaseMeta{margin:14px 0 0;color:#3b6074}
+#logHeading{font-size:clamp(21px,2.1vw,26px);line-height:1.23;margin:5px 0 8px}
+#modelSkill{padding:3px 10px;background:#0a5f5a;color:#fff7dd;border-radius:6px;font-weight:800;font-size:14px}
+#logbook #feature{line-height:1.55;margin:10px 0 0;color:#143853;font-size:16px}
+#evidence{font-size:14px;color:#0648a3;text-decoration:underline;text-underline-offset:4px;line-height:1.35;margin-top:auto}
+#logDisclaimer{font-size:12px;text-align:center;color:#c3d5eb;margin:11px 0 0}
+#logbook footer{padding:10px 0 13px;background:#09182e;border:none;gap:7px;z-index:1}
+#logbook footer button{white-space:nowrap;padding-inline:5px;font-size:clamp(14px,3.9vw,16px);min-height:46px}
+#keepGoing{background:var(--gold);color:var(--ink);box-shadow:0 3px 0 #ad6b18}
+#rideFrom{background:#006c65;color:white;flex:1.26}
+#returnToTrip{flex:0 0 22%}
+#logbook #keepGoing:focus-visible{outline-color:#17314e;outline-offset:-4px}
+@media(min-width:930px) and (min-height:540px){
+ #logbook{width:min(634px,62vw);margin:auto 3vw auto auto}
+ #logbook::backdrop{background:linear-gradient(90deg,transparent 20%,#0525422a 44%,#002039ba);backdrop-filter:none}
+}
+@media(max-width:553px){
+ #logbook{--plateWidth:min(210px,45vw);max-height:97dvh;width:min(426px,96vw);padding:10px 11px 0}
+ .journal{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+ #flipTripCard{justify-self:center}
+ #logbook .paper{padding:12px 14px 3px}
+ #logHeading{margin:5px 0}
+ .folio{padding-bottom:6px}
+ .releaseMeta{margin-top:8px}
+ #logbook #feature{margin-top:7px}
+ #logDisclaimer{font-size:11px;margin-top:7px}
+}
+@media(max-height:705px) and (orientation:portrait){
+ #logbook{--plateWidth:min(145px,45vw)}
+ #tripFlipHint{font-size:13px}
+ #logbook #feature{font-size:15px;line-height:1.45}
+}
+@media(max-width:370px){
+ .folio img{display:none}
+ #logbook footer button{font-size:14px}
+ #logbook footer{gap:5px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #logbook{--plateWidth:clamp(142px,36dvh,196px);width:min(658px,96vw);max-height:97dvh;padding:8px 10px 0}
+ .journal{grid-template-columns:var(--plateWidth) minmax(0,1fr);gap:13px;margin-top:10px}
+ #tripFlipHint{font-size:13px}
+ #logbook .paper{padding:8px 12px 0}
+ .folio{padding-bottom:5px}
+ .folio img{display:none}
+ .releaseMeta{margin-top:5px}
+ #logHeading{margin:3px 0 5px;font-size:19px}
+ #modelSkill{font-size:13px;padding:1px 7px}
+ #logbook #feature{font-size:15px;line-height:1.4;margin-top:6px}
+ #logDisclaimer{font-size:11px;margin-top:6px}
+ #logbook footer{padding:6px 0 9px}
+ #logbook footer button{font-size:14px}
+}
+@media(max-height:410px) and (min-width:500px) and (orientation:landscape){
+ #logbook[open]{display:grid;grid-template-columns:var(--plateWidth) minmax(0,1fr);column-gap:14px}
+ #turnPage,#logbook .paper,#logDisclaimer,#logbook footer{grid-column:2}
+ #logbook .journal{display:contents}
+ #flipTripCard{grid-column:1;grid-row:1/5;position:sticky;top:8px;align-self:start;margin-top:16px}
+ #logbook .paper{margin-top:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #logbook[open] .journal{animation:postmark .25s ease-out both}
+ @keyframes postmark{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}

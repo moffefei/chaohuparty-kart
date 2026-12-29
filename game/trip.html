@@ -1,0 +1,34 @@
+<section id="trip" aria-label="环巢湖模型漫游" hidden>
+ <div id="departure">
+  <div id="tripPreview"></div>
+  <div id="ticket">
+   <div class="tourBrand"><img src="@@logo@@" alt="BEIYOO AI"><strong>2026 · 模型年鉴</strong></div>
+   <div id="tripTitle"><h1>环巢湖漫游</h1><p>骑车按铃借顺风，沿湖收卡，翻牌读知识。</p></div>
+   <fieldset><legend>选择旅伴</legend><div id="critters"></div></fieldset>
+   <fieldset><legend>选择座驾</legend><div id="rides"></div></fieldset>
+   <div class="cutLine"></div>
+   <div class="travelStart"><button id="depart" disabled>出发环湖　→</button><button id="browseModels" aria-haspopup="dialog" aria-controls="logbook">模型图鉴</button></div>
+   <small id="tripStatus" role="status">正在准备旅程…</small>
+  </div>
+  <div id="passenger"><span></span><b>×</b><span></span></div>
+  <a href="#" id="backRace">← 竞速模式</a>
+ </div>
+ <section id="onLake" aria-label="自动巡航" hidden>
+  <div class="lakeHead">
+   <div class="lakeLogo"><img src="@@logo@@" alt="BEIYOO AI"></div>
+   <div class="lakeKeys"><button id="lookAround" title="切换视角 C">迎面视角</button><button id="backTrip">重选</button></div>
+  </div>
+  <div id="wayfinding">
+   <div id="legText"></div>
+   <div id="toNext"></div>
+   <div id="lakeProgress"><i></i></div>
+  </div>
+  <div id="lakeMap" aria-hidden="true"></div>
+  <button id="ring" hidden title="按响小铃，顺风骑行 4 秒（B）"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h22l-3-4v-5a8 8 0 0 0-16 0v5zM14 26q2 3 4 0M16 5V3M3 12q0-3 2-5M29 12q0-3-2-5"/></svg><span>按铃</span></button>
+  <div class="lakeFoot">
+   <button id="logButton" class="cardCounter" aria-haspopup="dialog"><span id="tripCount">卡牌 0</span><em hidden>+1</em></button><button id="pace">1× 巡航</button>
+   <button id="rest">暂停</button><button id="express">下一站 ›</button>
+  </div>
+ </section>
+
+</section>

@@ -1,0 +1,16 @@
+<aside id="tuner" aria-label="巢湖之声" hidden>
+ <button id="tune" aria-label="巢湖之声，打开音乐播放器" aria-controls="radioPanel" aria-expanded="false" title="巢湖之声 · R">
+  <span class="disc" aria-hidden="true"></span><span>巢湖之声</span><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+ </button>
+ <section id="radioPanel" hidden aria-label="音乐播放控制">
+  <header><b>巢湖之声</b><button id="hideTune" aria-label="收起播放器">×</button></header>
+  <div class="trackName"><span class="disc" aria-hidden="true"></span><div><strong id="trackTitle"></strong><small id="tuneState" role="status"></small></div></div>
+  <div class="timeRow"><span id="playTime">0:00</span><progress id="songBar" value="0" max="60" aria-label="音乐进度"></progress><span id="endTime"></span></div>
+  <div class="deckKeys">
+   <button id="prevSong" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7Z"/></svg></button>
+   <button id="playSong" aria-label="暂停音乐"><svg viewBox="0 0 24 24"><path id="songGlyph" d="M8 5v14m8-14v14"/></svg></button>
+   <button id="nextSong" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
+  </div>
+  <label id="mix">音量<input id="radioVolume" type="range" min="0" max="100" step="1" aria-label="音乐音量"><output for="radioVolume" id="mixValue"></output></label>
+ </section>
+</aside>

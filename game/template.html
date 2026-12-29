@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><link rel="icon" href="@@mark@@"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>飞驰巢湖 · BEIYOO AI 2026 年终特刊</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#a1dbff;color:#0f172a;font:16px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+main{position:fixed;inset:0;isolation:isolate;user-select:none;touch-action:none;--pad:clamp(12px,2vw,30px);--bot:max(var(--pad),env(safe-area-inset-bottom));--top:max(var(--pad),env(safe-area-inset-top))}
+main::after{content:"";position:absolute;inset:0;background:linear-gradient(#07285226,transparent 28%,transparent 70%,#00143366);pointer-events:none;z-index:-1}
+#view{position:absolute;width:100%;height:100%;inset:0;z-index:-2}
+button,a{font:inherit;color:inherit;font-weight:650;cursor:pointer;min-height:46px;touch-action:manipulation}
+button{border:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:46px;padding:0 15px;border-radius:15px;background:white;box-shadow:0 3px 0 #15335a20,0 6px 20px #122b5121}
+button:focus-visible,a:focus-visible{outline:4px solid #ff7a00;outline-offset:3px}
+button:active{transform:translateY(2px)}button:disabled{opacity:.7;cursor:default}
+button:hover{filter:brightness(.96)}button.primary{background:#0062ff;color:white}button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}.bar,.tools,.row,.score,.mobile,.brand{display:flex;align-items:center;gap:10px}
+.bar{position:absolute;top:var(--top);left:var(--pad);right:var(--pad);justify-content:space-between;align-items:flex-start}
+.brand{background:white;border-radius:17px;padding:5px 18px 5px 2px;box-shadow:0 6px 24px #002a511c}
+.brand img{width:134px}.brand b{font-size:19px;letter-spacing:1px;border-left:1px solid #d9e2ec;padding-left:14px}
+.tools button{padding:0}.tools .score{padding-inline:14px;gap:7px;font-variant-numeric:tabular-nums;font-size:18px}
+.coin{display:inline-block;width:23px;height:23px;border:3px solid #ffb000;box-shadow:inset 0 0 0 2px #ffe99b,0 2px #d98b00;border-radius:50%;background:#ffd33e}
+#info{position:absolute;top:calc(var(--top) + 79px);left:var(--pad);color:#fff;text-shadow:0 2px 7px #01254c88}
+#info strong{display:block;font-size:clamp(26px,2.6vw,40px);letter-spacing:1px}
+#info small{display:block;font-size:15px;font-weight:600}
+#stage{margin-top:6px;color:#fff;background:#0f2446da;border-radius:13px;padding:8px 14px;font-size:15px;min-height:44px}
+#map{width:162px;display:block;margin:12px 0 0 0;filter:drop-shadow(0 2px 5px #06204e66)}
+#hud{position:absolute;bottom:var(--bot);left:var(--pad);color:white;text-shadow:0 2px 6px #041a32aa}
+#velocity{font:bold italic clamp(36px,4.2vw,66px)/1 "Helvetica Neue",Arial}
+#bottom{position:absolute;bottom:var(--bot);left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#start{border-radius:32px;font-size:21px;padding:0 42px;height:58px;box-shadow:0 5px #003fac,0 9px 28px #001a4840}
+#help{font-size:14px;color:white;text-shadow:0 1px 5px #0f172a;font-weight:600;margin:13px 0 0}
+#msg{background:#0f172ade;color:white;padding:10px 16px;border-radius:14px;font-size:16px;max-width:90vw;white-space:normal}
+#power{position:absolute;right:var(--pad);bottom:var(--bot);background:#ffcc32;color:#14203d;border:2px solid #ffe6a6;padding:0 20px;min-height:55px;font-weight:800}
+#power:disabled{background:#1a3249bd;color:white;border-color:#ffffff55;opacity:1}
+#hint{position:absolute;top:calc(var(--top) + 64px);right:var(--pad);background:#0f172ade;color:white;flex-direction:column;align-items:flex-start;gap:0;padding:9px 14px;max-width:40vw;font-size:14px}
+#hint span:first-child{color:#ffda62;font-weight:bold}
+.mobile{display:none;position:absolute;bottom:var(--bot);left:var(--pad);gap:7px}
+.mobile button{width:56px;height:56px;background:#fff;color:#0062ff}
+#bar{position:absolute;top:0;width:100%;height:5px;background:#ffffff55}#prog{display:block;background:#0062ff;height:100%;width:0}
+dialog{width:min(520px,94vw);max-height:91dvh;border:0;border-radius:24px;padding:0;color:#0f172a;overscroll-behavior:contain;box-shadow:0 30px 100px #00163a40}
+dialog::backdrop{background:#081930a6;backdrop-filter:blur(5px);overflow:hidden;overscroll-behavior:contain}
+article{padding:24px 26px}dialog h2{font-size:26px;line-height:1.3;margin:16px 0 6px}dialog p{line-height:1.68;margin:10px 0;color:#374151}
+dialog small{display:block;color:#485870;font-size:14px}dialog a{color:#004fcc;display:inline-flex;align-items:center}
+.row{justify-content:space-between}.row button{box-shadow:none;background:#edf2fa;padding:0 14px}
+#rule{border-radius:12px;background:#ecf4ff;color:#123975;padding:13px;font-size:15px}
+footer{position:sticky;bottom:0;background:white;display:flex;gap:10px;padding:14px 24px;border-top:1px solid #dae3ee}
+footer button{flex:1}#review{color:#925000;font-weight:600}
+#boxtally{font-size:16px;font-weight:bold}
+#wait{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);background:white;padding:18px 24px;border-radius:18px}
+@media(pointer:coarse),(max-width:850px){.mobile{display:flex}main.running #hud{bottom:calc(var(--bot) + 68px)}main.running #bottom{bottom:calc(var(--bot) + 130px)}#hint{font-size:13px}#map{width:120px}}
+@media(max-width:650px){
+.brand{padding:0 2px;height:46px}.brand img{width:103px}.brand b{display:none}.tools{gap:5px}.tools .score{font-size:16px;padding:0 9px}.coin{height:18px;width:18px}
+#info{top:calc(var(--top) + 58px)}#info strong{font-size:24px}#stage{font-size:13px;padding:7px 9px}#hint{top:calc(var(--top) + 62px);padding:7px 10px;max-width:48vw}
+#map{width:88px;margin-top:9px}main:not(.running) #map{display:none}#help{font-size:12px}#power{padding:0 11px;font-size:14px}
+main:not(.running) #hud{display:none}#msg{font-size:14px;width:max-content;padding:9px 12px}#start{height:52px;font-size:18px}
+article{padding:17px}dialog h2{font-size:22px}footer{padding:10px 15px}#boxtally{font-size:14px}
+}
+@media(max-width:365px){.brand img{width:79px}.tools .score{padding:0 6px}.bar{gap:2px}.tools{gap:3px}.mobile button{width:46px}}
+@media(max-height:520px){main{--pad:10px}#map,#help,#velocity,#hud em{display:none}#info{top:64px}#info strong{font-size:20px}#hint{top:66px;padding:6px 10px}main.running #bottom{bottom:12px}#msg{max-width:38vw;font-size:13px}#stage{font-size:13px}#start{height:47px;font-size:17px}#boxtally{font-size:14px}main.running #hud{bottom:78px}.brand{padding-block:0}.brand img{width:103px}}
+@media(max-height:620px){#map{display:none}}
+@media(max-width:540px){main.running #msg{max-width:88vw}#stage{max-width:47vw}#info strong{font-size:20px}}
+@media(min-width:851px) and (min-height:630px){main.running #bottom{bottom:auto;top:13%}}
+@media(max-height:520px){#stage{margin-top:0}#info strong{font-size:17px}#hud{font-size:14px}}
+#book{width:min(428px,93vw);border-radius:22px;max-height:94dvh;color:#101c33;overscroll-behavior:contain}
+#book::backdrop{background:#06132b91;backdrop-filter:blur(7px)}
+#book article{padding:0}
+#book .row{background:white;position:relative;padding:8px 14px;gap:6px}
+#book .row button{border-radius:50%;background:#f2f5fa;padding:0;min-width:44px;min-height:44px;font-size:19px}
+#issue{font-size:14px;font-weight:700;letter-spacing:1px}
+.art{width:100%;aspect-ratio:16/9;background-repeat:no-repeat;background-color:#e9f1fe}
+#brief{padding:19px 24px 14px}
+#book h2{font-size:24px;letter-spacing:-.35px;margin:7px 0 8px}
+#book p{font-size:16px;color:#43516a;margin:0;line-height:1.65}
+#book #review{font-size:13px;color:#0054da;letter-spacing:.35px}
+#book a{color:#0053d8;text-decoration:underline;text-underline-offset:4px}
+#book footer{position:static;display:flex;align-items:center;padding:0 24px 20px;border:0;gap:8px}
+#book footer button{font-size:15px;padding:0 10px;white-space:nowrap;min-height:48px;box-shadow:none;border-radius:14px}
+#book #reset{background:#edf3fb;color:#374760}
+#book #resume{flex:1.35}
+#book #detailLink{gap:6px;margin-top:4px}
+#book #detailLink::after{content:"↗";font-size:16px}
+#book[open].expanded{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;margin:0;background:#f3f6fb}
+#longread header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e9f3;z-index:1}
+#longread header div{max-width:808px;padding:12px 20px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#back{box-shadow:none;background:#ebf3ff;color:#004ecb;font-size:16px}
+#longread header img{width:116px}
+#longread section{max-width:736px;padding:clamp(20px,5vw,50px) 20px 64px;margin:auto}
+#longread h1{font-size:clamp(28px,4.8vw,42px);line-height:1.28;margin:12px 0 24px;letter-spacing:-.6px}
+#longread h3{font-size:22px;margin:26px 0 8px}
+#longread .art,#longread video{border-radius:18px;display:block;width:100%;height:auto;aspect-ratio:16/9}
+#longread video{background:#102039}
+#book #longread p{font-size:18px;color:#233653;line-height:1.82;margin:16px 0}
+#longread small{margin:10px 0;line-height:1.7}
+#book #longread #rule{font-size:16px;background:#e1edff;color:#183864;margin:16px 0}
+#closeRead{display:flex;margin:18px auto 0}
+#episodeMeta{font-size:14px;font-weight:700;color:#0059e6;line-height:1.7;text-wrap:balance;word-break:keep-all}
+@media(max-height:605px) and (min-width:600px){
+#book:not(.expanded){width:min(760px,94vw)}
+#book article{display:grid;grid-template-columns:40% 60%;grid-template-rows:auto 1fr auto}
+#book .row{grid-column:2;padding:4px 12px}
+#book .art#cover{grid-row:1/4;grid-column:1;align-self:center;max-height:none}
+#brief{grid-column:2;padding:3px 18px}
+#book h2{font-size:21px}#book footer{grid-column:2;padding:5px 18px 14px}
+}
+#book [hidden]{display:none!important}
+@media(max-width:560px){#book #longread p{font-size:16px}#brief{padding:14px 18px 5px}#book footer{padding:4px 18px 18px}#book h2{font-size:22px}}
+@media(max-height:680px){#book #cover{max-height:none}#brief{padding-top:9px}}
+@media(max-width:540px) and (max-height:680px){
+ #intro,#info strong,#map{display:none}
+ #stage{font-size:12px;padding:5px 8px}main:not(.running) #stage{background:#112b49bf}
+ #stage{margin-top:0}#hint{top:calc(var(--top) + 58px);font-size:12px}
+ main.running #bottom{bottom:calc(var(--bot) + 72px);left:auto;right:var(--pad);transform:none}
+ main.running #msg{max-width:58vw;font-size:12px}
+}
+main.reading{background:linear-gradient(#00225566,#001942a1),var(--lake) center / cover}
+main.reading #view, main.reading #hud, main.reading #msg{display:none}
+@@cup@@
+#bootTrouble,#webglHelp{position:fixed;inset:0;z-index:1200;overflow:auto;padding:18px;display:grid;place-items:center;background:#061328da;color:#e8f1ff}
+#bootTrouble section,#webglHelp section{width:min(100%,440px);padding:clamp(18px,4vw,32px);border:1px solid #739ad066;border-radius:20px;background:linear-gradient(145deg,#193658,#09182e);box-shadow:0 20px 56px #00122c66}
+#bootTrouble h2,#webglHelp h2{font-size:23px;line-height:1.35;margin:0 0 16px;color:#ffda89}
+#bootTrouble p,#webglHelp p{color:#e8f1ff;margin:10px 0;line-height:1.7}
+#bootTrouble a,#webglHelp button{display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;margin-top:16px;text-decoration:none;border-radius:12px;color:#142338;background:#ffda89;font-weight:800}
+#bootTrouble code{color:#fce4b8;overflow-wrap:anywhere}
+#webglHelp{width:100%;max-width:none;height:100dvh;max-height:none;border:none;border-radius:0;margin:0}
+#webglHelp:not([open]){display:none}
+
+</style></head>
+<body>
+<main id="game" class="garage"><canvas id="view" aria-label="飞驰巢湖，环湖驾驶场景"></canvas>
+<section id="lobby" aria-label="赛车选择">
+<div id="showcar"></div>
+<div id="padStatus" hidden role="status"></div>
+<div class="panel">
+ <div class="heading"><div class="sponsor"><img src="@@logo@@" alt="BEIYOO AI"><span>游戏出品</span></div>
+ <div class="titleLine"><h1>飞驰巢湖</h1><b>AI 2026</b></div></div>
+ <div class="pick"><div class="legend"><strong>选择赛车</strong><span id="teamTotal"></span></div>
+ <div id="teams" role="group" aria-label="选择赛车"></div></div>
+ <div class="fieldRow" id="gridRow">
+  <label for="fieldSize">参赛<span>总数</span></label>
+  <div class="stepper">
+   <button id="fewer" aria-label="减少一辆">−</button>
+   <select id="fieldSize" aria-label="参赛总数，包含自己"></select>
+   <button id="more" aria-label="增加一辆">＋</button>
+  </div>
+  <button id="editGrid" aria-haspopup="dialog" aria-controls="roster">选对手 <span aria-hidden="true">›</span></button>
+ </div>
+ <div class="fieldRow" id="relayRow" hidden><strong>轮流开</strong><div id="relaySize" role="group" aria-label="接力人数"><button>2 人</button><button>3 人</button><button>4 人</button></div><button id="assist" aria-pressed="true">辅助开</button></div>
+ <div class="modes" role="group" aria-label="赛程选择"><button id="season" aria-pressed="true" aria-label="年度进化">年度<span>进化</span></button><button id="dash" aria-pressed="false" aria-label="单站冲刺">单站<span>冲刺</span></button><button id="tour" aria-pressed="false" aria-label="环湖十站"><span>环湖</span>十站</button><button id="family" aria-pressed="false" aria-label="家庭接力"><span>家庭</span>接力</button><button id="openSplit" aria-haspopup="dialog" aria-label="同屏竞速" aria-controls="splitSetup">同屏<span>竞速</span></button></div>
+ <button class="routeButton" id="pickSprint" aria-haspopup="dialog" aria-controls="sprintDialog" hidden><b></b><span></span><small></small></button>
+ <div class="launch"><button id="start" hidden><span id="startText">开始竞速</span> <span>➜</span></button><a id="travelLink" href="#travel">休闲骑行</a><button id="guide">玩法</button></div>
+ <div id="raceInfo" role="status"></div>
+</div>
+<div id="spec"><div class="teamTitle"><img id="teamIcon" alt=""><b id="teamName"></b><span id="serial"></span></div><div id="stats"></div></div>
+<nav id="garageLinks" aria-label="更多玩法">
+<button id="library">我的卡牌 <span id="stampCount">0/99</span></button></nav>
+</section>
+<div id="bar"><b id="prog"></b></div>
+<div class="bar"><div class="brand"><img src="@@logo@@" alt="BEIYOO AI"><b>游戏出品</b></div>
+<div class="tools">
+<button id="wallet" class="score" aria-label="算力币及规则"><i class="coin"></i><span id="cash">0</span></button>
+<button id="cam" aria-label="切换驾驶视角" title="切换视角 C"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button id="sound" aria-label="关闭音效" title="引擎和道具音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="wave" d="M16 8q4 4 0 8M19 5q6 7 0 14"/></svg></button>
+<button id="pause" aria-label="暂停并阅读 AI 年鉴" title="暂停阅读 P"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>
+</div></div>
+<div id="info"><div id="rank"><b id="position"></b><span id="fieldTotal"></span></div><strong id="name">飞驰巢湖</strong><small id="intro">环湖十站 · 离线版</small>
+<button id="stage">01 / 10　合肥滨湖 ›</button>
+<div id="raceCards" class="cardCounter" hidden><i aria-hidden="true"></i><span>卡牌</span><b id="runCount">0</b><em hidden>+1</em></div>
+<div id="fairMark" hidden></div>
+<svg viewBox="-833 -524 1600 1048" id="map" aria-label="环巢湖赛道进度"><path id="outline" fill="#06325466" stroke="white" stroke-width="34"/><g id="dots"></g><circle id="pin" r="64" stroke-width="22" fill="#ff7a00" stroke="white"/></svg></div>
+<button id="hint" hidden><span id="loot"></span><span id="read">暂停看 AI 进展 ›</span><span id="forecast" hidden></span></button>
+<div id="hud"><b id="velocity">0</b> <em>km/h</em><div id="boxtally"></div></div>
+<div id="bottom"><div id="help"></div><div id="msg" hidden></div></div>
+<div id="steer" class="mobile" hidden><button data-go="-1" aria-label="向左"><svg viewBox="0 0 24 24"><path d="M16 4 7 12l9 8"/></svg></button><button data-go="1" aria-label="向右"><svg viewBox="0 0 24 24"><path d="m8 4 9 8-9 8"/></svg></button><button data-go="0" aria-label="减速">刹</button></div>
+<aside id="banSignal" hidden>
+ <div id="banIcon"><img alt=""></div>
+ <div><strong id="banLabel" role="status"></strong><span id="banAdvice"></span></div>
+ <b id="banClock" aria-hidden="true"></b><i></i>
+</aside>
+<div id="count" hidden></div><div id="startLight" hidden></div><div id="warning" hidden>Token 来袭 · 换道！</div>
+<button hidden id="ability" disabled title="释放已装配的进化技能 E"><span id="eKey">E</span><span id="eAction"></span><span id="eCells" aria-hidden="true"><i></i><i></i><i></i></span></button>
+<div id="weapons"><button id="fire" title="投掷 Token 炸弹 F"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="15" cy="22" r="11" fill="#192441" stroke="white"/><path d="M19 11l3-5 4 2 3-4 M29 1v6m-3-3h6" stroke="white"/><path d="M11 18h8m-4 0v9" stroke="#ffda3b" stroke-width="3"/></svg><span id="ammo"></span></button><button id="power" hidden>加速</button></div><div id="wait">正在装配赛车…</div>
+<button id="fallbackShelf">我的卡牌</button>
+<a id="travelReading" href="#travel">模型图鉴</a>
+@@trip@@
+@@player@@
+<div class="aural" role="status" aria-atomic="true" id="partyMsg"></div>
+<div id="awardLive" class="aural" role="status" aria-atomic="true"></div>
+<section id="splitHud" hidden aria-label="同屏比赛"><div id="splitCells"></div><button id="splitPause" aria-label="全场暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button></section>
+</main>
+<aside id="bootTrouble" aria-live="polite" aria-labelledby="bootHeading">
+<section>
+<h2 id="bootHeading">请用浏览器打开游戏</h2>
+<p id="bootMessage">此页面需要 JavaScript。请先完整解压文件夹，再用桌面版 Chrome 或 Edge 打开 <code>drive.html</code>。</p>
+<p>如果仍然停在这里，请打开同目录的 <code>HELP.txt</code>，按说明启动本机服务。</p>
+<a href="HELP.txt">查看启动说明</a>
+</section>
+</aside>
+<script>document.getElementById('bootTrouble').hidden=true</script>
+<dialog id="webglHelp" aria-labelledby="webglHeading">
+<section>
+<h2 id="webglHeading">暂时无法启动 3D 赛道</h2>
+<p>请用新版 Chrome 或 Edge 打开，检查浏览器的图形加速设置，重启浏览器后再试。</p>
+<p>如果设备不支持 WebGL 2，可以继续浏览年鉴和已解锁的卡牌。更多方法见解压目录的 HELP.txt。</p>
+<button type="button" autofocus>进入阅读模式</button>
+</section>
+</dialog>
+@@notebook@@
+<dialog id="shelf" aria-labelledby="albumTitle">
+<header><h2 id="albumTitle">知识卡册</h2><b id="albumProgress"></b><button id="runTab" hidden></button><button id="closeShelf" autofocus>返回车库</button></header>
+<div id="types">
+<select aria-label="筛选主题" id="cardTheme"><option value="">全部主题</option><option>模型基础</option><option>厂商产品</option><option>创业实战</option><option>环湖风景</option></select>
+<select aria-label="筛选等级" id="cardGrade"><option value="">全部等级</option><option>SSS</option><option>SSR</option><option>SR</option><option>R</option><option>N</option></select>
+<select aria-label="筛选收藏状态" id="cardState"><option value="">全部状态</option><option value="got">已收集</option><option value="lack">未收集</option><option value="picked">已携带</option></select>
+<input type="search" id="cardQuery" aria-label="搜索卡牌" placeholder="搜编号或已解锁的内容" maxlength="60" autocomplete="off">
+</div>
+<div id="albumHint" role="status"></div>
+<div id="collection"></div><div id="noMatches" hidden><p></p><button id="clearFilters">查看全集</button></div>
+<div id="carryInfo"></div>
+</dialog>
+<dialog id="sprintDialog" class="pitModal" aria-labelledby="sprintHeading">
+ <form class="pitHead" method="dialog"><h1 id="sprintHeading">选择赛段</h1><button>取消</button></form>
+ <div id="sprintList" role="group" aria-label="环湖十段"></div>
+</dialog>
+<dialog id="splitSetup" class="pitModal" aria-labelledby="splitTitle">
+ <div class="pitHead"><h1 id="splitTitle">同屏竞速</h1>
+ <div id="viewMode" role="group" aria-label="比赛画面">
+  <button id="viewShared" aria-pressed="false" title="所有赛车共用一个跟随镜头，落后时自动追赶"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/></svg>一屏<span>同场</span></button>
+  <button id="viewMulti" aria-pressed="true" title="每人单独一个视角"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M2 12h20"/></svg>分屏<span>竞速</span></button>
+ </div><button id="cancelSplit">取消</button></div>
+ <div id="splitConfig"><div role="group" aria-label="同屏人数" id="splitSize"><button>2 人</button><button>3 人</button><button>4 人</button></div>
+ <button class="routeButton" id="splitRoute" aria-haspopup="dialog" aria-controls="sprintDialog"><b></b><span></span><small></small></button></div>
+ <div id="splitDrivers"></div>
+ <div id="splitTools"><button id="keyboardSeat" aria-pressed="false">P1 用键盘</button><strong id="splitCount" role="status"></strong></div>
+ <p id="splitHelp">每人按一下手柄按键。用左右肩键换车，按菜单键一起出发。</p>
+ <button id="splitStart" class="primary" disabled>开始同屏竞速</button>
+</dialog>
+<dialog id="splitBreak" class="pitModal" aria-labelledby="breakTitle">
+ <div class="pitHead"><h1 id="breakTitle">全场暂停</h1><button id="switchView"></button><button id="splitMusic" aria-pressed="true">音乐开</button></div><p id="breakInfo" role="status"></p>
+ <div class="pitActions"><button id="backToSetup">重新设置</button><button id="splitRestart">重跑</button><button class="primary" id="splitResume" autofocus>继续</button></div>
+</dialog>
+<dialog id="splitResult" class="pitModal" aria-labelledby="splitWin">
+ <h1 id="splitWin"></h1><p id="splitScore"></p><ol id="splitOrder"></ol>
+ <div class="pitActions"><button id="splitExit">车库</button><button id="splitCards">本局卡牌</button><button id="splitChange">换赛段</button><button id="splitAgain" class="primary" autofocus>再赛一场</button></div>
+</dialog>
+<dialog id="roster" aria-labelledby="rosterTitle" aria-describedby="fieldHelp">
+ <header><h2 id="rosterTitle">挑选对手</h2><button id="cancelGrid" autofocus>取消</button></header>
+ <strong id="fieldSummary" role="status"></strong>
+ <div id="opponents" role="group" aria-label="选择对手车队"></div>
+ <p id="fieldHelp" role="status"></p>
+ <footer><button id="shuffleGrid">换一组</button><button class="primary" id="saveGrid">确认</button></footer>
+</dialog>
+<dialog id="manual" aria-labelledby="howtitle"><article><h2 id="howtitle">竞速指南</h2>
+<p><b>单站冲刺</b>　点「选赛段」，从顺时针十段中任选一段。选 1 辆挑战分站纪录，或搭配对手竞速。</p>
+<p><b>同屏竞速</b>　2～4 人同时开车。「一屏同场」全员共用一个跟随镜头，落后较远时自动追赶。「分屏竞速」各自驾驶，可独立切视角。暂停时也能切换画面。每人按一下手柄按键，看座位亮起，确认自己是 P 几。P1 也可改用键盘。LB / RB 或 L / R 换车。比赛中按 A 或右扳机加速，左扳机刹车，X（Switch 用 Y）或右肩键投弹，分屏时左肩键换视角，菜单键暂停全场。道具每人单独拾取，蓝色芯片可换 5 币，正好加速一次。先到终点的人等全员完赛。</p>
+<p><b>巢湖欢乐赛</b>　方向键选车道，撞上礼物就能用。冲上彩虹跳台，腾空时按空格、手柄 A 或点「转体」，落地送 3 枚币和加速。家庭副驾还可以按 F 帮忙转体。</p>
+<p><b>一起攒欢乐星</b>　撞彩球得 1 星，连破 3 个再得 2 星。飞车转体和穿过移动星门各得 3 星。接力时副驾助威得 1 星。星星记在成绩里，不用它换道具。</p>
+<details id="giftList"><summary>看看六种礼物</summary>
+<p><b>算力磁铁</b>　吸收三条车道的币，持续 7 秒。<br><b>双倍算力</b>　8 秒内路上的币一枚顶两枚。<br><b>推理火箭</b>　解除撞击减速，喷射 3.2 秒。<br><b>降噪喇叭</b>　震开前方的路障、怪物和对手，清除附近的来弹。<br><b>泡泡护航</b>　护盾连续补充 7 秒，挡撞时反弹加速。<br><b>分身小队</b>　两只小机器人跨车道帮你接包裹、撞彩球，持续 8 秒。</p>
+</details>
+<p><b>家庭接力</b>　2～4 人轮流开一辆车，每人一站，按下一棒再出发。副驾点「助威」或按 F 送出护盾和加速，8 秒后可以再按。辅助开启时松开方向，车会向附近的金币和芯片靠拢。谁来开都能为全家收卡。</p>
+<p><b>连收冲刺</b>　对准一排 5 枚算力币，一枚不漏就能免费加速。蓝芯片和月份卡自动入册，完赛看本局收获。</p>
+<p><b>巢湖之声</b>　点唱片或按 R 展开，换歌和音量不影响引擎、车铃和道具音效。</p>
+<p>参赛总数包含自己。选 1 辆跑单车计时，选 2～10 辆可以点名对手。自动给油，贴近前车可借尾流。左右键或 A / D 转向，下键或 S 刹车。年度进化中轻点方向键也能切道。手机点按切道，按住持续转向。</p>
+<p><b>起步喷射</b>　倒数到 1 时，点加速键或按空格。越接近亮绿灯越好，最后 0.35 秒出手能完美起步。每场一次，不花币。</p>
+<p><b>右道岔路</b>　看到「右道取伞」就提前靠右，撞到伞标自动起飞。中道和左道留在公路。环湖还有水上栈道。左右转向穿金环，每环得 2 币，同一条岔道穿过 2 环即可在并道时喷射。两条路上的车互不攻击。休闲骑行会自动驶上栈道。</p>
+<p><b>算力加速带</b>　压过路面上蓝绿色的三箭头，免费加速 1.2 秒。对手也能用。刹车、受击或被封锁时无法触发。</p>
+<div class="padChoice"><label for="padType">手柄布局</label><select id="padType"><option value="auto">自动识别</option><option value="xbox">Xbox</option><option value="switch">Switch</option></select></div>
+<p id="padHelp"></p>
+<p>在系统中配对后，回到游戏按一次手柄键。车库里用肩键调人数，投弹键选对手。十字键或左摇杆选车和转向，A 确认，B 返回。右摇杆上下滚动说明和卡片。</p>
+<p><b>收卡</b>　瞄准卡牌所在车道，撞卡充 1 格，最多 3 格。连续收 3 张补 1 枚炸弹。单站和环湖赛开进蓝色芯片，装备本站道具并收卡。全程不停表。</p>
+<p><b>知识卡册</b>　99 张分为 SSS、SSR、SR、R、N 五级。已解锁的卡可翻面读知识，左右换牌。收藏优先补齐缺卡，重复跑同一站也能集齐。等级只影响外观。</p>
+<p><b>带卡发车</b>　从「我的卡牌」挑一张已经收过的卡，带进下一场比赛。每次起跑只生效一张，随时能回车库换。</p>
+<p><b>休闲骑行</b>　自由选旅伴与座驾，沿路解锁知识卡和风景卡。骑自行车时按 B 或点车铃借 4 秒顺风。阿鹕第一次按铃还能多收一张卡。</p>
+<p><b>漂移喷射</b>　车速达到 72 km/h 后，持续按住方向键或触屏方向按钮。后轮冒蓝火时松手喷射，蓄到金色更快。撞到路边、刹车、反向或受击会中断蓄力。</p>
+<p><b>E · 释放技能</b>　3、6、11 月的金卡分别装上拾币助手、核验雷达和算力尾翼。按 E 或点技能键，花 1 格同时启动已装配的能力，持续 3.2 秒。</p>
+<p><b>月份奖励</b>　4 月多看两道门，5 月下次加速只要 3 币，7 月起可从相邻车道补弹，10 月解锁左右声道引导。要先拿到对应的事件卡。</p>
+<p><b>F · Token 炸弹</b>　开局两枚。优先瞄准前车，前方没车时向后扔。炸弹锁定落点后可以换道躲避。拾取黑色炸弹补充弹药，最多三枚。</p>
+<p><b>Claude · 封杀炸弹</b>　留神路肩！戴护目镜的「达里鸥」会突然探头，把红色急停弹扔向标记车道。及时换道，或用护盾、已启动的核验雷达拦截。中招后 3 秒内无法投弹、加速或启动技能，仍可转向、刹车和收卡。这个虚构角色和道具只在竞速中出现。</p>
+<p><b>空格 · 加速</b>　消耗 5 枚算力币。绿色护盾能挡一次攻击，幻觉怪和 429 限流路障会让你减速。沿途还可收集包裹。</p>
+<p><b>C</b> 切换视角　<b>P</b> 暂停读年鉴。单站冲刺可在车库选段，环湖赛连续跑完十站。</p>
+<small>车型参数为游戏设定。BEIYOO AI 出品。第三方标志仅作产品识别，来源 Lobe Icons。名称和标志不代表相应厂商赞助或代言。</small>
+<details id="geoSources"><summary>环湖路线与地形来源</summary><p>从合肥滨湖出发，顺时针经过南淝河、巢湖、兆河、白石天河、杭埠河和派河六座大桥。道路、桥位与沿岸地貌均为游戏缩景，不能用于导航。</p><small>@@geoCredits@@</small></details>
+<button class="primary" id="dismiss">返回选车</button></article></dialog>
+<dialog id="result" aria-labelledby="resultTitle"><article><small>BEIYOO AI　 /　 飞驰巢湖</small><h2 id="resultTitle"></h2><p id="celebrate"></p><p id="scoreline"></p><p id="runSummary"></p><button id="nextAssist" hidden></button><section id="seasonRecap" hidden>
+<div id="medals"></div><p id="skillStats"></p>
+<div class="row"><b id="monthTotal"></b><small>点月份回看</small></div>
+<div id="yearGrid"></div></section><ol id="standings"></ol></article><footer><button id="switch">换车</button><button id="recapCards">我的卡牌</button><button id="again" class="primary">再赛一场</button></footer></dialog>
+<dialog id="book" aria-labelledby="topic">
+<article id="card">
+ <div class="cardNav"><button id="prev" aria-label="上一张">←</button><span id="issue"></span><button id="next" aria-label="下一张">→</button><button id="closePlate" aria-label="关闭卡片">×</button></div>
+ <button type="button" id="turnCard" autofocus aria-pressed="false">
+  <span class="spinner99"><span id="cardFront"></span><span id="cardReverse"></span></span>
+ </button>
+ <div id="deckActions">
+  <div id="review" aria-live="polite"></div>
+  <button id="turnHint"></button>
+  <button id="seekCard" hidden></button>
+  <div id="sources99" hidden></div>
+  <button id="artZoom" hidden>看完整照片</button>
+  <button id="carry" hidden></button>
+  <a id="detailLink" href="#ai-01">年鉴原文</a>
+  <footer id="cardFoot"><button id="exit">选车</button><button id="reset">重跑本站</button><button id="resume" class="primary">继续驾驶</button></footer>
+ </div>
+</article>
+<section id="photo99" hidden><img alt=""><div></div><button id="closeZoom">返回卡片</button></section>
+<div id="longread" hidden>
+<header><div><button id="back">← 返回卡片</button><img src="@@logo@@" alt="BEIYOO AI"></div></header>
+<section><div id="episodeMeta"></div><h1 id="headline"></h1>
+<div class="art" id="heroArt" role="img"></div><small id="legend"></small>
+<p id="fact"></p><div id="references" hidden></div><aside id="further" hidden><h3></h3><p></p><a target="_blank" rel="noopener noreferrer"></a></aside>
+<div id="rerun" hidden><button id="simulate">重跑 90 组转向测试</button><output id="runStats" role="status"></output></div>
+<h3>回到赛道</h3><p id="rule"></p><small id="scenery"></small>
+<button id="closeRead" class="primary">返回卡片</button>
+</section></div></dialog>
+
+<!-- @@license@@ -->
+<script type="importmap">@@imports@@</script>
+<script>if(location.hash==='#travel'||location.hash.startsWith('#models-')){
+ document.getElementById('game').classList.add('tripPending')
+ document.getElementById('wait').textContent='正在准备旅程…'
+}
+window.setTimeout(()=>{
+ if(document.getElementById('wait').hidden)return
+ document.getElementById('bootHeading').textContent='赛车还没有加载完成'
+ document.getElementById('bootMessage').textContent='请确认已完整解压，并用新版 Chrome 或 Edge 直接打开 drive.html。不要在压缩包或聊天窗口中预览。'
+ document.getElementById('bootTrouble').hidden=false
+},12000)</script>
+<script type="module">
+import * as T from 'three'
+const dispatches=@@dispatches@@,modelYear=@@modelYear@@,months=@@months@@,assets=@@assets@@
+const map=@@track@@, stageNotes=@@stages@@, logoSrc='@@logo@@',markSrc='@@mark@@'
+@@program@@
+</script>
+</body></html>

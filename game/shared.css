@@ -1,0 +1,93 @@
+/* Garage and pause controls */
+#viewMode{display:flex;gap:2px;border-radius:12px;background:#0c3168;padding:3px}
+#viewMode button{background:none;box-shadow:none;color:white;min-height:44px;gap:0;padding-inline:12px;font-weight:800;border-radius:9px}
+#viewMode svg{margin-right:6px;width:20px}
+#viewMode [aria-pressed=true]{background:#ffce45;color:#09254e}
+#viewMode button:focus-visible{outline-color:#0071ff;outline-offset:3px}
+#splitBreak .pitHead button{padding:0 11px;white-space:nowrap}
+#switchView{margin-left:auto}
+@media(max-width:610px),(max-height:510px){
+ #viewMode button{padding-inline:9px}
+ #viewMode span{display:none}
+}
+@media(max-width:405px){
+ #splitSetup .pitHead{display:grid;grid-template-columns:1fr auto;gap:6px}
+ #viewMode{grid-column:1/-1;grid-row:2}
+ #viewMode button{flex:1}
+ #viewMode span{display:inline}
+ #splitBreak .pitHead{gap:4px}
+ #splitBreak .pitHead button{padding:0 7px;font-size:13px}
+ #splitBreak h1{font-size:20px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #splitSetup .pitHead{justify-content:start}
+ #cancelSplit{margin-left:auto}
+ #viewMode{margin-left:8px;padding:1px}
+}
+@media(max-height:350px) and (orientation:landscape){
+ #viewMode button{font-size:14px}
+ #splitCount{top:18px;right:87px}
+ #splitSetup .pitHead{gap:5px}
+ #viewMode{margin-left:2px}
+}
+/* Shared race camera. Only one bank of fixed seat readouts. */
+#splitHud.shared{--margin:clamp(10px,1.55vw,26px);--ink:#061f46ed;font-variant-numeric:tabular-nums;color:white}
+.shared #splitPause{top:var(--margin);left:auto;right:var(--margin);translate:none;min-width:44px}
+#sharedBanner{position:absolute;left:var(--margin);top:var(--margin);height:44px;border-radius:11px;display:flex;gap:14px;align-items:center;background:var(--ink);font-weight:850;overflow:hidden;padding:0 15px 3px}
+#sharedBanner b{font:italic 1000 20px Arial;color:#ffce45}
+#sharedBanner strong{font-size:15px;border-left:1px solid #ffffff54;padding-left:12px}
+#sharedBanner i{position:absolute;inset:auto 0 0;height:4px;background:#ffce45;transform-origin:left}
+#sharedCount{position:absolute;left:50%;top:24%;translate:-50% -50%;font:italic 1000 clamp(44px,13vh,108px)/1 Arial;text-shadow:0 4px 0 #053f9b,0 0 18px #144982}
+.sharedTag{position:absolute;left:0;top:0;background:var(--seat);color:#051d44;font:italic 1000 18px/26px Arial;text-align:center;width:40px;border-radius:7px;box-shadow:0 0 0 2px #09203f,0 3px 9px #04102182}
+.sharedTag:after{content:"";position:absolute;top:100%;left:50%;translate:-50% 0;border:6px solid transparent;border-top-color:var(--seat)}
+#sharedStand{position:absolute;inset:auto var(--margin) var(--margin);display:flex;justify-content:center;gap:clamp(6px,1vw,16px)}
+.sharedStat{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:3px 10px;flex:1;min-width:0;max-width:286px;background:var(--ink);border-radius:13px;padding:8px 13px 8px 8px;font-size:clamp(14px,1.3vw,20px);font-weight:800;line-height:1.35}
+.sharedStat b{grid-row:span 2;display:grid;place-content:center;background:var(--seat);color:#061d49;border-radius:8px;align-self:stretch;padding:6px 10px;font:italic 1000 22px Arial}
+.sharedStat strong{color:var(--seat);text-align:right}
+.sharedStat small,.sharedStat em{font:750 clamp(12px,1.05vw,16px)/1.45 system-ui,sans-serif;white-space:nowrap}
+.sharedStat small{color:#fff1bf}
+.sharedStat em{text-align:right}
+@media(max-width:1000px){
+ .sharedStat{grid-template-columns:1fr auto;gap:2px 6px;padding:7px 9px}
+ .sharedStat span{display:none}
+ .sharedStat b{justify-self:start;padding:4px 8px;grid-row:auto;font-size:18px}
+ .sharedStat small,.sharedStat em{font-size:12px}
+}
+@media(max-width:730px){
+ #sharedStand{gap:4px}
+ .sharedStat{grid-template-columns:1fr auto;max-width:165px;gap:3px;padding:5px 7px;font-size:13px}
+ .sharedStat small,.sharedStat em{grid-column:1/-1;text-align:center;font-size:11px;line-height:1.25}
+ .sharedStat b{padding:3px 5px;font-size:15px;border-radius:6px}
+}
+@media(max-width:520px),(max-height:430px){
+ .sharedTag{font-size:14px;line-height:20px;width:30px;border-radius:6px}
+ #sharedBanner{font-size:13px;gap:8px;padding-inline:10px}
+ #sharedBanner b{font-size:16px}
+ #sharedBanner strong{font-size:12px;padding-left:7px}
+}
+@media(max-width:430px){
+ .sharedStat{padding:5px 4px;gap:4px 0;font-size:12px;border-radius:9px}
+ .sharedStat small,.sharedStat em{font-size:11px;white-space:normal;overflow-wrap:anywhere}
+ .sharedStat b{padding:4px;font-size:14px}
+ .sharedStat strong{letter-spacing:-.55px}
+}
+@media(max-height:430px) and (min-width:521px){
+ #splitHud.shared{--margin:6px}
+ #sharedBanner{height:34px}
+ .sharedStat{display:grid;grid-template-columns:auto 1fr auto;gap:2px 4px;padding:4px 5px;border-radius:8px;max-width:204px}
+ .sharedStat b{font-size:14px;padding:3px 4px}
+ .sharedStat strong{font-size:12px;text-align:left;white-space:nowrap}
+ .sharedStat small,.sharedStat em{font-size:11px;line-height:1.2}
+ .sharedStat small{grid-column:3;text-align:right}
+ .sharedStat em{grid-column:1/-1;text-align:center}
+}
+@media(max-height:430px) and (min-width:521px) and (max-width:620px){
+ .sharedStat strong{letter-spacing:-.5px;font-size:11px}
+ .sharedStat small{letter-spacing:-.4px}
+ .sharedStat{column-gap:2px}
+}
+@media(max-width:405px) and (max-height:620px){
+ #splitSetup .pitHead{gap:3px}
+ #viewMode{padding-block:1px}
+ #splitHelp{font-size:12px}
+}

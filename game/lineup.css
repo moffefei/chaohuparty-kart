@@ -1,0 +1,138 @@
+/* Three short rows of team liveries, with the same five-column grid in the pit. */
+.panel{gap:clamp(14px,2.3vh,30px);padding-block:clamp(12px,2.8vh,44px)}
+.titleLine{margin-top:clamp(8px,1.6vh,26px)}
+.legend span{font:italic 800 14px/1.2 system-ui;letter-spacing:0}
+#teams button{min-height:clamp(64px,8.6vh,96px);padding:7px 0;gap:5px}
+#teams img{width:clamp(31px,2.62vw,48px)}
+#teams [aria-pressed=true]:after{right:0;top:0;padding:2px 4px}
+.fieldRow,.stepper{display:flex;align-items:center}
+.fieldRow{justify-content:space-between;gap:8px}
+.fieldRow label{font-weight:750;font-size:16px}
+.stepper{background:#041e53b8;border-radius:12px}
+.stepper button,#editGrid,.stepper select{min-width:44px;min-height:44px;box-shadow:none;border:none;color:white;background:transparent;padding:0;cursor:pointer}
+.stepper button{font:700 23px/1 Arial}
+.stepper button:disabled{opacity:.48;cursor:default}
+.stepper select{color-scheme:dark;text-align:center;font:800 17px/1 system-ui,sans-serif;border-radius:0;padding-inline:4px}
+#editGrid{background:#e6efff;color:#062f8a;padding:0 14px;border-radius:11px;font-weight:850}
+#editGrid span{font:22px/1 Arial}
+.stepper :is(button,select):hover:not(:disabled){background:#fff2}
+.stepper select:focus-visible,#roster button:focus-visible{outline:3px solid #ff9d00;outline-offset:2px}
+#teamName{white-space:nowrap}
+#rank.timeTrial{font-variant-numeric:tabular-nums;color:#fff}
+#rank.timeTrial #position{font-size:clamp(21px,3vw,38px)}
+#startLight{position:absolute;left:50%;top:calc(22% + clamp(68px,10vw,142px) + 14px);transform:translateX(-50%);color:#fff;background:#041b47ea;box-shadow:0 3px #0038ab;padding:7px 15px;font-size:clamp(14px,1.5vw,21px);font-weight:800;border-radius:12px;white-space:nowrap;pointer-events:none}
+#startLight.hot,#weapons #power.primed{background:#58ffce;color:#032d45;box-shadow:0 4px #006451}
+#roster{--space:clamp(12px,3vw,24px);width:min(540px,96vw);background:#f2f6ff;color:#081e49}
+#roster header{display:flex;align-items:center;justify-content:space-between;padding:14px var(--space) 0}
+#roster h2{margin:0;font-size:25px}
+#fieldSummary,#fieldHelp{display:block;margin:6px var(--space) 12px}
+#fieldSummary{font-size:16px;color:#0749b4}
+#fieldHelp{font-size:14px;margin-block:16px;line-height:1.45;color:#364760}
+#roster footer{padding-inline:var(--space)}
+#roster #cancelGrid,#shuffleGrid{box-shadow:none;background:#dce8ff;color:#0a3e94}
+#opponents{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 var(--space)}
+#opponents button{min-width:44px;min-height:72px;position:relative;flex-direction:column;gap:5px;padding:8px 0;font:bold 12px/1 Arial,sans-serif;color:#06255b;border-radius:10px;box-shadow:0 2px 3px #061e4c30}
+#opponents img{width:34px}
+#opponents button[aria-pressed=true]{background:#fff7da;box-shadow:inset 0 0 0 3px #ffb620}
+#opponents button[aria-pressed=true]:after,#opponents button:disabled:after{content:'✓';position:absolute;top:0;right:0;padding:3px 4px;border-radius:0 8px;background:#ffbf24}
+#opponents button:disabled{opacity:1;background:#c9d9f3}
+#opponents button:disabled:after{content:'你';background:#0f4aba;color:white}
+#opponents button:disabled img{opacity:.64}
+#padStatus{position:absolute;top:var(--top);right:calc(var(--pad) + 158px);z-index:1;display:flex;align-items:center;min-height:44px;color:white;background:#051d48e8;border-radius:12px;padding:5px 13px;font-size:14px;line-height:1.3;font-weight:700;pointer-events:none}
+.padFocus:focus{outline:3px solid #93fff1!important;outline-offset:2px!important;box-shadow:0 0 0 6px #081e49!important}
+#padType{min-height:44px;font:inherit;color:#06459f;background:#eef4ff;border:1px solid #b6c8e7;border-radius:9px;padding-inline:10px}
+.padChoice{display:flex;align-items:center;justify-content:space-between;font-weight:800}
+@media(min-aspect-ratio:11/10) and (max-height:780px){
+ .panel{gap:clamp(8px,1.65vh,14px);padding-block:12px}
+ .titleLine{margin-top:6px}.titleLine h1{font-size:clamp(34px,6vh,48px)}
+ #teams button{min-height:clamp(56px,8.8vh,69px);padding:5px 0}
+ #teams img{width:clamp(28px,4.6vh,35px)}
+}
+@media(max-aspect-ratio:11/10) and (min-height:501px){
+ .panel{gap:12px;padding-block:12px max(14px,env(safe-area-inset-bottom))}
+ .titleLine{margin-top:0}
+ #teams button{min-height:60px;padding-block:5px;gap:4px}
+ #teams img{width:30px}
+ #padStatus{top:54px;left:12px;right:auto;font-size:12px;padding-inline:8px}
+ #spec .teamTitle b{font-size:clamp(16px,5vw,26px)}
+}
+@media(max-width:520px){
+ #opponents{gap:7px}
+ #opponents button{min-height:56px;font-size:10px}
+ #opponents img{width:28px}
+ #opponents button:after,#teams [aria-pressed=true]:after{font-size:11px;padding:2px 3px}
+ #roster h2{font-size:21px}
+ #standings li{gap:7px;padding:6px 4px;font-size:14px}
+ #standings li em{font-size:12px}
+ #fieldHelp{min-height:40px}
+ .fieldRow{gap:5px}
+ .fieldRow label,#editGrid{font-size:14px}
+ #editGrid{padding-inline:11px}
+ .stepper select{font-size:16px}
+}
+@media(max-height:710px) and (max-aspect-ratio:11/10){
+ #showcar{min-height:116px;margin-bottom:0}
+ .panel{gap:8px;padding:9px 10px 12px}
+ #teams button{min-height:49px;font-size:10px;gap:3px;padding-block:4px}
+ #teams img{width:25px}
+ #spec{padding-block:5px}
+ #spec .teamTitle img{width:34px;padding:4px}
+ #stats i{width:9px}
+ #raceInfo{display:none}
+ .modes{padding:2px}
+ .modes button,#lobby .launch>*{min-height:44px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ .panel{padding-block:8px;gap:8px}
+ .titleLine{margin:0}.titleLine h1{font-size:25px}
+ #teams button{min-height:48px;padding:3px 0;gap:3px}
+ #teams img{width:25px}
+ #teams [aria-pressed=true]:after{font-size:10px;padding:2px}
+ .fieldRow{gap:4px}.fieldRow label,#editGrid{font-size:14px}
+ #editGrid{padding-inline:10px}
+ .stepper select{font-size:16px;padding:0}
+ .modes{padding:2px}
+ .modes button,.launch>*{min-height:44px}
+ #padStatus{top:60px;left:auto;right:var(--pad);min-height:24px;font-size:11px;padding:3px 8px}
+ #startLight{top:45%;padding:4px 8px}
+ #roster{max-height:100dvh;border-radius:14px}
+ #roster header{padding-top:4px}
+ #roster h2{font-size:19px}
+ #roster #fieldSummary{position:absolute;top:12px;left:32%;margin:0;font-size:14px}
+ #opponents{gap:6px;margin-top:5px}
+ #opponents button{min-height:45px;padding:3px 0;gap:2px;font-size:10px}
+ #opponents img{width:24px}
+ #fieldHelp{font-size:13px;margin-block:7px;min-height:0}
+ #roster footer{padding-block:5px}
+}
+@media(max-width:730px) and (max-height:600px) and (orientation:landscape),(max-width:355px){
+ .fieldRow label span,#editGrid span{display:none}
+ .fieldRow label:after{content:"数"}
+ .fieldRow label{font-size:13px}
+ #editGrid{padding-inline:7px;font-size:13px}
+ .stepper select{padding:0;font-size:16px}
+}
+@media(max-height:360px) and (orientation:landscape){
+ .panel{gap:4px;padding-block:4px 5px}
+ #teams{gap:4px}
+ #teams button{height:44px;min-height:44px;padding-block:2px;gap:2px}
+ #teams img{width:24px}
+ .modes{padding:0}
+ .panel #guide{font-size:14px}
+ .titleLine b{font-size:12px;padding:3px 5px}
+ .titleLine h1{font-size:20px}
+ .modes button,.panel .launch button,.panel .launch #start{height:44px;min-height:44px}
+}
+
+/* Keep the launch prompt beside the count, away from the actual starting grid. */
+@media(min-width:930px) and (min-height:520px){
+ #count.above + #startLight{left:73%;top:calc(11% + clamp(58px,7vw,94px) + 14px);font-size:16px}
+}
+@media(max-width:1020px) and (min-aspect-ratio:11/10) and (min-height:601px){
+ #padStatus{top:calc(var(--top) + 54px);right:var(--pad);min-height:32px;font-size:12px}
+ #spec .teamTitle b{font-size:18px}
+}
+@media(max-width:355px) and (orientation:portrait){
+ #padStatus{top:52px;left:9px;padding-inline:6px;font-size:11px}
+ #library{right:9px;top:52px}
+}

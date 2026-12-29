@@ -1,0 +1,482 @@
+[
+  {
+    "month": 1,
+    "events": [
+      {
+        "name": "Veo 3.1",
+        "country": "美国",
+        "date": "2026-01-13",
+        "ability": "竖屏视频",
+        "fact": "Google 更新参考图生视频能力，可直接生成竖屏短片。跨镜头沿用同一角色和背景时，模型会尽量保持外观一致。",
+        "source": "Google DeepMind",
+        "url": "https://blog.google/innovation-and-ai/technology/ai/veo-3-1-ingredients-to-video/",
+        "kind": "能力更新"
+      },
+      {
+        "name": "TranslateGemma",
+        "country": "美国",
+        "date": "2026-01-15",
+        "ability": "图文翻译",
+        "fact": "Google 发布三种尺寸的开放翻译模型，覆盖 55 种语言。模型还能读取图片里的文字，例如把路牌上的外语译成中文。",
+        "source": "Google",
+        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/translategemma/",
+        "kind": "模型发布"
+      },
+      {
+        "name": "Kimi K2.5",
+        "country": "中国",
+        "date": "2026-01-27",
+        "ability": "视觉编程",
+        "fact": "月之暗面发布开源多模态模型。给它一张网页草图或一段交互录像，它能据此编写前端代码，复杂任务还可拆给多个智能体并行处理。",
+        "source": "月之暗面",
+        "url": "https://www.kimi.com/ai-models/kimi-k2-5",
+        "kind": "模型发布"
+      }
+    ]
+  },
+  {
+    "month": 2,
+    "events": [
+      {
+        "name": "Claude Opus 4.6",
+        "country": "美国",
+        "date": "2026-02-05",
+        "ability": "代码复查",
+        "fact": "Anthropic 发布新版 Opus，增强了在大型代码库中规划、审查和调试的能力。它能在修改后回查自己的代码，寻找引入的新问题。",
+        "source": "Anthropic",
+        "url": "https://www.anthropic.com/news/claude-opus-4-6",
+        "kind": "模型发布"
+      },
+      {
+        "name": "GPT-5.3-Codex",
+        "country": "美国",
+        "date": "2026-02-05",
+        "ability": "长任务编程",
+        "fact": "OpenAI 发布编程模型，把代码编写和推理结合起来。处理一个长任务时，模型可以先查资料、调用工具，再修改代码并按反馈调整。",
+        "source": "OpenAI",
+        "url": "https://openai.com/index/introducing-gpt-5-3-codex/",
+        "kind": "模型发布"
+      },
+      {
+        "name": "GLM-5",
+        "country": "中国",
+        "date": "2026-02-12",
+        "ability": "系统设计",
+        "fact": "智谱开放平台上线面向复杂工程的模型。任务从编写一段函数扩展到规划后端架构、实现算法，再追查跨模块的程序错误。",
+        "source": "智谱开放平台",
+        "url": "https://docs.bigmodel.cn/cn/update/new-releases",
+        "kind": "平台上线"
+      },
+      {
+        "name": "Seedance 2.0",
+        "country": "中国",
+        "date": "2026-02-12",
+        "ability": "音画生成",
+        "fact": "字节跳动发布视频生成模型，文字、图片、音频和视频可以一起用作参考。例如用照片确定角色，再用样片指定镜头运动。",
+        "source": "字节跳动 Seed",
+        "url": "https://seed.bytedance.com/zh/blog/official-launch-of-seedance-2-0",
+        "kind": "模型发布"
+      },
+      {
+        "name": "豆包 Seed 2.0",
+        "country": "中国",
+        "date": "2026-02-14",
+        "ability": "复杂图表",
+        "fact": "字节跳动发布新一代通用模型，强化对图表、文档和视频的联合理解。举例来说，它能把曲线图的变化和报告正文里的解释联系起来。",
+        "source": "字节跳动 Seed",
+        "url": "https://seed.bytedance.com/zh/blog/seed2-0-%E6%AD%A3%E5%BC%8F%E5%8F%91%E5%B8%83",
+        "kind": "模型发布"
+      },
+      {
+        "name": "Qwen3.5",
+        "country": "中国",
+        "date": "2026-02-16",
+        "ability": "原生多模态",
+        "fact": "阿里巴巴率先开放系列中的 397B-A17B 模型。它能在一次任务中理解文字、图片和视频，再用文字说明三类材料之间的联系。",
+        "source": "阿里巴巴",
+        "url": "https://www.alibabagroup.com/en-US/document-1960233590314762240",
+        "kind": "权重开放"
+      },
+      {
+        "name": "Gemini 3.1 Pro",
+        "country": "美国",
+        "date": "2026-02-19",
+        "ability": "交互动画",
+        "fact": "Google 开放预览。模型能按文字描述写出可缩放的矢量动画代码，官方还展示了一个可以由观众操控的三维鸟群模拟。",
+        "source": "Google DeepMind",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro/",
+        "kind": "开放预览"
+      }
+    ]
+  },
+  {
+    "month": 3,
+    "events": [
+      {
+        "name": "GPT-5.4",
+        "country": "美国",
+        "date": "2026-03-05",
+        "ability": "电脑操作",
+        "fact": "OpenAI 发布通用模型，在 API 和 Codex 中支持原生电脑操作。接入操作工具后，它能根据界面信息跨应用执行步骤，再检查结果。",
+        "source": "OpenAI",
+        "url": "https://openai.com/index/introducing-gpt-5-4/",
+        "kind": "模型发布"
+      },
+      {
+        "name": "MiniMax M2.7",
+        "country": "中国",
+        "date": "2026-03-18",
+        "ability": "实验迭代",
+        "fact": "MiniMax 发布能参与模型研发的版本。团队让它整理实验记录、分析失败原因、改动训练代码，再用下一轮结果检验调整是否有效。",
+        "source": "MiniMax",
+        "url": "https://www.minimax.io/blog/minimax-m27",
+        "kind": "模型发布"
+      }
+    ]
+  },
+  {
+    "month": 4,
+    "events": [
+      {
+        "name": "Gemma 4",
+        "country": "美国",
+        "date": "2026-04-02",
+        "ability": "端侧理解",
+        "fact": "Google 发布可在本地运行的开放模型。全系列都能看图和视频，其中 E2B、E4B 还能直接接收音频，完成语音识别与理解。",
+        "source": "Google DeepMind",
+        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/",
+        "kind": "模型发布"
+      },
+      {
+        "name": "Kimi K2.6",
+        "country": "中国",
+        "date": "2026-04-20",
+        "ability": "并行协作",
+        "fact": "月之暗面发布开源模型。智能体集群从上一代最多 100 个子智能体扩展到 300 个，可把大量资料分头检索、整理，再汇总成一份结果。",
+        "source": "月之暗面",
+        "url": "https://www.kimi.com/en/blog/kimi-k2-6",
+        "kind": "模型发布"
+      },
+      {
+        "name": "GPT Image 2",
+        "country": "美国",
+        "date": "2026-04-21",
+        "ability": "图像排版",
+        "fact": "OpenAI 在 API 和 Codex 上线图像模型，改进文字渲染、画面布局和局部编辑。生成海报时，可以同时指定标题、配图和排列位置。",
+        "source": "OpenAI 开发者公告",
+        "url": "https://community.openai.com/t/introducing-gpt-image-2-available-today-in-the-api-and-codex/1379479",
+        "kind": "API 上线"
+      },
+      {
+        "name": "GPT-5.5",
+        "country": "美国",
+        "date": "2026-04-23",
+        "ability": "多步执行",
+        "fact": "OpenAI 发布新版模型。收到一个目标后，它能自行拆分步骤，用工具查资料、处理数据，并在执行中检查和修改结果。",
+        "source": "OpenAI",
+        "url": "https://openai.com/index/introducing-gpt-5-5/",
+        "kind": "模型发布"
+      },
+      {
+        "name": "DeepSeek V4",
+        "country": "中国",
+        "date": "2026-04-24",
+        "ability": "超长上下文",
+        "fact": "深度求索上线并开源 Pro 和 Flash 两款预览模型，支持百万级上下文。模型能同时读入多份长文档，追踪相隔很远的条件和引用。",
+        "source": "DeepSeek",
+        "url": "https://www.deepseek.com/news/v4-preview/",
+        "kind": "开放预览"
+      }
+    ]
+  },
+  {
+    "month": 5,
+    "events": [
+      {
+        "name": "Gemini 3.5 Flash",
+        "country": "美国",
+        "date": "2026-05-19",
+        "ability": "持续执行",
+        "fact": "Google 发布 3.5 系列首款模型，强化编程与长时间执行任务的能力。开发者可以让模型连续调用工具，从需求出发逐步完成可运行的程序。",
+        "source": "Google DeepMind",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-5/",
+        "kind": "模型发布"
+      },
+      {
+        "name": "Qwen3.7-Max",
+        "country": "中国",
+        "date": "2026-05-20",
+        "ability": "多文件工程",
+        "fact": "阿里巴巴发布面向多步骤任务的旗舰模型。修改软件功能时，模型能同时处理多个关联文件，也能协调多个智能体分工完成任务。",
+        "source": "阿里巴巴",
+        "url": "https://www.alibabagroup.com/en-US/document-1994119844504535040",
+        "kind": "模型发布"
+      },
+      {
+        "name": "Claude Opus 4.8",
+        "country": "美国",
+        "date": "2026-05-28",
+        "ability": "主动纠错",
+        "fact": "Anthropic 更新 Opus 系列。早期测试者观察到，模型在长任务里会先追问不清楚的条件，也更容易发现自己的错误并修正方案。",
+        "source": "Anthropic",
+        "url": "https://www.anthropic.com/news/claude-opus-4-8",
+        "kind": "版本更新"
+      }
+    ]
+  },
+  {
+    "month": 6,
+    "events": [
+      {
+        "name": "Claude Fable 5",
+        "country": "美国",
+        "date": "2026-06-09",
+        "ability": "长程记忆",
+        "fact": "Anthropic 发布新一代模型。处理跨越大量上下文的任务时，模型能利用自己留下的笔记回顾先前决策，逐步改进后续操作。",
+        "source": "Anthropic",
+        "url": "https://www.anthropic.com/news/claude-fable-5-mythos-5",
+        "kind": "模型发布"
+      },
+      {
+        "name": "GLM-5.2",
+        "country": "中国",
+        "date": "2026-06-16",
+        "ability": "推理深度",
+        "fact": "智谱发布开放权重模型，支持百万词元上下文和多档思考强度。短小改动可选较快的方式，复杂工程则可让模型投入更多推理。",
+        "source": "智谱 Z.ai",
+        "url": "https://z.ai/blog/glm-5.2",
+        "kind": "权重开放"
+      },
+      {
+        "name": "豆包 Seed 2.1",
+        "country": "中国",
+        "date": "2026-06-23",
+        "ability": "空间理解",
+        "fact": "字节跳动发布新版通用模型。它能联系不同角度的照片，推断空间结构。官方示例中，模型把同一房间的多张照片整理成一幅平面图。",
+        "source": "字节跳动 Seed",
+        "url": "https://seed.bytedance.com/zh/blog/seed2-1-officially-released-advancing-ai-productivity",
+        "kind": "模型发布"
+      },
+      {
+        "name": "Claude Sonnet 5",
+        "country": "美国",
+        "date": "2026-06-30",
+        "ability": "工具调度",
+        "fact": "Anthropic 发布新版 Sonnet，强化自主规划和工具使用。编程时，模型可在浏览器里查看界面，再切到终端修改和测试程序。",
+        "source": "Anthropic",
+        "url": "https://www.anthropic.com/news/claude-sonnet-5",
+        "kind": "模型发布"
+      }
+    ]
+  },
+  {
+    "month": 7,
+    "events": [
+      {
+        "name": "GPT-5.6 Sol",
+        "country": "美国",
+        "date": "2026-07-09",
+        "ability": "并行推理",
+        "fact": "经过六月的限量预览，OpenAI 正式发布这一代模型。开启最高推理档时，主模型能协调多个智能体，同时处理一个项目里的不同部分。",
+        "source": "OpenAI",
+        "url": "https://openai.com/index/gpt-5-6/",
+        "kind": "模型发布"
+      },
+      {
+        "name": "Kimi K3",
+        "country": "中国",
+        "date": "2026-07-17",
+        "ability": "文献复算",
+        "fact": "月之暗面中文公告介绍了新模型的科研能力。官方示例中，它交叉核对多篇论文，编写程序复算结果，再把数据做成交互图表。",
+        "source": "月之暗面 · 中文公告",
+        "url": "https://www.kimi.com/news/kimi-k3",
+        "kind": "中文公告"
+      },
+      {
+        "name": "Seedance 2.5",
+        "country": "中国",
+        "date": "2026-07-31",
+        "ability": "多镜头叙事",
+        "fact": "字节跳动发布新版视频模型，单次可生成 30 秒片段，并支持多轮延长。它还强化了镜头衔接，帮助同一角色在场景变化后保持连贯。",
+        "source": "字节跳动 Seed",
+        "url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+        "kind": "模型发布"
+      }
+    ]
+  },
+  {
+    "month": 8,
+    "events": [
+      {
+        "name": "Gemini 3.7 Flash",
+        "country": "美国",
+        "date": "2026-08-13",
+        "ability": "网页开发",
+        "fact": "Google 发布新版 Flash，重点改进网页开发和多步骤软件工程。例如，模型可在已有项目中修改页面，同时处理相关的交互逻辑。",
+        "source": "Google DeepMind",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-3-7-flash/",
+        "kind": "模型发布"
+      },
+      {
+        "name": "GLM-5.3",
+        "country": "中国",
+        "date": "2026-08-14",
+        "ability": "长任务编程",
+        "fact": "智谱发布新版模型，沿用上一代基础模型，通过后训练加强复杂编程。团队把更多真实工程流程带入训练，考察能否从头到尾完成任务。",
+        "source": "智谱 Z.ai",
+        "url": "https://z.ai/blog/glm-5.3",
+        "kind": "模型发布"
+      },
+      {
+        "name": "Gemini 3.5 Transcribe",
+        "country": "美国",
+        "date": "2026-08-26",
+        "ability": "实时转写",
+        "fact": "Google 发布语音转文字模型，改进对背景噪声和专业术语的处理。它还能整理口语里的停顿和重复，直接生成带格式的文字。",
+        "source": "Google DeepMind",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-5-transcribe/",
+        "kind": "模型发布"
+      }
+    ]
+  },
+  {
+    "month": 9,
+    "events": [
+      {
+        "name": "GPT-6 Astra",
+        "country": "美国",
+        "date": "2026-09-03",
+        "ability": "跨工具推理",
+        "fact": "OpenAI 首批向部分机构开放新模型，强化浏览器与电脑操作。在复杂任务中，模型可查找资料、处理文件，再把结果写入目标文档。",
+        "source": "OpenAI",
+        "url": "https://openai.com/index/safety-overview-gpt-6-astra/",
+        "kind": "首批开放"
+      },
+      {
+        "name": "DeepSeek V4.1 Flash",
+        "country": "中国",
+        "date": "2026-09-10",
+        "ability": "原生视觉",
+        "fact": "深度求索正式发布支持原生视觉理解的模型。用户可把图片和问题一起交给模型，例如圈出照片里的路标，询问其中的文字和方位。",
+        "source": "DeepSeek",
+        "url": "https://deepseek.com/news/deepseek-v4-1-flash/",
+        "kind": "模型发布"
+      },
+      {
+        "name": "Claude Opus 5.5",
+        "country": "美国",
+        "date": "2026-09-22",
+        "ability": "性能优化",
+        "fact": "Anthropic 发布 Opus 新版本。在官方测试中，模型能找出网页加载缓慢的原因，修改多处代码，同时保留页面原有功能。",
+        "source": "Anthropic",
+        "url": "https://www.anthropic.com/claude-opus-5-5",
+        "kind": "模型发布"
+      }
+    ]
+  },
+  {
+    "month": 10,
+    "events": [
+      {
+        "name": "Kimi K3.1 Pro",
+        "country": "中国",
+        "date": "2026-10-24",
+        "ability": "三维创作",
+        "fact": "月之暗面推出新版模型，支持百万级上下文，强化三维创作和长任务编程。开发者可把场景要求与已有代码一起交给模型，逐步调整交互。",
+        "source": "月之暗面",
+        "url": "https://www.kimi.com/news/kimi-k3-1-pro",
+        "kind": "模型发布"
+      },
+      {
+        "name": "Gemini 4 Carbon",
+        "country": "美国",
+        "date": "2026-10-28",
+        "ability": "持续排错",
+        "fact": "Google 公布新模型并限定首批试用范围。团队内部观察到，模型能连续多天追查大型软件中的细小错误，遇到死路后转向其他线索。",
+        "source": "Google DeepMind",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
+        "kind": "限量试用"
+      }
+    ]
+  },
+  {
+    "month": 11,
+    "events": [
+      {
+        "name": "Claude Fable 5.2",
+        "country": "美国",
+        "date": "2026-11-09",
+        "ability": "软件迁移",
+        "fact": "Anthropic 发布升级版模型，改进编程、推理和视觉理解。发布前的测试中，它曾辅助工程师把复杂软件迁移到新的技术环境。",
+        "source": "Anthropic",
+        "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+        "kind": "模型发布"
+      },
+      {
+        "name": "Qwen4-Max",
+        "country": "中国",
+        "date": "2026-11-16",
+        "ability": "视觉推理",
+        "fact": "阿里巴巴发布原生视觉旗舰模型，支持百万词元上下文。模型能结合图像、长文档和工具反馈处理连续任务，官方展示了三维建模和游戏开发。",
+        "source": "阿里巴巴",
+        "url": "https://home.alibabagroup.com/en-US/document-2060139246777270272",
+        "kind": "模型发布"
+      },
+      {
+        "name": "GPT-6.2 Astra",
+        "country": "美国",
+        "date": "2026-11-17",
+        "ability": "模板遵循",
+        "fact": "OpenAI 发布新版模型，改进生成幻灯片、表格和文档的能力。给定一份样稿时，模型能更贴近原有模板，延续段落结构和排版习惯。",
+        "source": "OpenAI",
+        "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+        "kind": "模型发布"
+      }
+    ]
+  },
+  {
+    "month": 12,
+    "events": [
+      {
+        "name": "Gemini 4 Live Translate",
+        "country": "美国",
+        "date": "2026-12-02",
+        "ability": "实时口译",
+        "fact": "Google 发布新版实时语音翻译模型，覆盖七十多种语言。重点是缩短听到原话和播出译文之间的等待，让双方能更自然地轮流说话。",
+        "source": "Google DeepMind",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/",
+        "kind": "模型发布"
+      },
+      {
+        "name": "MiniMax M4",
+        "country": "中国",
+        "date": "2026-12-04",
+        "ability": "多模态编程",
+        "fact": "MiniMax 公布原生多模态模型，支持百万词元上下文。模型能同时理解视觉材料和程序逻辑，借助代码构建可以操作的三维场景。",
+        "source": "MiniMax",
+        "url": "https://www.minimax.io/blog/m4",
+        "kind": "模型发布"
+      },
+      {
+        "name": "GPT-6.3 Astra",
+        "country": "美国",
+        "date": "2026-12-11",
+        "ability": "编程与分析",
+        "fact": "OpenAI 在 API 上线新版模型，面向复杂编程、数据分析和研究任务。例如，开发者可以把代码与测试要求一起交给模型，检查修改是否符合目标。",
+        "source": "OpenAI · 模型更新日志",
+        "url": "https://help.openai.com/en/articles/9624314-model-release-notes",
+        "kind": "API 上线"
+      },
+      {
+        "name": "DeepSeek V4.1 Flash 1214",
+        "country": "中国",
+        "date": "2026-12-14",
+        "ability": "电脑操作",
+        "fact": "深度求索更新模型，支持更长时间的电脑操作。接入工具并获得授权后，模型能读取屏幕、连续操作，还可并行调用工具以减少等待。",
+        "source": "DeepSeek",
+        "url": "https://api-docs.deepseek.com/news/news261214/",
+        "kind": "能力更新"
+      }
+    ]
+  }
+]

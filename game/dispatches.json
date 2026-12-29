@@ -1,0 +1,110 @@
+[
+  {
+    "month": 1,
+    "date": "2026-01-05",
+    "topic": "算力",
+    "title": "Rubin 的六种芯片",
+    "fact": "英伟达公布 Rubin 平台。六种芯片协同工作，除了负责计算的 CPU 和 GPU，还有负责在 GPU 之间传送数据的 NVLink 6 交换芯片。",
+    "source": "NVIDIA",
+    "url": "https://nvidianews.nvidia.com/news/rubin-platform-ai-supercomputer"
+  },
+  {
+    "month": 2,
+    "date": "2026-02-05",
+    "topic": "应用",
+    "title": "给每个助手一张工牌",
+    "fact": "OpenAI 发布企业平台 Frontier。每个智能体都有独立身份，企业可以分别设置它能读哪些资料、能做哪些操作。",
+    "source": "OpenAI",
+    "url": "https://openai.com/index/introducing-openai-frontier/"
+  },
+  {
+    "month": 3,
+    "date": "2026-03-05",
+    "topic": "模型",
+    "title": "GPT-5.4 看屏操作",
+    "fact": "OpenAI 发布 GPT-5.4。在 Codex 和 API 中，模型可以读取当前屏幕截图，发出鼠标和键盘指令，操作电脑上的软件。",
+    "source": "OpenAI",
+    "url": "https://openai.com/index/introducing-gpt-5-4/"
+  },
+  {
+    "month": 4,
+    "date": "2026-04-02",
+    "topic": "开放性",
+    "title": "Gemma 4 开放权重",
+    "fact": "谷歌以 Apache 2.0 许可证发布 Gemma 4，提供可下载的模型权重。开发者可以选择合适的版本在本地设备上运行。",
+    "source": "Google DeepMind",
+    "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/"
+  },
+  {
+    "month": 5,
+    "date": "2026-05-20",
+    "topic": "算力",
+    "title": "真武 M890 的两组数字",
+    "fact": "阿里巴巴平头哥发布真武 M890 芯片。官方公布的内存容量为 144 GB，芯片间传输带宽为每秒 800 GB。",
+    "source": "阿里巴巴集团",
+    "url": "https://www.alibabagroup.com/en-US/document-1994119844504535040"
+  },
+  {
+    "month": 6,
+    "date": "2026-06-18",
+    "topic": "开放性",
+    "title": "沿着 Olmo 追到训练数据",
+    "fact": "艾伦人工智能研究所公布两个团队使用开源模型 Olmo 的案例。除了模型权重，团队还能查看训练数据、代码和模型架构。",
+    "source": "Ai2",
+    "url": "https://allenai.org/blog/domyn-aisquared-testimonial"
+  },
+  {
+    "month": 7,
+    "date": "2026-07-31",
+    "topic": "模型",
+    "title": "让镜头再跑十五秒",
+    "fact": "字节跳动发布 Seedance 2.5，单次最长可生成 30 秒视频，也支持在已有画面上多轮延长。",
+    "source": "字节跳动 Seed",
+    "url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5"
+  },
+  {
+    "month": 8,
+    "date": "2026-08-04",
+    "topic": "应用",
+    "title": "把课程材料带进备课助手",
+    "fact": "OpenAI 为 ChatGPT Work 和 Codex 推出三款教育插件，分别面向大学生、中小学教师和高校教师，可连接课程资料来准备教学内容。",
+    "source": "OpenAI",
+    "url": "https://openai.com/index/learn-teach-chatgpt-work-codex/"
+  },
+  {
+    "month": 9,
+    "date": "2026-09-10",
+    "topic": "模型",
+    "title": "DeepSeek 能直接读图",
+    "fact": "DeepSeek 发布具备原生视觉理解能力的 V4.1 Flash，并宣布从 9 月 14 日中午起，暂将 V4 Pro 的接口请求转给新模型。",
+    "source": "DeepSeek",
+    "url": "https://deepseek.com/news/deepseek-v4-1-flash/"
+  },
+  {
+    "month": 10,
+    "date": "2026-10-24",
+    "topic": "开放性",
+    "title": "Kimi 的两张时间表",
+    "fact": "月之暗面发布 Kimi K3.1 Pro，当天即可通过 API 使用。公告另列时间表，计划在 11 月 4 日前发布完整模型权重。",
+    "source": "月之暗面",
+    "url": "https://www.kimi.com/news/kimi-k3-1-pro"
+  },
+  {
+    "month": 11,
+    "date": "2026-11-09",
+    "topic": "模型",
+    "title": "同一个底层模型，两种防护",
+    "fact": "Anthropic 发布 Claude Fable 5.2 和 Mythos 5.2。两者共用底层模型，Fable 在网络安全与生物学领域设置了更严格的防护。",
+    "source": "Anthropic",
+    "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2"
+  },
+  {
+    "month": 12,
+    "date": "2026-12-02",
+    "topic": "应用",
+    "title": "同声传译何时开口",
+    "fact": "谷歌发布 Gemini 4 Live Translate。据谷歌测试，在超过 70 种语言中，用户等到听见翻译开口的时间缩短了近一半。",
+    "source": "Google",
+    "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"
+  }
+]

@@ -1,0 +1,174 @@
+[
+  {
+    "month": 1,
+    "title": "OpenClaw 定名",
+    "date": "1 月 29 日",
+    "fact": "项目作者公布了新名字 OpenClaw。这个开源助手能在自己的电脑上运行，接收聊天软件里的指令，再调用工具办事。项目在定名前就已存在。",
+    "links": [
+      {
+        "label": "OpenClaw · 作者公告",
+        "url": "https://openclaw.ai/blog/introducing-openclaw/"
+      }
+    ],
+    "skill": "工具调用"
+  },
+  {
+    "month": 2,
+    "title": "拿样片教 AI 运镜",
+    "date": "2 月 12 日",
+    "fact": "字节跳动发布 Seedance 2.0。创作者可以把文字、图片、声音和视频一起交给模型，用一段样片说明镜头该怎么转。只改一秒时，还要检查前后镜头能否接上。",
+    "links": [
+      {
+        "label": "字节跳动 · Seedance 2.0",
+        "url": "https://seed.bytedance.com/zh/blog/official-launch-of-seedance-2-0"
+      }
+    ],
+    "skill": "多模态创作"
+  },
+  {
+    "month": 3,
+    "title": "深圳排队装「龙虾」",
+    "date": "3 月 6 日",
+    "fact": "深圳腾讯大厦前排起长队，工程师帮人安装 OpenClaw。四天后，国家互联网应急中心发布风险提示。例如，统计订单数只需读表，无须改动整个文件夹。",
+    "links": [
+      {
+        "label": "澎湃新闻 · 深圳安装现场",
+        "url": "https://www.thepaper.cn/newsDetail_forward_32722899"
+      },
+      {
+        "label": "新华网 · OpenClaw 热潮",
+        "url": "https://www.news.cn/tech/20260317/f58a27329f994ce5822337754d6c5e27/c.html"
+      },
+      {
+        "label": "新华网 · 国家互联网应急中心风险提示",
+        "url": "https://www.news.cn/tech/20260310/d5e1d772bed046239ea3774903c08970/c.html"
+      }
+    ],
+    "skill": "最小权限"
+  },
+  {
+    "month": 4,
+    "title": "长文里的运费条款",
+    "date": "4 月 24 日",
+    "fact": "DeepSeek 发布 V4 预览版并开放模型权重。模型一次能读进很长的材料。拿几个月的报价单一起比价时，还要核实它有没有找到最新的运费条款。",
+    "links": [
+      {
+        "label": "DeepSeek · V4 预览版",
+        "url": "https://www.deepseek.com/news/v4-preview/"
+      }
+    ],
+    "skill": "长上下文"
+  },
+  {
+    "month": 5,
+    "title": "千问接入淘宝",
+    "date": "5 月 11 日",
+    "fact": "阿里巴巴宣布千问接入淘宝商品目录，淘宝也上线了购物助手。用户可以在对话里比较商品、下单、查物流。付款前，还要把运费算进总价。",
+    "links": [
+      {
+        "label": "阿里巴巴 · 千问与淘宝",
+        "url": "https://www.alibabagroup.com/en-US/document-1991231293551017984"
+      }
+    ],
+    "skill": "对话购物"
+  },
+  {
+    "month": 6,
+    "title": "北京智源大会",
+    "date": "6 月 12 日",
+    "fact": "第八届北京智源大会首日，王坚与黄铁军先对谈，随后罗福莉在另一场圆桌上谈到模型怎样设计实验、验证结果。",
+    "links": [
+      {
+        "label": "北京智源大会 · 首日议程",
+        "url": "https://2026.baai.ac.cn/schedule"
+      },
+      {
+        "label": "每日经济新闻 · 圆桌实录节选",
+        "url": "https://m.nbd.com.cn/articles/2026-06-13/4425504.html"
+      },
+      {
+        "label": "OpenAI · Codex 知识工作分析",
+        "url": "https://openai.com/index/codex-for-knowledge-work/"
+      }
+    ],
+    "skill": "结果核验"
+  },
+  {
+    "month": 7,
+    "title": "按时间戳改镜头",
+    "date": "7 月 31 日",
+    "fact": "字节跳动发布 Seedance 2.5，支持按时间戳指定编辑片段。只改过弯的一秒，首尾能否无缝接上，还得逐帧查看。",
+    "links": [
+      {
+        "label": "字节跳动 Seed · Seedance 2.5",
+        "url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5"
+      }
+    ],
+    "skill": "定向编辑"
+  },
+  {
+    "month": 8,
+    "title": "学生教机器人购物",
+    "date": "8 月 1 日",
+    "fact": "首届全国青少年人工智能大赛决赛在上海开赛。一道赛题把微型超市搬进赛场，学生调试机器人，让它从取货一路做到结账。机器拿错东西，学生要找出原因。",
+    "links": [
+      {
+        "label": "新华网 · 青少年人工智能大赛",
+        "url": "https://www.news.cn/20260803/01bb18aff2374d7692ad8c61fc22f4b7/c.html"
+      }
+    ],
+    "skill": "调试排错"
+  },
+  {
+    "month": 9,
+    "title": "七亿用户在做什么",
+    "date": "9 月 29 日",
+    "fact": "中国互联网络信息中心发布报告。截至上半年，我国生成式 AI 用户已突破七亿，约 76% 的用户会用它答疑。这组数据看不出多少人每天用智能体办事。",
+    "links": [
+      {
+        "label": "CNNIC · 生成式人工智能应用发展报告",
+        "url": "https://www.cnnic.cn/n4/2026/1008/c326-11703.html"
+      }
+    ],
+    "skill": "用户调查"
+  },
+  {
+    "month": 10,
+    "title": "用镜头找耳机",
+    "date": "10 月 1 日",
+    "fact": "Google 在安卓端 Gemini Live 推出 Guided Vision，帮助盲人、低视力用户等寻找物品、读出小字。使用前需确认设备、地区和语言支持。",
+    "links": [
+      {
+        "label": "Google · Guided Vision",
+        "url": "https://blog.google/innovation-and-ai/products/gemini-app/guided-vision-gemini-live/"
+      }
+    ],
+    "skill": "视觉辅助"
+  },
+  {
+    "month": 11,
+    "title": "一笔钱，两本账",
+    "date": "11 月 19 日",
+    "fact": "阿里巴巴披露，7 至 9 月，AI 云与计算服务的外部客户收入同比增长 64%。这笔收入记在服务商账上。付费企业赚了多少，还要看它自己的成本和收益。",
+    "links": [
+      {
+        "label": "阿里巴巴 · 截至 9 月底的季度业绩",
+        "url": "https://home.alibabagroup.com/en-US/document-2060213191907999744"
+      }
+    ],
+    "skill": "投入回报"
+  },
+  {
+    "month": 12,
+    "title": "智能体的输出占比",
+    "date": "12 月 15 日",
+    "fact": "OpenAI 披露，在其企业样本中，智能体类产品占输出词元的份额从 5 月的 38% 升到 11 月的 76%。这项统计按产品分类，无法据此算出任务完成率。",
+    "links": [
+      {
+        "label": "OpenAI · Enterprise Signals",
+        "url": "https://openai.com/signals/enterprise-data/"
+      }
+    ],
+    "skill": "使用结构"
+  }
+]

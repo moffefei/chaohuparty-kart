@@ -1,0 +1,142 @@
+/* Race garage */
+#lobby{position:absolute;inset:0;--board:clamp(422px,39vw,670px);--gap:clamp(20px,3.4vw,76px);overflow:auto;touch-action:pan-y;color:#fff}
+main:not(.garage) #lobby,.garage :is(.bar,#info,#hud,#bar,#weapons,#bottom),.garage #steer{display:none}
+.panel{min-height:100%;width:var(--board);padding:clamp(16px,4vh,64px) var(--gap);display:flex;position:relative;flex-direction:column;justify-content:center;gap:clamp(14px,3.3vh,38px);isolation:isolate}
+.panel:before,.panel:after{content:"";position:absolute;inset:0 -9% 0 -15%;z-index:-1;transform:skewX(-6deg);transform-origin:bottom right;background:linear-gradient(146deg,#093178,#0062ff 42%,#093181 79%,#001b50);border-right:7px solid white;box-shadow:7px 0 #0062ff,13px 0 #ff9000}
+.panel:after{background:repeating-linear-gradient(125deg,transparent 0 16px,#ffffff13 16px 19px);opacity:.75;mask-image:linear-gradient(130deg,transparent 36%,black 90%);box-shadow:none;border:0}
+.sponsor{display:inline-flex;align-items:center;border-radius:7px;color:#122e59;background:#fff;font-weight:800;padding-right:14px;font-size:13px}
+.sponsor img{width:117px;margin:-3px 0}
+.sponsor span{border-left:1px solid #aec6de;padding-left:12px}
+.titleLine{display:flex;align-items:center;gap:16px;margin:clamp(12px,2.6vh,36px) 0 0;transform:skewX(-9deg)}
+.titleLine h1{font:1000 clamp(42px,4.3vw,72px)/1.12 "PingFang SC",sans-serif;letter-spacing:-.055em;margin:0;text-shadow:0 4px 0 #072b6d}
+.titleLine b{font:1000 clamp(17px,1.65vw,27px)/1 Arial,sans-serif;color:#102958;background:#ffcb30;padding:7px 10px;white-space:nowrap}
+.legend{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.legend strong{font-size:18px}
+.legend span{font:italic bold 14px Arial;letter-spacing:1px;display:flex;align-items:center;gap:10px}
+.legend span:before{content:"";background:repeating-conic-gradient(#fff 0 25%,transparent 25% 50%) 0 0/12px 12px;width:57px;height:12px;transform:skewX(-12deg)}
+#teams{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,.7vw,13px)}
+#teams button{position:relative;flex-direction:column;gap:7px;border-radius:12px;color:#0f2141;font:bold clamp(11px,.9vw,15px)/1 Arial,"PingFang SC",sans-serif;padding:10px 0;min-width:0;min-height:clamp(72px,9.6vh,111px);box-shadow:0 4px #081d546b}
+#teams img{width:clamp(30px,2.95vw,55px);height:auto}
+#teams [aria-pressed=true]{outline:4px solid #ffb01b;outline-offset:0;background:#fff4d6}
+#teams [aria-pressed=true]:after{content:"✓";position:absolute;right:-4px;top:-4px;color:#102958;background:#ffbd26;border-radius:0 10px 0 9px;padding:3px 5px;font-size:14px}
+#lobby button:focus-visible{outline:3px solid white;outline-offset:4px;box-shadow:0 0 0 4px #0f172a}
+.modes,.launch{display:flex;gap:8px;align-items:stretch}
+.modes{border-radius:13px;background:#001745a1;padding:4px}
+.modes button,.launch button{flex:1;border-radius:10px;padding-inline:5px;font-size:16px;color:#fff;background:none;box-shadow:none}
+.modes [aria-pressed=true]{background:white;color:#093eac}
+#lobby #start{background:linear-gradient(#ffce48,#ff9a1b);color:#0a2148;flex:3;padding:0 5px;gap:20px;box-shadow:0 4px #c76108;font-size:22px;font-weight:950}
+#guide{border:2px solid #adceff}
+#raceInfo{font-size:14px;text-align:center;color:#edf5ff;margin-top:-5px}
+#showcar{position:absolute;inset:12% 1% 20% calc(var(--board) + 6%);pointer-events:none}
+#spec{position:absolute;bottom:5%;left:calc(var(--board) + 7%);right:4%;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:15px;background:#061c47ef;border-bottom:4px solid var(--livery);transform:skewX(-6deg);padding:12px clamp(12px,2vw,40px);border-radius:9px}
+.teamTitle,#stats{transform:skewX(6deg);display:flex;align-items:center;gap:12px}
+.teamTitle img{background:white;width:54px;border-radius:10px;padding:7px}
+.teamTitle b{font:italic 950 clamp(22px,2.5vw,42px)/1 Arial,"PingFang SC",sans-serif}
+#serial{font:italic 800 16px Arial;color:#bcd1fc}
+#stats{display:grid;gap:3px;font-size:12px;font-weight:700}
+#stats div{display:flex;align-items:center;gap:3px}#stats i{width:clamp(9px,1.6vw,30px);height:7px;background:#52709b;transform:skewX(-15deg)}
+#stats i:first-child{margin-left:6px}#stats i.on{background:#ffbc27}
+#library{position:absolute;top:var(--top);right:var(--pad);background:#081e49e8;color:white}
+#manual,#result{width:min(490px,94vw)}#manual button{width:100%;margin:20px 0 0}
+#standings{padding:0;list-style:none;margin:0}
+#standings li{display:flex;align-items:center;gap:14px;padding:6px 12px;font-weight:750;border-radius:8px}
+#standings li:nth-child(odd){background:#eef4ff}#standings img{width:25px}
+#standings li.mine{background:#ffcd4b}#standings em{margin-left:auto;font-size:13px}
+#count,#warning{position:absolute;left:50%;transform:translateX(-50%);color:white;pointer-events:none}
+#count{top:22%;font:italic 1000 clamp(68px,10vw,142px)/1 Arial;text-shadow:0 6px #003682,0 0 25px #00366d}
+#warning{top:19%;background:#af2c17;border:2px solid #ffa281;border-radius:24px;font-weight:850;padding:7px 14px;white-space:nowrap}
+#rank{font:bold italic 22px/1 Arial}#position{font-size:54px;color:#ffcf30;text-shadow:0 3px #1e2b49}
+#weapons{position:absolute;bottom:var(--bot);right:var(--pad);display:flex;gap:9px}
+#weapons #power,#fire{position:static;min-height:56px}
+#fire{color:white;background:#ed4425;box-shadow:0 4px #ab2a10;padding:0 13px;min-width:104px;gap:6px}
+#fire svg{width:34px;height:34px}#fire:disabled{background:#253955e6;box-shadow:none;opacity:1}
+#ammo{white-space:pre-line;font-size:13px;line-height:1.2}
+#info strong{font-size:23px}#bottom{pointer-events:none}#msg{pointer-events:none;font-weight:700}
+#book #exit{background:#e9eff8;color:#23375e;flex:.68}
+@media(max-width:1050px){
+ #spec{padding:10px;gap:5px}#serial{display:none}.teamTitle{gap:7px}.teamTitle img{width:42px}
+ #stats i{width:10px}
+}
+@media(max-aspect-ratio: 11/10) and (min-height:501px){
+ #lobby{--board:100%;display:flex;flex-direction:column}
+ #showcar{position:relative;inset:auto;flex:1;min-height:163px;margin:48px 0 3px}
+ .panel{position:static;min-height:0;padding:14px max(15px,calc(50vw - 315px)) max(15px,env(safe-area-inset-bottom));gap:14px;background:linear-gradient(145deg,#0055d8,#092963);order:2;border-top:4px solid white}
+ .panel:before,.panel:after{display:none}
+ .heading{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:9px 12px}
+ .sponsor{padding:0}.sponsor span{display:none}.sponsor img{width:99px}
+ .titleLine{margin:0;gap:8px}.titleLine h1{font-size:clamp(26px,6.4vw,42px)}.titleLine b{font-size:15px;padding:4px 6px}
+ #teams button{min-height:66px;padding:8px 0;gap:5px}
+ #teams img{width:32px}.legend{display:none}
+ #spec{position:static;order:1;border-radius:0;border:0;transform:none;padding:8px max(15px,calc(50vw - 315px))}
+ .teamTitle,#stats{transform:none}.teamTitle b{font-size:23px}
+ #stats{font-size:11px;gap:0;line-height:1.38}#stats i{width:12px}
+ #library{right:11px;top:54px;min-height:44px;font-size:13px;padding:0 10px}
+ #lobby #start{font-size:19px;height:48px}
+ #raceInfo{font-size:12px;margin:0}
+}
+@media(max-height:635px) and (orientation:portrait){
+ .panel{gap:9px;padding:9px 10px 12px}#raceInfo{display:none}#teams img{width:26px}#teams button{min-height:56px;font-size:10px}#showcar{min-height:140px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #lobby{--board:43%;--gap:14px}
+ .panel{gap:10px;padding-block:9px}
+ .titleLine{margin-top:0;gap:8px}.titleLine h1{font-size:26px}.titleLine b{font-size:14px;padding:4px}
+ .sponsor{position:absolute;left:115%;top:10px;white-space:nowrap;padding:0}
+ .sponsor span,.legend,#raceInfo{display:none}.sponsor img{width:91px}
+ #teams button{min-height:55px;padding:6px 0;border-radius:8px;gap:4px;font-size:10px}#teams img{width:26px}
+ #lobby #start{height:44px;font-size:17px}#spec{bottom:3%;right:2%;padding:6px 9px}
+ #stats{font-size:10px;gap:0}#stats i{width:8px}
+ #library{font-size:13px}
+}
+@media(max-width:850px),(pointer:coarse){
+ .mobile{gap:4px}.mobile button{width:clamp(44px,12vw,57px);min-height:50px;height:50px;padding:0}
+ #weapons{gap:5px}#weapons #power,#fire{min-height:50px;padding:0 8px;font-size:13px;min-width:64px}
+ #fire{gap:2px}#ammo{font-size:12px}#fire svg{width:25px}
+ #rank{font-size:16px}#position{font-size:36px}
+ #info strong{font-size:17px}#boxtally{font-size:12px}
+ #warning{top:31%;font-size:14px}
+ #book #card footer{gap:5px;padding-inline:9px}#book #card footer button{padding-inline:4px;font-size:14px}
+}
+@media(max-width:365px){
+ #fire svg{display:none}#weapons #power{padding:0 4px}
+ #teams button{font-size:10px}
+}
+@media(max-height:520px){
+ #hud,#info strong,#hint{display:none}#stage{margin:0}#position{font-size:27px}
+ #warning{top:12%}main.running #msg{max-width:34vw}
+}
+#count.above{top:11%;left:73%;font-size:clamp(58px,7vw,94px)}
+#teams button:hover{filter:brightness(.98);background:#fff4d6}
+@media(max-height:600px) and (orientation:landscape){
+ #showcar{top:14%;bottom:24%}
+ .sponsor{left:121%}
+}
+@media(max-width:365px){
+ #showcar{margin-bottom:10px}
+ #teams{gap:7px}
+ #weapons button{min-width:60px}
+}
+@media(max-width:650px){
+ #count.above{top:22%;left:84%}
+}
+#info strong{color:#fff;width:fit-content;max-width:35vw;border-radius:9px;padding:3px 9px;background:#081e49be;line-height:1.3;font-size:17px;margin-top:6px}
+#position{color:#ffcf30;-webkit-text-stroke:1px #634511}
+#rank{text-shadow:1px 2px 3px #07214a,0 1px 8px #0f254b}
+@media(max-width:700px){#info strong{font-size:13px;max-width:43vw}#rank{font-size:16px}#position{font-size:36px}}
+@media(min-width:851px) and (max-width:1000px) and (orientation:landscape){#serial{display:none}#spec{right:1%;padding:9px}}
+@media(max-height:600px) and (orientation:landscape) and (max-width:690px){
+ #lobby{--board:max(273px,46%);--gap:10px}
+ #teams{gap:7px}
+ #teams button{font-size:9px}
+ .sponsor{left:126%}.sponsor img{width:76px}
+ #showcar{left:calc(var(--board) + 8%);bottom:24%}
+ #spec{left:calc(var(--board) + 8%);right:1%;padding:6px}
+ #spec b{font-size:17px}
+ #spec img{width:34px;padding:3px}
+ #stats i{width:6px}#library{padding:0 8px}
+}
+@media(max-width:670px) and (min-height:501px) and (max-aspect-ratio:11/10){
+ .titleLine h1{color:white;text-shadow:0 2px 0 #071d55,0 0 8px #0a2c78}
+}
+@media(max-width:850px){#fire{touch-action:manipulation}}
+.reading #cam,.reading #sound,.reading #wallet{display:none}

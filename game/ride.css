@@ -1,0 +1,117 @@
+/* The HUD keeps pickups away from the steering and pause targets. */
+.aural{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cardCounter{position:relative;isolation:isolate;font-variant-numeric:tabular-nums}
+#raceCards{display:flex;align-items:center;gap:7px;width:max-content;background:#052451ec;color:white;font-weight:800;font-size:14px;padding:4px 12px;margin-top:6px;border-radius:10px;pointer-events:none;text-shadow:none}
+#raceCards b{color:#ffda61;font:bold italic 20px/1.2 Arial}
+.cardCounter i,.cardCounter em:before{width:12px;height:16px;box-sizing:border-box;border:2px solid #ffdf80;border-radius:3px;transform:rotate(11deg);box-shadow:-3px 2px #307af8;display:inline-block}
+.cardCounter em{position:absolute;bottom:0;left:calc(100% + 6px);display:flex;align-items:center;justify-content:center;gap:6px;color:#09254e;font:900 italic 18px/1.1 Arial;background:#ffd255;padding:6px 10px;border-radius:10px;white-space:nowrap;text-shadow:none;box-shadow:0 3px 0 #bc7314;pointer-events:none}
+.cardCounter em:before{content:'';background:#0054cf;border-color:#fff;box-shadow:-3px 2px #083470}
+#trip #logButton em{bottom:calc(100% + 7px);left:auto;right:0}
+#trip #logButton{padding-inline:2px;white-space:nowrap}
+#trip #logButton[data-finished]{background:#ffcc41;color:#09254e}
+@keyframes cardCatch{0%{transform:translate(10px,10px) rotate(10deg) scale(.65);opacity:0}18%{transform:translateY(-4px) rotate(-4deg) scale(1.08);opacity:1}33%,72%{transform:none;opacity:1}100%{transform:translate(-16px,-6px) scale(.75);opacity:0}}
+@media(prefers-reduced-motion:no-preference){.cardCounter em{animation:cardCatch 1.18s both}}
+main:not(.running) #raceCards,.relaying #fire svg{display:none}
+.relaying #fire{background:#00625e;box-shadow:0 4px #003f4a}
+.relaying #fire:disabled{background:#0d3449;box-shadow:none}
+.relaying #ammo{font-size:15px}
+#result #nextAssist{background:#073778;color:white;box-shadow:none;min-height:44px;font-size:15px;width:100%;margin:12px 0 0}
+#result #nextAssist[aria-pressed=true]{background:#d5f9e9;color:#035044}
+#lobby #start #startText{display:inline;white-space:nowrap}
+#runSummary{border-radius:9px;color:#0b3574;background:#eaf4ff;font-weight:750;font-size:14px;padding:10px 12px}
+#result footer{display:flex;gap:7px;justify-content:space-between}
+#result footer button{min-height:46px;font-size:15px;white-space:nowrap;padding:0 10px;flex:auto}
+#result #recapCards{background:#ffcf45;color:#0a294e}
+#result footer button:focus-visible{outline-offset:1px}
+#relaySize{display:flex;background:#092d6d;border-radius:12px;padding:2px;gap:2px}
+#relaySize button,#assist{color:#fff;box-shadow:none;border-radius:10px;background:none;min-height:44px;font-size:15px;min-width:44px;padding:0 10px;white-space:nowrap}
+#relaySize button[aria-pressed=true]{color:#072251;background:white}
+#relayRow #assist{background:#042965}
+#relayRow #assist[aria-pressed=true]{color:#072251;background:#ffce45}
+#relayRow strong{font-size:15px;white-space:nowrap}
+#lobby .modes{gap:3px}
+#lobby .modes button{padding-inline:3px;min-width:0;font-size:clamp(13px,1.1vw,16px)}
+#lobby .modes #family[aria-pressed=true]{color:#072251;background:#ffce45}
+#tuner{position:absolute;left:var(--pad);bottom:calc(var(--bot) + 110px);z-index:4;color:white;--ink:#062453;--dial:#ffce48;font-size:14px}
+#tuner button{min-width:44px;min-height:44px;box-shadow:none;background:none;padding:0 8px;color:inherit}
+#tuner button:focus-visible,#radioVolume:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 5px #0157cc;outline-offset:0}
+#tuner #tune,#radioPanel{background:#051e42f5;box-shadow:0 3px 0 #04234894,0 5px 18px #061c4938;border:1px solid #c5eaff61;border-radius:14px}
+#tuner #tune{padding:4px 12px 4px 8px;gap:9px;line-height:1;font-weight:850;white-space:nowrap}
+.disc{width:30px;aspect-ratio:1;display:block;flex:none;border-radius:50%;background:radial-gradient(circle,#073258 6%,var(--dial) 7% 26%,transparent 27%),repeating-radial-gradient(transparent 0 2px,#06254a40 3px 4px),conic-gradient(#008bfe,#133572,#6ae8fc,#026ae9,#162855,#97dbff,#008bfe);border:1px solid #90caf7}
+.meter{display:flex;gap:2px;align-items:center;height:20px}
+.meter i{display:block;background:var(--dial);height:3px;width:3px;border-radius:2px}
+.playing .meter i{height:8px}
+.playing .meter i:nth-child(2){height:17px;animation-delay:-.42s}
+.playing .meter i:nth-child(3){height:12px;animation-delay:-.23s}
+.playing .meter i:nth-child(4){animation-delay:-.12s}
+@keyframes beats{to{transform:scaleY(.4)}}
+@media(prefers-reduced-motion:no-preference){.playing .meter i{animation:beats .54s ease-in-out 6 alternate}}
+#radioPanel{width:min(258px,calc(100vw - 2 * var(--pad)));max-height:calc(100dvh - var(--bot) - var(--top) - 88px);overflow:auto;padding:0 14px 4px;touch-action:pan-y}
+#radioPanel header,.trackName,.timeRow,.deckKeys,#mix{display:flex;align-items:center;gap:10px}
+#radioPanel header{justify-content:space-between;letter-spacing:.09em;color:var(--dial)}
+#tuner #hideTune{font:26px/1 Arial;margin-right:-10px}
+#radioPanel .disc{width:42px}
+.trackName strong,.trackName small{display:block}
+.trackName strong{font-size:18px}
+.trackName small{color:#cae3fc;font-size:13px}
+.timeRow{margin:9px 0;color:#c7e5ff;font:600 12px/1.5 system-ui;font-variant-numeric:tabular-nums}
+#songBar{flex:1;width:0;height:6px;accent-color:#ffc832}
+.deckKeys{justify-content:center;gap:18px}
+#tuner #playSong{background:var(--dial);color:#071d40;border-radius:50%}
+#songGlyph{stroke-width:3.5}
+#mix{font-size:13px;font-weight:700;color:#c7e5ff}
+#mix output{width:36px;text-align:right}
+#radioVolume{min-width:0;flex:1;height:44px;accent-color:var(--dial);cursor:pointer;touch-action:none}
+@media(pointer:coarse),(max-width:850px){#tuner{bottom:calc(var(--bot) + 141px)}#tune .meter{display:none}}
+.travelling #tuner{bottom:calc(var(--bot) + 68px)}
+.travelling #tuner:has(#radioPanel:not([hidden])){bottom:calc(var(--bot) + 96px)}
+@media(max-width:620px) and (min-height:521px){
+ #game #banSignal{top:calc(var(--top) + 203px)}
+}
+@media(max-width:850px) and (min-width:621px) and (min-height:521px){
+ #game #banSignal{left:auto;right:var(--pad);transform:none}
+}
+@media(max-width:720px){
+ main.running #tune span:not(.disc){display:none}
+ #tuner #tune{padding:6px}
+ #raceCards{font-size:13px;padding:3px 9px;gap:6px}
+ main.running #bottom{bottom:calc(var(--bot) + 142px);max-width:calc(100vw - 136px)}
+ main.running #bottom #msg{max-width:100%;font-size:13px;line-height:1.4;padding:5px 7px}
+ #trip #logButton em{right:auto;left:0;bottom:calc(100% + 7px)}
+ .travelling #tuner:has(#radioPanel[hidden]){left:calc(var(--pad) + 69px)}
+ .travelling #tune span:not(.disc){display:none}
+ #radioPanel{width:min(222px,calc(100vw - 2 * var(--pad)));padding-inline:10px}
+ .trackName .disc{width:30px}
+ .trackName strong{font-size:16px}
+ .trackName small{font-size:12px}
+ #radioPanel .timeRow{margin:3px 0}
+ #radioPanel .deckKeys{gap:10px}
+}
+@media(max-width:430px){
+ #result footer{padding:10px;gap:5px}
+ #result footer button{padding:0 5px;font-size:14px}
+}
+@media(max-width:370px),(max-height:435px){
+ #relaySize button,#assist{padding:0 4px;font-size:13px}
+ #relayRow strong{font-size:13px}
+ #lobby .modes button{font-size:13px;padding:0 1px}
+}
+@media(max-height:520px){
+ /* Keep all four relay legs visible above the actions on landscape phones. */
+ #result{max-height:96dvh}
+ #result article{padding:9px 14px}
+ #result article>small{display:none}
+ #result h2{font-size:19px;margin:2px 0}
+ #result p{line-height:1.35;margin:5px 0;font-size:13px}
+ #result #runSummary{padding:5px 9px}
+ #result #standings li{font-size:13px;line-height:1.32;padding:3px 8px}
+ #result footer{padding:5px 10px 9px}
+ #result #nextAssist{margin:0 0 5px}
+ #tuner,.travelling #tuner{bottom:calc(var(--bot) + 56px)}
+ .travelling #tuner:has(#radioPanel:not([hidden])) #radioPanel{max-height:calc(100dvh - var(--bot) - var(--top) - 96px)}
+ #radioPanel .timeRow{display:none}
+ main.running #tune span:not(.disc){display:none}
+ main.running #bottom{bottom:var(--bot);max-width:33vw}
+ #radioPanel{max-height:calc(100dvh - var(--bot) - var(--top) - 56px)}
+ #raceCards{margin-top:4px}
+}

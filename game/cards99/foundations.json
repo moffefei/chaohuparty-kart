@@ -1,0 +1,362 @@
+[
+  {
+    "id": 1,
+    "title": "机器学习",
+    "en": "Machine Learning",
+    "summary": "让计算机从一批例子里学出规律，再用它预测没见过的情况。",
+    "detail": "车队想提前知道下一圈要跑多久。把过去每一圈的天气、轮胎状况和用时交给模型，它就能尝试从中找出联系。拿刚跑完的新一圈对表，才知道它预测得准不准。",
+    "tip": "发车前要预测这一圈的用时，哪些数据当时还拿不到？",
+    "source": "Google 机器学习入门",
+    "url": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml?hl=zh-cn"
+  },
+  {
+    "id": 2,
+    "title": "神经网络",
+    "en": "Neural Network",
+    "summary": "许多计算单元分层连接，前一层算出的结果会成为后一层的输入。",
+    "detail": "给图像识别网络看一张赛车照，浅层可能对边缘和色块有反应，更深的层能把这些线索组合成车轮或头盔的特征。每一层都在前一层的基础上加工信息。",
+    "tip": "只看一小块轮胎纹路和看整辆车，分别能认出什么？",
+    "source": "Google 机器学习速成课",
+    "url": "https://developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers?hl=zh-cn"
+  },
+  {
+    "id": 3,
+    "title": "模型参数",
+    "en": "Parameters",
+    "summary": "模型在训练中学到的数值叫参数，它们决定输入怎样变成预测。",
+    "detail": "假设一辆车每圈跑两分钟，出发准备另花三分钟。预测总用时的公式就是圈数乘二再加三。这里的二和三像两个可调的旋钮，训练会根据实测数据调整它们。",
+    "tip": "把每圈用时改成三分钟，再算一算跑四圈总共要多久。",
+    "source": "Google 机器学习速成课",
+    "url": "https://developers.google.com/machine-learning/crash-course/linear-regression?hl=zh-cn"
+  },
+  {
+    "id": 4,
+    "title": "大语言模型",
+    "en": "Large Language Model",
+    "summary": "大语言模型从海量文本中学习语言规律，可以根据上下文生成文字。",
+    "detail": "读到“终点线前，他突然”，接上“加速”或“减速”都有可能。加上“前方有障碍”这条线索，两种续写的可能性就会变化。能根据前文接着写，也是生成故事和回答问题的基础。",
+    "tip": "用“赛道湿滑”和“只差半个车身”分别开头，让模型续写。",
+    "source": "Google 机器学习速成课",
+    "url": "https://developers.google.com/machine-learning/crash-course/llm?hl=zh-cn"
+  },
+  {
+    "id": 5,
+    "title": "词元",
+    "en": "Token",
+    "summary": "词元是语言模型处理文本的基本单位，可以是整词、词的一部分或标点。",
+    "detail": "一句“出发！”有两个汉字和一个标点，模型接到的词元数量却未必是三个。不同模型的切分规则可能不同，英文里的空格和大小写也可能改变结果。",
+    "tip": "在分词工具里依次输入“出发”和“出发！”，看看多了几块。",
+    "source": "OpenAI 帮助中心",
+    "url": "https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens"
+  },
+  {
+    "id": 6,
+    "title": "分词器",
+    "en": "Tokenizer",
+    "summary": "分词器把文字切成词元，再把每个词元换成词表里对应的编号。",
+    "detail": "分词器遇到一个罕见的英文地名，可以把它拆成几个熟悉的片段。常用的字节对编码在学习词表时，会反复合并经常相邻的单位，让常见组合有机会共用一个编号。",
+    "tip": "给“赛车、赛车手、赛车服”做词表，哪些片段值得合并？",
+    "source": "《动手学深度学习》",
+    "url": "https://d2l.ai/chapter_natural-language-processing-pretraining/subword-embedding.html"
+  },
+  {
+    "id": 7,
+    "title": "向量嵌入",
+    "en": "Embeddings",
+    "summary": "把词语或句子映射成一串数字，就可以在同一空间里比较它们有多相似。",
+    "detail": "在一张按语义绘制的地图上，“轮胎”和“车轮”可能靠得很近，“荷花”离它们更远。真实的向量往往有许多维度，两点靠得近意味着模型找到了相似之处，但两个词仍可能有不同的含义。",
+    "tip": "试把“赛车、卡丁车、荷花、莲蓬”画在一张语义地图上。",
+    "source": "Google 机器学习速成课",
+    "url": "https://developers.google.com/machine-learning/crash-course/embeddings?hl=zh-cn"
+  },
+  {
+    "id": 8,
+    "title": "位置编码",
+    "en": "Positional Encoding",
+    "summary": "位置编码给模型提供词元顺序或相对距离的线索，帮助它分辨谁先谁后。",
+    "detail": "“红车追蓝车”和“蓝车追红车”用的词相同，追赶者却换了。模型可以给各个位置配上不同的数字信号，也可以在计算词元关系时利用两者相隔的步数。",
+    "tip": "把“白鹭飞过桥”改成“桥飞过白鹭”，画面会怎么变？",
+    "source": "《动手学深度学习》",
+    "url": "https://d2l.ai/chapter_attention/positional-information.html"
+  },
+  {
+    "id": 9,
+    "title": "注意力",
+    "en": "Attention",
+    "summary": "注意力机制会为可见的信息分配不同权重，再按权重汇总这些信息。",
+    "detail": "读到“车手摘下头盔，把它放在座椅上”，要判断“它”指什么，前面的几个词都能提供线索。模型可以根据当前位置的需求，给“头盔”相关的信息分配更高权重。",
+    "tip": "把“头盔”换成“手套”，看看哪个词改变了“它”的指代。",
+    "source": "《动手学深度学习》",
+    "url": "https://d2l.ai/chapter_attention/queries-keys-values.html"
+  },
+  {
+    "id": 10,
+    "title": "多头注意力",
+    "en": "Multi-Head Attention",
+    "summary": "多组注意力并行处理同一段内容，各自计算权重，再把不同结果合起来。",
+    "detail": "“小林在桥头把奖杯递给队友”这句话里，人物关系和地点都很重要。不同的注意力头可以同时捕捉不同联系。训练会影响每个头学到什么，并没有规定哪个头必须专门识别地点。",
+    "tip": "请两位朋友分头圈出句中的人物和地点，再合并标记。",
+    "source": "《动手学深度学习》",
+    "url": "https://d2l.ai/chapter_attention/multihead-attention.html"
+  },
+  {
+    "id": 11,
+    "title": "变换器",
+    "en": "Transformer",
+    "summary": "许多大模型都用变换器架构，反复让词元交换信息，再分别加工各自的表示。",
+    "detail": "可以想象一排车手在开策略会。注意力让他们按需要听取队友的意见，前馈网络让每人整理手里的信息。把这样的模块叠起来，后面的层就能利用前面多轮加工的结果。",
+    "tip": "画两轮策略会，标出哪一步在交换线索，哪一步在单独整理。",
+    "source": "《动手学深度学习》",
+    "url": "https://d2l.ai/chapter_transformers/transformer-block.html"
+  },
+  {
+    "id": 12,
+    "title": "混合专家",
+    "en": "Mixture of Experts",
+    "summary": "稀疏混合专家模型用路由器为每个词元选出少数子网络，分担计算。",
+    "detail": "假设一层有八个专家，每次只选两个处理某个词元。下一个词元进来，路由器又可以选出另一组。模型因此能容纳更多参数，同时控制每次计算需要动用的参数量。",
+    "tip": "画八个维修工位，让每辆车只进两站。总工位和用到的工位差多少？",
+    "source": "稀疏混合专家论文",
+    "url": "https://arxiv.org/abs/1701.06538"
+  },
+  {
+    "id": 13,
+    "title": "预训练",
+    "en": "Pretraining",
+    "summary": "模型先用大批资料练习通用任务，学到的规律还能用于后续的专项训练。",
+    "detail": "把“比赛开始前请系好安全带”交给预测下文的模型。它读到“请”时，可以用原文紧接着的词元检验预测。只要把预测的位置往后挪，短短一句话就能提供多次练习机会。",
+    "tip": "找一段赛况解说，逐字遮住后半段，自己试着预测下一个字。",
+    "source": "Google 机器学习术语表",
+    "url": "https://developers.google.com/machine-learning/glossary?hl=zh-cn#pre-training"
+  },
+  {
+    "id": 14,
+    "title": "损失函数",
+    "en": "Loss Function",
+    "summary": "损失函数把预测偏差换成一个数，训练时模型要设法让它变小。",
+    "detail": "两辆车的完赛时间分别猜错了一秒和三秒。如果按误差的平方计分，罚分就是一分和九分，平均五分。换成直接取误差的绝对值，平均只罚两分。不同计分法对大误差的惩罚力度不同。",
+    "tip": "两次都猜错两秒，按这两种计分法各算一遍，结果有什么变化？",
+    "source": "Google 机器学习速成课",
+    "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/loss?hl=zh-cn"
+  },
+  {
+    "id": 15,
+    "title": "梯度下降",
+    "en": "Gradient Descent",
+    "summary": "梯度告诉模型损失往哪个方向增加得最快，训练时可以朝反方向迈一小步。",
+    "detail": "想象你站在起雾的山坡上，脚下的坡度能帮你判断往哪儿走会降低高度。每次走多远由学习率控制。步子太小，走得慢。步子太大，可能跨过谷底，在两边来回跳。",
+    "tip": "在纸上画一个碗形谷底，比较大步和小步下山的路线。",
+    "source": "Google 机器学习速成课",
+    "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent?hl=zh-cn"
+  },
+  {
+    "id": 16,
+    "title": "过拟合",
+    "en": "Overfitting",
+    "summary": "模型连训练样本里偶然出现的细节也学了进去，换一批数据就容易出错。",
+    "detail": "假设训练照片里的赛车全在晴天拍，普通车全在雨天拍。识别器可能光靠天空颜色就拿到满分。换到一场雨中的比赛，满场赛车都可能被它认成普通车。",
+    "tip": "换一组背景再拍同一辆车，检查模型还能不能认出它。",
+    "source": "Google 机器学习速成课",
+    "url": "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting?hl=zh-cn"
+  },
+  {
+    "id": 17,
+    "title": "指令微调",
+    "en": "Instruction Tuning",
+    "summary": "用写明任务的指令和对应答案继续训练，让模型更会按要求完成任务。",
+    "detail": "同一段赛事报道，可以配上“提取冠军姓名”“改写成一句话”“翻译成英文”三种指令，再分别给出示范答案。训练时模型要根据指令调整输出，逐渐学会区分不同任务。",
+    "tip": "给同一张成绩单写两条不同指令，再各写一份理想答案。",
+    "source": "FLAN 论文",
+    "url": "https://arxiv.org/abs/2109.01652"
+  },
+  {
+    "id": 18,
+    "title": "人类反馈",
+    "en": "RLHF",
+    "summary": "人们可以比较几份回答，研究者再把这些偏好转成训练模型的信号。",
+    "detail": "两篇赛报都写对了名次，一篇开门见山，另一篇绕了半天才讲到冠军。标注者选出更好的回答后，研究者可以用大量这样的排序训练一个评分模型，再用评分指导语言模型改进。",
+    "tip": "给两篇赛报按清楚程度投票，再把事实准确性单独评一次。",
+    "source": "OpenAI 研究",
+    "url": "https://openai.com/index/instruction-following/"
+  },
+  {
+    "id": 19,
+    "title": "模型蒸馏",
+    "en": "Knowledge Distillation",
+    "summary": "让学生模型学习教师模型的输出，有机会用较小的模型完成相近的任务。",
+    "detail": "给一张模糊的鸟类照片分类，教师模型给白鹭七成、苍鹭两成、其他鸟一成。如果学生能看到整组分数，就额外知道了哪些鸟容易混淆。这类信息也能帮助它学习。",
+    "tip": "试把一张鸟照的判断写成三组概率，看看比只写鸟名多了什么。",
+    "source": "知识蒸馏论文",
+    "url": "https://arxiv.org/abs/1503.02531"
+  },
+  {
+    "id": 20,
+    "title": "量化",
+    "en": "Quantization",
+    "summary": "用更少的比特表示模型权重，可以节省存储空间，也可能损失一些精度。",
+    "detail": "假设十亿个权重原来每个用十六位保存，单算这些数值就要约两千兆字节。改用四位后约为五百兆字节。实际运行还要给缩放系数和中间结果留空间。",
+    "tip": "用同一组题比较量化前后的回答，别忘了记录内存占用。",
+    "source": "GPTQ 论文",
+    "url": "https://arxiv.org/abs/2210.17323"
+  },
+  {
+    "id": 21,
+    "title": "上下文窗口",
+    "en": "Context Window",
+    "summary": "模型一次能参考的内容有容量上限，对话历史、资料和回答都会占用空间。",
+    "detail": "把上下文想成一张书桌。摊开一本厚赛道手册，桌上留给聊天记录和新答案的位置就少了。对话太长时，应用可能先把旧消息压成摘要，有些早期细节就不再可见。",
+    "tip": "新开一段对话，只带上三条关键约束，比较回答有没有遗漏。",
+    "source": "Anthropic 研究",
+    "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+  },
+  {
+    "id": 22,
+    "title": "逐词元生成",
+    "en": "Autoregressive Decoding",
+    "summary": "自回归模型每次接上一个词元，再把它也当作后续生成的线索。",
+    "detail": "从“湖面升起一”开始，接“层”以后，很自然会想到“雾”。如果先接“轮”，后面更可能出现“红日”。开头一个很小的选择，就能把整段描写引向另一个方向。",
+    "tip": "和朋友轮流给同一句话添一个词，换掉第一个词再玩一次。",
+    "source": "Google 机器学习速成课",
+    "url": "https://developers.google.com/machine-learning/crash-course/llm/transformers?hl=zh-cn"
+  },
+  {
+    "id": 23,
+    "title": "采样温度",
+    "en": "Sampling Temperature",
+    "summary": "采样时调低温度，热门词元更占优势。调高温度，冷门候选更有机会入选。",
+    "detail": "请模型给一辆蓝色赛车起名。低温采样可能反复给出相近的名字，高温时更容易出现意外组合。温度能影响候选分布，却不会给模型补充新资料，也不能保证答案准确。",
+    "tip": "用支持调温的工具各生成五个车名，数一数重复了几个。",
+    "source": "Google 机器学习术语表",
+    "url": "https://developers.google.com/machine-learning/glossary?hl=zh-cn#temperature"
+  },
+  {
+    "id": 24,
+    "title": "推理模型",
+    "en": "Reasoning Models",
+    "summary": "推理模型经过专门训练，可以在给出答案前花更多计算量处理多步问题。",
+    "detail": "假设红车比蓝车早到两秒，蓝车又比白车晚到一秒。求排名需要先把时间换到同一条刻度上，再检查谁先冲线。复杂问题往往能从额外计算中受益，结果仍值得验算。",
+    "tip": "把蓝车的用时设为六十秒，亲手排出三辆车的名次。",
+    "source": "OpenAI 研究",
+    "url": "https://openai.com/index/learning-to-reason-with-llms/"
+  },
+  {
+    "id": 25,
+    "title": "多模态",
+    "en": "Multimodality",
+    "summary": "多模态模型能联合处理文字、图像、声音等不同形式的信息。",
+    "detail": "给支持图文输入的模型一张终点照片，再问“红车左边是哪辆车”。它需要把问题中的颜色、方位和画面里的物体对应起来。车身被遮挡时，即使回答得很肯定也可能看错。",
+    "tip": "把同一张照片左右翻转，再问一次，检查回答是否随画面变化。",
+    "source": "Gemini 技术报告",
+    "url": "https://arxiv.org/abs/2312.11805"
+  },
+  {
+    "id": 26,
+    "title": "提示设计",
+    "en": "Prompt Engineering",
+    "summary": "提示里写清任务、可用材料和输出要求，模型更容易给出合用的回答。",
+    "detail": "“帮我写一段解说”留下了很多选择。换成“只根据这张成绩单，给小学生写两句赛后播报，先说冠军，再说领先几秒”，读者、依据和顺序都清楚了。",
+    "tip": "在提示末尾加一句“缺少数据就说明”，试试只给名次的成绩单。",
+    "source": "Google 机器学习速成课",
+    "url": "https://developers.google.com/machine-learning/crash-course/llm/tuning?hl=zh-cn"
+  },
+  {
+    "id": 27,
+    "title": "少样本示例",
+    "en": "Few-Shot Prompting",
+    "summary": "在问题前放几组输入和理想答案，模型就能参考这些例子完成相似任务。",
+    "detail": "给出“桥头 → 地点”“超车 → 动作”两个例子，再输入“维修站”，模型就能照着格式补出类别。示例只在这次对话里提供线索，这个过程不需要改动模型参数。",
+    "tip": "为“人物”补两个例子，再给出“领航员”，让模型接着分类。",
+    "source": "GPT-3 论文",
+    "url": "https://arxiv.org/abs/2005.14165"
+  },
+  {
+    "id": 28,
+    "title": "模型幻觉",
+    "en": "Hallucination",
+    "summary": "语言模型有时会把不真实或没有依据的内容说得十分肯定，这种现象叫幻觉。",
+    "detail": "赛报只写了“蓝车夺冠”，模型却补上一句“领先零点三秒”。精确到小数点的数字读起来很像真的，原文里却找不到它。核实这类细节需要回到计时表或其他可靠记录。",
+    "tip": "找出一段回答里的名字、日期和数字，逐个核对原始出处。",
+    "source": "OpenAI 研究",
+    "url": "https://openai.com/index/why-language-models-hallucinate/"
+  },
+  {
+    "id": 29,
+    "title": "语义检索",
+    "en": "Semantic Search",
+    "summary": "语义检索利用向量比较意思是否相近，让没有共同关键词的问法也有机会命中。",
+    "detail": "你搜“哪里能停下喝口水”，手册写的却是“补给站提供饮用水”。系统把问题和手册段落放进同一向量空间，按相似度挑选候选段落。接下来还要确认补给站是否就在你的赛段。",
+    "tip": "把同一个问题换三种说法，看看最先找到的段落是否一致。",
+    "source": "SBERT 文档",
+    "url": "https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html"
+  },
+  {
+    "id": 30,
+    "title": "检索增强",
+    "en": "RAG",
+    "summary": "检索增强生成先从资料库里找相关内容，再把找到的片段交给模型组织答案。",
+    "detail": "问“周六哪段赛道封闭”，系统先找可能相关的赛事公告，再据此回答。要是检索到了上周的通知，即便模型一字不差地引用，仍可能误导读者。资料日期和检索结果都值得核实。",
+    "tip": "给出新旧两份公告，请模型标出答案依据的发布日期和原句。",
+    "source": "RAG 论文",
+    "url": "https://arxiv.org/abs/2005.11401"
+  },
+  {
+    "id": 31,
+    "title": "工具调用",
+    "en": "Tool Calling",
+    "summary": "模型能提出要调用的工具和参数，由应用执行，再用返回结果回答问题。",
+    "detail": "你问“第六段最快圈速是多少”，模型可以请求查询成绩表，把数字 6 作为赛段参数。应用检查参数，读取计时记录，再把结果交回模型。只有查询成功，回答才有了比赛数据作依据。",
+    "tip": "试着列出查询个人最佳成绩时，工具至少要知道哪几项信息。",
+    "source": "OpenAI 技术说明",
+    "url": "https://openai.com/index/function-calling-and-other-api-updates/"
+  },
+  {
+    "id": 32,
+    "title": "智能体",
+    "en": "AI Agent",
+    "summary": "智能体能围绕目标选择工具，观察执行结果，再决定下一步怎么做。",
+    "detail": "想从一批比赛录像里挑出精彩超车片段，智能体可以先查名次变化，再读对应时间的画面。如果变动来自前车退赛，它就继续找下一处，直到集齐需要的片段或达到尝试上限。",
+    "tip": "给“选三段超车画面”设计两条停止条件，避免一直找下去。",
+    "source": "Anthropic 研究",
+    "url": "https://www.anthropic.com/research/building-effective-agents"
+  },
+  {
+    "id": 33,
+    "title": "工作流",
+    "en": "Workflow",
+    "summary": "工作流把任务拆成预先约定的步骤，让模型、程序和人各自完成一部分。",
+    "detail": "赛后报道可以沿着固定顺序制作。计时程序算出排名，模型起草解说，校验程序把稿件中的数字和原表逐个比对。只要有一处对不上，就把草稿送回编辑手里复查。",
+    "tip": "为这条流程加一道检查，遇到并列第一时该把稿件交给谁？",
+    "source": "Anthropic 研究",
+    "url": "https://www.anthropic.com/research/building-effective-agents"
+  },
+  {
+    "id": 34,
+    "title": "提示注入",
+    "en": "Prompt Injection",
+    "summary": "外部文档里可能夹带试图改变模型行为的指令，干扰原本的任务。",
+    "detail": "助手正在整理报名留言，有一条却要求它擅自更改名单。阅读留言并不意味着留言者有权下命令。可以只给助手读取资料的权限，把修改名单的决定留给赛事负责人。",
+    "tip": "整理网页或附件前，先列出完成这次任务真正需要的权限。",
+    "source": "OpenAI 安全说明",
+    "url": "https://openai.com/index/prompt-injections/"
+  },
+  {
+    "id": 35,
+    "title": "模型评测",
+    "en": "Model Evaluation",
+    "summary": "用一组有明确评分标准的任务测试模型，才能比较不同版本的表现。",
+    "detail": "给两个模型同样的二十份成绩单，请它们选出冠军。提前约好并列时要列出所有冠军，还要处理缺失成绩。除了统计答对几份，再把出错的样例按原因分组，才能知道该改哪里。",
+    "tip": "把十道常规题和两道例外题分开计分，看看平均分隐藏了什么。",
+    "source": "Anthropic 研究",
+    "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+  },
+  {
+    "id": 36,
+    "title": "人工复核",
+    "en": "Human Review",
+    "summary": "当模型的下一步会影响现实世界时，可以让人先检查具体内容，再决定是否执行。",
+    "detail": "助手替车队写好了比赛通知。点发送前，领队对照原始赛程检查集合日期、地点和附件，还要核对收件人。如果确认页面只写着“是否同意”，领队就很难发现哪位队员被漏掉了。",
+    "tip": "设计一张发送前的确认单，把最容易被忽略的一项放在最前。",
+    "source": "OpenAI 安全说明",
+    "url": "https://openai.com/index/prompt-injections/"
+  }
+]

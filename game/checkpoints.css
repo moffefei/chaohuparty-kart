@@ -1,0 +1,40 @@
+#cover,#heroArt{container-type:inline-size;position:relative;overflow:hidden}
+.exhibit{
+ position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.3fr 1.65fr .9fr 1.4fr;align-items:center;
+ padding:1cqw 7cqw;color:white;background:linear-gradient(117deg,#071b41 10%,#103e8c 72%,#075fce 100%);font-size:4cqw;
+ font-variant-numeric:tabular-nums;isolation:isolate
+}
+.exhibit:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,transparent 0 3cqw,#ffffff0c 3cqw 4cqw);clip-path:polygon(72% 0,100% 0,100% 100%,46% 100%)}
+.exhibit b,.exhibit small{color:#e3efff;font-size:3.8cqw;line-height:1.3;white-space:nowrap}
+.exhibit b{grid-area:1/1/2/3;padding-left:2.5cqw;border-left:1cqw solid #ff9721}
+#book .exhibit small{grid-area:1/2/2/3;text-align:right;line-height:1;color:#cae1ff;margin:0;font-size:3.5cqw}
+.exhibit strong{grid-row:2;font-weight:850;letter-spacing:-.42cqw;line-height:1.2;font-size:10cqw;align-self:end}
+.exhibit strong:first-of-type{color:#ffcc71}
+.exhibit strong+span{grid-row:3;align-self:start;color:#ecf4ff;font-size:4.2cqw}
+.exhibit em{grid-area:4/1/5/3;border-top:1px solid #8ebeff77;padding:2.8cqw 0;font-size:4.1cqw;font-weight:600;line-height:1.25;font-style:normal}
+.exhibit.receipt,.exhibit.ledger{background:linear-gradient(121deg,#001c36,#005464)}
+.exhibit.service,.exhibit.dodge{background:linear-gradient(126deg,#0b1545,#3341a0 65%,#493092)}
+
+#travelLink,#library,#fallbackShelf,#travelReading{white-space:nowrap}
+#lobby #travelLink{display:flex;align-items:center;justify-content:center;background:#fffbeb;color:#09464d;flex:1.72;min-height:44px;padding:0 10px;font-weight:900;font-size:16px;border-radius:12px;text-decoration:none;box-shadow:0 3px #09327688}
+#stampCount{color:#ffdb82;font-variant-numeric:tabular-nums}
+#fallbackShelf{display:none}
+.reading:not(.travelling) #fallbackShelf{display:flex;position:absolute;bottom:var(--bot);left:var(--pad);background:#ffd052;color:#092244}
+#travelReading{min-height:44px}
+#runStats{display:block;line-height:1.5;color:#074590}
+#runStats:empty{display:none}
+#rerun{margin:12px 0}
+#simulate{color:white;background:#005cde;padding-inline:16px}
+#book #further{margin:15px 0;padding:1px 18px 14px;border-radius:12px;background:#ebf3ff}
+@media(max-width:480px),(max-height:490px){
+ #lobby #travelLink{font-size:14px;padding-inline:7px}
+ #lobby #start{gap:5px}
+ #library{font-size:13px}
+}
+@media(max-width:360px){
+ #lobby #start span[aria-hidden]{display:none}
+}
+
+#geoSources summary{min-height:44px;line-height:1.6;padding:10px 0;cursor:pointer;font-weight:700;color:#024392}
+#geoSources summary:focus-visible{outline:3px solid #ff7900;outline-offset:2px}
+#geoSources small{display:block;white-space:pre-line;overflow-wrap:anywhere;color:#374764;line-height:1.6;font-size:14px}

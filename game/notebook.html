@@ -1,0 +1,23 @@
+<dialog id="logbook" aria-labelledby="logHeading">
+ <nav id="turnPage" aria-label="翻阅模型年鉴">
+  <button id="older" aria-label="上一条模型记录">←</button>
+  <select id="monthPicker" aria-label="按月份查看模型"></select>
+  <button id="newer" aria-label="下一条模型记录">→</button>
+ </nav>
+ <div class="journal">
+  <button type="button" id="flipTripCard" aria-haspopup="dialog" autofocus>
+   <span id="tripPrint" aria-hidden="true"></span>
+   <span id="tripFlipHint"></span>
+  </button>
+  <article class="paper" aria-live="polite" aria-atomic="true">
+   <div class="folio"><img src="@@logo@@" alt="BEIYOO AI"><b>2026 · 模型年鉴</b><span id="pages"></span></div>
+   <div class="releaseMeta"><time id="stampDate"></time><span id="modelNation"></span></div>
+   <h1 id="logHeading"></h1>
+   <div id="modelSkill"></div>
+   <p id="feature"></p>
+   <a target="_blank" rel="noopener noreferrer" id="evidence"></a>
+  </article>
+ </div>
+ <div id="logDisclaimer">选录截至 12 月 20 日 · 能力据发布资料概括</div>
+ <footer><button id="returnToTrip">重选</button><button id="rideFrom" hidden>从本站出发</button><button id="keepGoing">继续旅程</button></footer>
+</dialog>

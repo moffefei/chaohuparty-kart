@@ -1,0 +1,242 @@
+[
+  {
+    "id": 61,
+    "title": "用户访谈",
+    "en": "User Interviews",
+    "summary": "找 AI 产品的第一批用户时，从他们最近一次费力的工作问起。",
+    "detail": "店长说想要一个智能助手。追问上周最忙的下午，才知道他把顾客发来的照片和订单逐一比对，费了整整两小时。这就给了团队一个能实际动手验证的问题。",
+    "tip": "问一位店主，上次出了错，谁花了多久才补救好？",
+    "source": "YC · 用户访谈",
+    "url": "https://www.ycombinator.com/library/Iq-how-to-talk-to-users"
+  },
+  {
+    "id": 62,
+    "title": "流程瓶颈",
+    "en": "Bottleneck",
+    "summary": "一个环节快了十倍，整张订单也可能只快了一分钟。先找出最长的等待。",
+    "detail": "客服十分钟写完答复，随后还要等仓库半天确认库存。若把模型接到有权限的库存查询工具，帮客服找到可用批次，可能比继续缩短写作时间更有用。",
+    "tip": "画出一张订单经过的工位，分别记下操作和等待时间。",
+    "source": "Anthropic · 工作流",
+    "url": "https://www.anthropic.com/research/building-effective-agents"
+  },
+  {
+    "id": 63,
+    "title": "人工试运营",
+    "en": "Concierge MVP",
+    "summary": "先由人配合模型交付一次完整服务，能发现客户真正愿意留下的环节。",
+    "detail": "一家咖啡店想自动写每日菜单。试做时，店主很少改形容词，却每天都要核对牛奶和糖浆库存。几天后，团队就能判断该把精力花在文案风格还是库存同步上。",
+    "tip": "找一个真实使用者，陪他用完第一份交付物。",
+    "source": "YC · 最小可行产品",
+    "url": "https://www.ycombinator.com/library/6f-how-to-plan-an-mvp"
+  },
+  {
+    "id": 64,
+    "title": "最小可行产品",
+    "en": "MVP",
+    "summary": "用最小的可用版本，检验客户会不会把下一次真实任务也交给你。",
+    "detail": "团队准备做一套智能出行平台，先只提供从行程邮件提取时间、地点并生成日历草稿的功能。用户能实际检查和采用草稿，遗漏的车次又能变成下一轮改进的依据。",
+    "tip": "写下一个最想验证的假设，删掉和它无关的按钮。",
+    "source": "YC · 最小可行产品",
+    "url": "https://www.ycombinator.com/library/6f-how-to-plan-an-mvp"
+  },
+  {
+    "id": 65,
+    "title": "跨境术语库",
+    "en": "Glossary",
+    "summary": "跨境卖家的产品名、规格和售后用语，需要在不同语言和渠道里保持一致。",
+    "detail": "一款茶具的系列名若在商品页和说明书里译成两种说法，买家很难找到配件。商家可维护一张认可译名表，让翻译工具按表处理，遇到新词再请当地编辑确认。",
+    "tip": "选一个容易被误译的品牌名，比较加术语表前后的译文。",
+    "source": "Google Cloud · 术语库",
+    "url": "https://cloud.google.com/translate/docs/advanced/glossary"
+  },
+  {
+    "id": 66,
+    "title": "单据录入",
+    "en": "Document AI",
+    "summary": "文档模型能把票据里的日期、数量和单价提取为表格，给人工留下可核对的原文。",
+    "detail": "批发商收到的送货单版式各异。把识别结果与原图位置并排展示，数量乘单价与合计不符时标出来。这样员工可以直接看出是识别错了小数点，还是原单本身有误。",
+    "tip": "拿一张虚构送货单，把容易混淆的税额和合计圈出来。",
+    "source": "Google Cloud · 文档智能",
+    "url": "https://cloud.google.com/document-ai/docs/overview"
+  },
+  {
+    "id": 67,
+    "title": "会议行动项",
+    "en": "Action Items",
+    "summary": "语音转写后还有一步有价值的工作，分清哪些话是建议，哪些已经有人承诺。",
+    "detail": "会议里说「周五可以考虑试车」，和「小吴周五负责试车」并不等价。产品可以把任务、负责人和日期分别列出，附上录音时间点，把没有明确结论的事项留给参会人确认。",
+    "tip": "用一段自录的模拟对话，检查遗漏的负责人会不会被编造。",
+    "source": "OpenAI · 语音转写",
+    "url": "https://developers.openai.com/api/docs/guides/speech-to-text"
+  },
+  {
+    "id": 68,
+    "title": "企业知识检索",
+    "en": "Knowledge Search",
+    "summary": "把散落在文件夹里的操作规范做成可追溯的问答，能帮新人快速找到依据。",
+    "detail": "维修员问某款设备如何更换滤芯。系统先按型号和文档版本缩小范围，再找相关段落并标注页码。找不到匹配型号时，请他确认铭牌，比照搬另一型号的步骤更可靠。",
+    "tip": "放入同一设备的两版手册，试问一个答案发生过变化的问题。",
+    "source": "OpenAI · 检索",
+    "url": "https://developers.openai.com/api/docs/guides/retrieval"
+  },
+  {
+    "id": 69,
+    "title": "创意分镜",
+    "en": "Storyboarding",
+    "summary": "图像模型可以在正式拍摄前试出不同构图，让导演和客户更早发现分歧。",
+    "detail": "拍一段环湖短片，客户想突出桥，导演却想突出车手。用同一段脚本做低机位、俯拍和侧后方三幅草图，逐一确认桥塔和人物的占比，再据此安排实际取景。",
+    "tip": "保持主体和天气一致，只改机位，选出最能交代路线的一张。",
+    "source": "OpenAI · 图像生成",
+    "url": "https://developers.openai.com/api/docs/guides/image-generation"
+  },
+  {
+    "id": 70,
+    "title": "商品样片",
+    "en": "Product Mockups",
+    "summary": "商品背景可以批量试做，商品本身的颜色、材质和结构仍要逐项对照实物。",
+    "detail": "鞋店想给同一双鞋试出滨水、夜跑、室内三种场景。保留原产品图作为参照，再逐一核对鞋底花纹、标志位置和鞋带孔数量。把返工时间也算进每张可用图的成本。",
+    "tip": "找出样片上三个不能被生成模型擅自改变的细节。",
+    "source": "OpenAI · 图像生成",
+    "url": "https://developers.openai.com/api/docs/guides/image-generation"
+  },
+  {
+    "id": 71,
+    "title": "视觉质检",
+    "en": "Visual Inspection",
+    "summary": "固定光线和机位后，视觉模型可以先标出疑似瑕疵，再交给熟练工复检。",
+    "detail": "杯沿的裂纹很像灯光反射。先给同一批杯子拍多个角度，记录哪些是工人确认的缺陷，哪些只是反光。试运行时把漏掉的坏件和错拦的好件分开数，才能看清代价。",
+    "tip": "同一只杯子换三个照明角度，观察可疑痕迹会不会移动。",
+    "source": "OpenAI · 视觉理解",
+    "url": "https://developers.openai.com/api/docs/guides/images-vision"
+  },
+  {
+    "id": 72,
+    "title": "工单分流",
+    "en": "Routing",
+    "summary": "把不同类型的请求送到合适的工具或人员，能让一套客服系统更容易维护。",
+    "detail": "查询包裹时可以直接读物流记录，退货争议需要核对订单条款。先分类，再让两个流程分别处理。一封信里同时有两种请求时，要留下两条任务，防止漏掉其中一项。",
+    "tip": "写一封既催发货又要改地址的邮件，检查两项是否都被接住。",
+    "source": "Anthropic · 工作流",
+    "url": "https://www.anthropic.com/research/building-effective-agents"
+  },
+  {
+    "id": 73,
+    "title": "单次交付成本",
+    "en": "Unit Cost",
+    "summary": "算一份合格成果花了多少钱，要把失败重试、工具调用和人工校对一并算上。",
+    "detail": "假设一批商品介绍的模型调用花了 30 元，人工复核花了 70 元，最后有 80 份通过验收。仅按这两项估算，每份合格稿花了 1.25 元。若返工多，便宜的模型也可能更贵。",
+    "tip": "换一个通过率再算一遍，看看单份成本会变多少。",
+    "source": "OpenAI · 成本优化",
+    "url": "https://developers.openai.com/api/docs/guides/cost-optimization"
+  },
+  {
+    "id": 74,
+    "title": "响应延迟",
+    "en": "Latency",
+    "summary": "用户点下按钮后多久看到有用的内容，和整份结果多久生成完，是两个指标。",
+    "detail": "客服坐席想先知道订单是否签收，完整的解释可以稍后再读。若查询可以并行执行，就先显示已核实的状态。流式展示改善等待体验，仍需测量最终结果何时真正可用。",
+    "tip": "分别记录首次出现有效信息与任务全部完成的时刻。",
+    "source": "OpenAI · 延迟优化",
+    "url": "https://developers.openai.com/api/docs/guides/latency-optimization"
+  },
+  {
+    "id": 75,
+    "title": "留存曲线",
+    "en": "Retention",
+    "summary": "把同一周开始使用产品的人放在一起，观察以后还有多少人回来完成核心任务。",
+    "detail": "假设第一周有 40 家店用工具做了商品图，第四周其中 12 家又做了图。这批店的第四周任务留存率就是 30%。后来新注册的店要另算，否则拉新会掩盖老用户的流失。",
+    "tip": "给一款每月才用一次的工具选一个合理的观察周期。",
+    "source": "Stripe · 留存分析",
+    "url": "https://stripe.com/en-sg/resources/more/saas-cohort-analysis"
+  },
+  {
+    "id": 76,
+    "title": "模型替换",
+    "en": "Model Migration",
+    "summary": "依赖外部模型的产品要留出迁移时间，模型更新可能改变格式、速度和输出习惯。",
+    "detail": "报价助手原本输出一张固定字段的表。更换模型后，即使文字变好，只要字段名称改变，下游程序就可能读不到价格。保留一批旧样本并排测试，确认兼容后再逐步替换。",
+    "tip": "列出下游必须读到的字段，给缺失字段设计一个明确提示。",
+    "source": "OpenAI · 服务变更",
+    "url": "https://developers.openai.com/api/docs/deprecations"
+  },
+  {
+    "id": 77,
+    "title": "错误承诺",
+    "en": "False Promises",
+    "summary": "模型编造的折扣、库存或交货日期，一旦被当成承诺，就会让企业付出额外代价。",
+    "detail": "客服助手看到上月一条促销记录，就可能把优惠写进今天的回复。把活动有效期和适用商品交给订单系统核对，助手只解释核对结果。查不到有效记录时就先停在草稿。",
+    "tip": "设计一条已过期优惠，检查系统是否会继续承诺折扣。",
+    "source": "NIST · 生成式 AI 风险",
+    "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+  },
+  {
+    "id": 78,
+    "title": "数据最小化",
+    "en": "Data Minimization",
+    "summary": "一次任务只传入它真正需要的数据，能减少无关的个人信息流入模型和日志。",
+    "detail": "统计退货原因时，模型通常只需要商品类别和问题描述。先把姓名、电话和地址从样本中移除，还要检查自由输入的备注，因为顾客也可能在备注里重复留下联系方式。",
+    "tip": "用虚构订单演练，删掉三列信息，看看任务还能不能完成。",
+    "source": "NIST · 生成式 AI 风险",
+    "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+  },
+  {
+    "id": 79,
+    "title": "外来指令",
+    "en": "Untrusted Content",
+    "summary": "一封外部邮件可以夹带写给模型的指令，读邮件的助手需要明确的操作边界。",
+    "detail": "整理收件箱的应用只需读取和分类。若邮件正文要求把通讯录寄到外部地址，模型即使误解了文字，应用也应当因为缺少发信权限而无法执行。权限边界要由程序落实。",
+    "tip": "查看摘要助手的工具清单，去掉一项与摘要无关的权限。",
+    "source": "OWASP · 提示注入",
+    "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+  },
+  {
+    "id": 80,
+    "title": "关键操作确认",
+    "en": "Approval Gates",
+    "summary": "涉及付款、发信或删除的功能，要让操作者在执行前看清对象、内容和后果。",
+    "detail": "系统拟好了给客户的回复。确认界面应列出收件人、正文和附件，批准后只发送那份已确认的内容。若收件人或附件临时发生变化，之前的确认就不应继续沿用。",
+    "tip": "想象自己要按下发送，列出最后一刻必须看见的三项信息。",
+    "source": "OWASP · 权限边界",
+    "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+  },
+  {
+    "id": 81,
+    "title": "素材溯源",
+    "en": "Provenance",
+    "summary": "交付生成式创意作品时，能说清参考素材从哪来、允许怎样使用，是重要的产品能力。",
+    "detail": "为一组海报保留原始照片、作者、许可页面、用途约定和生成记录。若客户后来要求把海报印在包装上，就有线索核对授权是否覆盖新用途，无法确认的素材需单独处理。",
+    "tip": "给一个素材文件补上作者、来源、允许用途和核验日期。",
+    "source": "NIST · 生成式 AI 风险",
+    "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+  },
+  {
+    "id": 82,
+    "title": "样本偏差",
+    "en": "Sampling Bias",
+    "summary": "平均准确率可能遮住小群体的问题，要用不同类型的真实场景分别检验。",
+    "detail": "语音助手在安静办公室里听得很准，搬到嘈杂的车间却频频出错。把试用样本按环境、口音和设备分组，逐组统计遗漏。某组只有几个样本时，也要注明结果还不稳定。",
+    "tip": "给同一句指令加上不同的环境声，逐组记录识别结果。",
+    "source": "NIST · 生成式 AI 风险",
+    "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+  },
+  {
+    "id": 83,
+    "title": "验收样本集",
+    "en": "Eval Set",
+    "summary": "把真实失败案例保留下来，每次换提示词或模型都重新测试，能发现旧问题是否复发。",
+    "detail": "订票助手曾把途经城市当成目的地。把那次请求去除个人信息，连同正确终点和判断规则加入验收集。另外留一批未用于调试的例子，防止团队只针对熟悉的问题做优化。",
+    "tip": "为一个失败案例写下可核对的通过条件，再换三种问法。",
+    "source": "Anthropic · 智能体评测",
+    "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+  },
+  {
+    "id": 84,
+    "title": "服务降级",
+    "en": "Fallback",
+    "summary": "模型服务临时失效时，产品仍可以保存用户输入、提供基础功能或转交人工。",
+    "detail": "旅行助手连续几次生成失败后，暂时停止向故障服务提交请求，先展示已查到的车次，并保存用户填过的偏好。恢复时先做少量探测，避免所有积压任务同时再次涌入。",
+    "tip": "模拟一次服务超时，检查用户已经填好的行程是否还在。",
+    "source": "微软 · 熔断模式",
+    "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+  }
+]
