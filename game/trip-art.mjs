@@ -63,7 +63,14 @@ function makeExcursion(){
   const path=junctions.find(f=>!f.height&&d+2>=f.start&&d+2<=f.end)
   // Place the mast along the pier normal on a curve, clear of both rails.
   placeShore(mast,path,d+2)
-  mast.translateX(clearEdge+(path?3.1:2.1));mast.rotation.y-=.34
+  if(courseFeature(d+2)){
+   // The old signs would stand behind the tunnel wall or float past the
+   // guard rail. Attach a smaller face to the inside of the parapet.
+   mast.translateX(9.66);mast.position.y+=.8;parts.scale.setScalar(.73)
+   mast.rotation.y-=.17
+  }else{
+   mast.translateX(clearEdge+(path?3.1:2.1));mast.rotation.y-=.34
+  }
   return mast
  })
  const medal=group(frame)
@@ -169,6 +176,7 @@ export function paintTrip(){
   if(run.front){
    const p=shoreAt(path,s,x,centre)
    camera.position.copy(p).add(V(r===3?-.855:-.53,.25,-1).normalize().multiplyScalar(far*.85).applyAxisAngle(V(0,1,0),shoreAngle(path,s)))
+   if(courseFeature(s,16))camera.position.y+=altitude(s+far*.72)-altitude(s)
    camera.lookAt(p)
    if(r===3&&short){
     camera.projectionMatrix.elements[8]=-.305
@@ -179,6 +187,10 @@ export function paintTrip(){
    const p=shoreAt(path,s,x),up=V(0,1,0),bearing=shoreAngle(path,s)
    camera.position.copy(p).add(V(-2.73,portrait?4.45:3.42,far).applyAxisAngle(up,bearing))
    const aim=short?V(-.72,.75,-5):portrait?V(1.51,1.86,-5):V(1.06,1.43,-5)
+   if(courseFeature(s,16)){
+    camera.position.y+=altitude(s-far)-altitude(s)
+    aim.y+=altitude(s+5)-altitude(s)
+   }
    camera.lookAt(p.add(aim.applyAxisAngle(up,bearing)))
    // Leave 150 CSS pixels for two rows of controls on short phones.
    // Framing stays fixed whether the latest card prompt is showing or not.
@@ -191,9 +203,20 @@ export function paintTrip(){
    camera.lookAt(shoreAt(path,s+5,x*.74,[1.7,1.89,2.24][r]))
   }
  }
+ // Keep the rear wheel above the tour controls at the bottom of a dip.
+ if(run&&!run.front&&!wideLog&&courseFeature(s,15)){
+  camera.updateMatrixWorld()
+  const rear=[1.62,1.8,2.63,1.12][r]
+  const floor=at(s-rear,x,-.14).project(camera)
+  const low=-(1-2*Math.max(.114,60/innerHeight))
+  if(floor.y<low){
+   camera.projectionMatrix.elements[9]+=floor.y-low
+   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  }
+ }
  // Ease out to the water side to look back towards the landmark.
  if(run&&!run.front&&!wideLog&&!reduce){
-  const view=lakeViews.find(v=>s>=v.d-81&&s<=v.d+24)
+  const view=!courseFeature(s,45)&&lakeViews.find(v=>s>=v.d-81&&s<=v.d+24)
   if(view){
    const k=shoreEase((s-view.d+81)/52)*shoreEase((view.d+24-s)/41)
    const p=vehicle.position.clone()
@@ -225,6 +248,7 @@ export function paintTrip(){
  const anchor=shoreAt(path,s+5)
  sun.target.position.copy(anchor);sun.position.copy(anchor).add(V(-37,52,28))
 
+ stageFeatureModels(s,t,false,wideLog)
  sky.position.copy(camera.position);renderCourse(s)
  lakeFlight(excursionKit.frame,run,month,r,log.open)
  renderer.render(world,camera)

@@ -89,17 +89,28 @@ function landscape(){
  renderer.shadowMap.enabled=!mobilePlay
  renderer.shadowMap.type=T.PCFShadowMap
  sky=group(world)
- const cylinderSky=new T.CylinderGeometry(460,460,543,128,1,true)
+ // Close the sky above the old panorama. The horizon stays fixed, even
+ // with the wider cockpit lens looking up a lift hill on a tall display.
+ const cylinderSky=new T.CylinderGeometry(460,460,543,128,30,true)
+ const {position:rim,uv:skyUV}=cylinderSky.attributes
+ for(let i=0;i<rim.count;i++){
+  const v=skyUV.getY(i)
+  if(v<=.9)continue
+  const a=(v-.9)*5*pi,r=Math.cos(a)
+  rim.setXYZ(i,rim.getX(i)*r,543*.4+195*Math.sin(a),rim.getZ(i)*r)
+ }
  cylinderSky.scale(-1,1,1)
  const clouds=new T.MeshBasicMaterial({map:skyTex,fog:false})
  clouds.onBeforeCompile=shader=>{
   shader.fragmentShader=skySampling+shader.fragmentShader.replace(
-   '#include <map_fragment>','diffuseColor *= sampleSky(map, vMapUv);')
+   '#include <map_fragment>',`vec4 skyColor=sampleSky(map,vMapUv);
+    skyColor.rgb=mix(skyColor.rgb,vec3(.014,.32,.73),smoothstep(.765,.90,vMapUv.y));
+    diffuseColor*=skyColor;`)
  }
  set(sky,new T.Mesh(cylinderSky,clouds),0,151,0)
  createSkyline()
  const water=lakeMaterial()
- const lake=mesh(world,plane,water,0,-.48,0,15000,15000,1);lake.rotation.x=-pi/2
+ const lake=mesh(world,courseWater(),water,0,-.48,0,1,1,1);lake.rotation.x=-pi/2
  const strips=[[-kerb,-6.2,.01,0xe1eafa],[-6.2,6.2,0,0x68758a],[6.2,kerb,.01,0xe1eafa]]
  for(const side of [-1,1])strips.push([side*5.81,side*5.94,.026,0xffffff])
  const steps=Math.ceil(length/2),verts=[],colors=[],uv=[],marks=[]
@@ -109,6 +120,7 @@ function landscape(){
   const row=strips.slice()
   if(i%2===0)row.push([-kerb,-6.2,.025,blue],[6.2,kerb,.025,blue])
   if(i%4===0)row.push([-1.84,-1.72,.024,0xcbdaef],[1.72,1.84,.024,0xcbdaef])
+  featurePaving((a+b)/2,row)
   for(const [l,r,y,col] of row){
    const z=[at(a,l,y),at(b,l,y),at(a,r,y),at(b,r,y)],c=new T.Color(col)
    for(const j of [0,1,2,1,3,2]){
@@ -133,7 +145,7 @@ function landscape(){
  createShoreLight(asphalt,water,hemi)
  const pavement=new T.Mesh(geo,asphalt)
  world.add(pavement);marks.push(verts.length/3);roadWindow(pavement,marks)
- raiseTerrain();roadworks(steps);buildRiverSpans()
+ raiseTerrain();roadworks(steps);buildRiverSpans();buildFeatureModels()
  const board=label('合肥  •  AI 2026','#0062ff','#ffffff',72)
  const post=(6.2+kerb)/2
  const bend=new T.CatmullRomCurve3([[-post,1],[-post,4.5],[-6.14,5.96],[-4.74,7.01],[0,7.36],[4.74,7.01],[6.14,5.96],[post,4.5],[post,1]].map(([x,y])=>V(roadOffset(x),y,0)))
@@ -168,7 +180,7 @@ function section(n){
  for(let i=0;i<22;i++){
   const d=base+i*4;if(d>=length)break
   const g=locate(group(p),d)
-  if(inBridge(d))continue
+  if(inBridge(d)||courseFeature(d,5))continue
   const junction=shoreHere(d,11),view=scenicClear(d)
   const turnout=!onTrip&&blockade?.marks.some(mark=>Math.abs(d-(mark-17))<9)
   const nearSign=onTrip&&visits.some(v=>Math.abs(d-(v.d+2))<9)
@@ -221,7 +233,7 @@ function section(n){
   }
   if(!seasonal&&!junction)for(let j=0;j<5;j++)mesh(g,gem,j%2?0x91b647:0x5da434,8.5+vergeShift+random()*2,.05,random()*4,.2,random()*.48+.1,.25)
  }
- if(!onTrip&&!shoreHere(base+36,30)&&!scenicClear(base+36)&&!inBridge(base+36)&&n%2===1&&!sights.some(a=>Math.abs(a.d-base-36)<46))putSign(p,base+36,n%4===1?9.6:-9.6,n%5===0?sponsor:plates[ads[Math.floor(n/2)%ads.length][0]])
+ if(!onTrip&&!courseFeature(base+36,14)&&!shoreHere(base+36,30)&&!scenicClear(base+36)&&!inBridge(base+36)&&n%2===1&&!sights.some(a=>Math.abs(a.d-base-36)<46))putSign(p,base+36,n%4===1?9.6:-9.6,n%5===0?sponsor:plates[ads[Math.floor(n/2)%ads.length][0]])
  batch(p);return p
 }
 function refreshSections(s,centres=[Math.floor(s/blockSize)]){
@@ -351,16 +363,18 @@ function renderRaceView(driver,shared=false){
  wheels.forEach(w=>w.rotation.x=-s/.43)
  flames.forEach(v=>{v.visible=boost>0;v.scale.z=.57+.09*Math.sin(time*31)})
  const ratio=camera.aspect
+ const waterView=featureMix(lakeRun,s,54)
+ const liftView=featureMix(parkRun,s,35)
  const offset=ratio<1?Math.min(1.9,(1-ratio)*3):0
  camera.near=.07
- camera.fov=(cockpit?74:55)+(ratio<1?10:0)+(boost>0&&!reduce?5:0)
+ camera.fov=(cockpit?74:55)+(ratio<1?10:0)+(boost>0&&!reduce?5:0)+waterView*9+liftView*6
  camera.updateProjectionMatrix()
  if(shared)framePack()
  else if(cockpit){
   // Centre the cockpit on the steering column even while turning.
   const narrow=clamp((.92-ratio)/.47,0,1)
   camera.position.set(0,1.91+narrow*.078,.181+narrow*.422).applyQuaternion(kart.quaternion).add(kart.position)
-  camera.lookAt(V(0,-1.24+(path?.height?kart.rotation.x*16:incline(s)*16),-16).applyAxisAngle(V(0,1,0),kart.rotation.y).add(kart.position))
+  camera.lookAt(V(0,-1.24+waterView*1.25+(path?.height?kart.rotation.x*16:incline(s)*16),-16).applyAxisAngle(V(0,1,0),kart.rotation.y).add(kart.position))
  }else{
   if(path){
    const pose=shorePose(path,s),up=pose.wing
@@ -372,8 +386,21 @@ function renderRaceView(driver,shared=false){
    camera.position.copy(eye.applyAxisAngle(axis,angle).add(kart.position))
    camera.lookAt(aim.applyAxisAngle(axis,angle).add(kart.position))
   }else{
-   camera.position.copy(at(s-7.9-offset,x*.96,4.65+offset*.22+hop*.64))
-   camera.lookAt(at(s+10,x*.96,1.13+offset*.12+hop*.55))
+   // Keep the car clear of the horizon on a crest and give the glass roof
+   // space above it. Both camera anchors follow the actual surface.
+   const crown=Math.max(0,altitude(s)-(altitude(s+10)+altitude(s-10))*.5)
+   camera.position.copy(at(s-7.9-offset,x*.96,4.65+offset*.22+hop*.64-waterView*.45+liftView*(.6+crown)))
+   const target=at(s+10,x*.96,1.13+offset*.12+hop*.55+waterView*1.4+liftView*.48)
+   if(liftView>0||waterView>0){
+    // On a concave ramp both anchors sit above the kart. Limit the upward
+    // sightline so the rear tyres remain in frame, even in a quarter panel.
+    const eye=camera.position,delta=kart.position.clone().sub(eye)
+    const pitch=Math.atan2(delta.y+1,Math.hypot(delta.x,delta.z))
+    const high=pitch+Math.atan(.42*Math.tan(camera.fov*pi/360))
+    const limit=eye.y+Math.tan(high)*Math.hypot(target.x-eye.x,target.z-eye.z)
+    target.y+=Math.min(0,limit-target.y)*Math.max(liftView,waterView)
+   }
+   camera.lookAt(target)
   }
  }
  if(!state.running)garageView()
@@ -400,6 +427,7 @@ function renderRaceView(driver,shared=false){
  sun.target.position.copy(anchor)
  sun.position.copy(anchor).add(V(-37,52,28))
  if(!evo)waterLight.waveTime.value=reduce?0:time
+ stageFeatureModels(s,time,shared)
  sky.position.copy(camera.position);renderCourse(s,!splitActive)
  for(const a of items){
   const l=a.d-rear, obj=a.obj

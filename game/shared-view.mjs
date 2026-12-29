@@ -13,7 +13,10 @@ export function framePack(){
  if(sharedRig?.aspect!==camera.aspect)sharedRig=null
  const narrow=clamp(1.3-camera.aspect,0,1)
  const fork=clamp((right-left-16)/32,0,1)
- const pitch=(reduce?.64:.38+.28*clamp((hi-lo)/29,0,1))+.14*narrow+.36*fork*narrow
+ // Follow the downhill grade from above the trailing driver. A flat
+ // camera would disappear behind the first crest when four cars fan out.
+ const descent=featureMix(parkRun,s,32)*Math.max(0,-incline(s))
+ const pitch=descent*.74+(reduce?.64:.38+.28*clamp((hi-lo)/29,0,1))+.14*narrow+.36*fork*narrow
  const back=axis.clone().multiplyScalar(Math.cos(pitch))
  back.y=Math.sin(pitch)
  const up=back.clone().cross(side)

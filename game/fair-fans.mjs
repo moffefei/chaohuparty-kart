@@ -119,11 +119,12 @@ function makeLakeCrowd(){
     const room=Math.min(...[4,16,28,40,52,64,76,88,92].map(j=>Math.abs(phase-j)))
     if(room>margin){best=z;margin=room}
    }
-   if(inBridge(best)||shoreHere(best,25)||scenicClear(best))return
+   if(courseFeature(best,35)||inBridge(best)||shoreHere(best,25)||scenicClear(best))return
    const mount=new T.Matrix4().makeRotationY(yaw(best)).setPosition(at(best))
    points.push({d:best,style,mount})
   }
   for(let d=from+157,k=0;d<end-80;d+=303,k++){
+   if(courseFeature(d,12))continue
    const side=k%2?-1:1
    const mount=new T.Matrix4().makeRotationY(yaw(d)).setPosition(at(d,side*(k%2?16:20),24+6*((k+i)%3)))
    points.push({d,style:3+(k+i)%3,mount})

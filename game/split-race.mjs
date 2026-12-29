@@ -151,7 +151,7 @@ export function splitStep(dt,inputs,shared=false,onChip){
   if(c.finish){finished++;continue}
   const input=inputs[i]||{},from=c.s,path=c.detour
   const turn=splitSteer(c,input,dt)
-  moveCar(c,turn,input.brake,dt,path?.height?34:30,slips[i],input.throttle)
+  moveCar(c,turn,input.brake,dt,path?.height?34:coursePace(from,30),slips[i],input.throttle)
   const route=path||junctions.find(f=>from<f.start&&c.s>=f.start)
   const event=passJunction(c,from,route)
   if(event==='fork'){cancelDrift(c);splitNotice(c,route.name)}

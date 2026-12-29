@@ -2,14 +2,14 @@
 
 [第一次玩？先看《说明.txt》](release/说明.txt)　选版本、开房间、扫码和按键操作都在这里。
 
-## 桌面安装版 1.1.2
+## 桌面安装版 1.2.0
 
 选对应的系统下载，先解压 ZIP，再运行里面的安装程序。两个下载分别来自 windows 和 macos 分支，仅含安装包、安装说明及 SHA-256 校验文件。Gitee 直接下载大文件可能要求登录。
 
 | 系统 | 安装包 | 如何启动 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | [下载 Windows 安装包 ZIP，约 14.1 MiB](https://gitee.com/moffe/chaohuparty/repository/archive/windows.zip) · [校验值](release/ChaohuParty-1.1.2-Windows-x64-Setup.exe.sha256) | 双击 EXE 安装，从桌面或开始菜单启动 |
-| macOS 13 及以上，Apple 芯片和 Intel | [下载 Mac 通用版 ZIP，约 17.7 MiB](https://gitee.com/moffe/chaohuparty/repository/archive/macos.zip) · [校验值](release/ChaohuParty-1.1.2-macOS-Universal.dmg.sha256) | 打开 DMG，将「飞驰巢湖」拖进 Applications，再从应用程序启动 |
+| Windows 10 / 11 x64 | [下载 Windows 安装包 ZIP，约 14.1 MiB](https://gitee.com/moffe/chaohuparty/repository/archive/windows.zip) · [校验值](release/ChaohuParty-1.2.0-Windows-x64-Setup.exe.sha256) | 双击 EXE 安装，从桌面或开始菜单启动 |
+| macOS 13 及以上，Apple 芯片和 Intel | [下载 Mac 通用版 ZIP，约 17.7 MiB](https://gitee.com/moffe/chaohuparty/repository/archive/macos.zip) · [校验值](release/ChaohuParty-1.2.0-macOS-Universal.dmg.sha256) | 打开 DMG，将「飞驰巢湖」拖进 Applications，再从应用程序启动 |
 
 打开「飞驰巢湖」，选「本机游戏」用键盘或实体手柄玩，选「手机联机」让同一可信 Wi-Fi 下的朋友扫码。启动器内置本地服务，游戏在默认浏览器里运行，无需安装 Python。游戏期间保留启动窗口，玩完点「退出」。普通局域网使用触控，需配置体感转向时请用电脑 ZIP 版和受信任的 HTTPS。
 
@@ -17,13 +17,20 @@ Windows 安装包未签名，Mac 使用本地临时签名，未获 Apple 公证�
 
 ## 免安装 ZIP
 
-[**下载电脑试玩包 1.1.2（约 11.1 MiB）**](https://gitee.com/moffe/chaohuparty/repository/archive/play.zip)　·　[**手机独立版 ZIP**](https://gitee.com/moffe/chaohuparty/repository/archive/mobile.zip)　·　[启动与故障排查](HELP.txt)
+[**下载电脑试玩包 1.2.0（约 11.1 MiB）**](https://gitee.com/moffe/chaohuparty/repository/archive/play.zip)　·　[**手机独立版 ZIP**](https://gitee.com/moffe/chaohuparty/repository/archive/mobile.zip)　·　[启动与故障排查](HELP.txt)
 
 两个下载都只含游玩文件和署名，不含开发工程和依赖目录。Gitee 可能会显示「下载仓库」及图形验证。电脑包来自 play 分支，手机包来自 mobile 分支。
 
 **完整解压，双击 `drive.html`。** 用新版 Chrome 或 Edge 等桌面浏览器打开。正常游玩不需要安装程序、登录账号或连接网络。不要在压缩包、聊天软件或 Gitee 的文件预览页里运行。
 
-![四辆卡丁车驶上巢湖大桥](docs/bridge.jpg)
+## 三段新路，怎么开到
+
+「单站冲刺」和「同屏竞速」都能直接选段。跑「环湖十站」时沿主路就能经过三处。它们是游戏创作的景观，十段里程和小地图进度仍按原来的路线计算。
+
+| [03　中庙 → 北岸湿地](docs/lake-tunnel.jpg) | [06　东湾 → 散兵](docs/mountain-tunnel.jpg) | [10　西岸圩田 → 合肥滨湖](docs/park-ride.jpg) |
+| --- | --- | --- |
+| ![湖底隧道玻璃顶外的鱼群](docs/lake-tunnel.jpg) | ![银屏山隧道的导向灯和壁画](docs/mountain-tunnel.jpg) | ![从过山车第一座坡顶俯瞰滨湖乐园](docs/park-ride.jpg) |
+| 透过玻璃拱顶看鱼群游过。按 C 试试驾驶舱视角。 | 驶过[巢湖大桥](docs/bridge.jpg)，再沿导向灯穿山。 | 以[合肥融创乐园](https://you.ctrip.com/sight/hefei196/1941985.html)为灵感，主路连续三次爬坡和俯冲，旁边有翻滚列车和摩天轮。 |
 
 ## 手机怎么玩
 
@@ -106,7 +113,7 @@ npm run build
 
 输出为独立的 `drive.html`。在已安装 Python 3 的环境运行 `python3 tools/package.py`，Windows 使用 `py -3 tools/package.py`，可重建电脑和手机两份玩家 ZIP、手机单文件与 SHA-256 校验文件。构建过程使用本地素材，无需地图 API 密钥。
 
-[电脑版校验文件](release/ChaohuParty-1.1.2.zip.sha256)和[手机版校验文件](release/ChaohuParty-Mobile-1.1.2.zip.sha256)仅对应 release 目录中的同名归档。Gitee 自动生成的分支 ZIP 使用不同的顶层目录和压缩参数。
+[电脑版校验文件](release/ChaohuParty-1.2.0.zip.sha256)和[手机版校验文件](release/ChaohuParty-Mobile-1.2.0.zip.sha256)仅对应 release 目录中的同名归档。Gitee 自动生成的分支 ZIP 使用不同的顶层目录和压缩参数。
 
 `python3 -B tools/test_phone.py` 检查配对、权限、断线、换码和席位回收。装有 Python Playwright 和 Chrome 时可运行 `python3 -B tools/check-phone-play.py`，在本机回环网络联调四个手机手柄。运行 `python3 -B tools/check-pad-orientation.py` 检查横竖屏切换、滑动转向和多指操控。二维码解码测试 `python3 tools/check-phone-qr.py` 还需 OpenCV 和 NumPy。
 

@@ -32,7 +32,13 @@ for(let i=0;i<map.gates.length;i++){
  b.dataset.sprint=i
  const number=document.createElement('b'),route=document.createElement('span'),km=document.createElement('small')
  number.textContent=num(i);route.textContent=sprintRoute(i);km.textContent=sprintLength(i)
- b.append(number,route,km)
+ const feature=courseFeatures.find(f=>f.stage===i)
+ if(feature){
+  const lines=document.createElement('div'),title=document.createElement('em')
+  title.textContent=feature.title
+  lines.append(route,title)
+  b.append(number,lines,km)
+ }else b.append(number,route,km)
  b.onclick=()=>{sprintStage=i;updateLineup();sprintDialog.close()}
  sprintList.appendChild(b)
 }

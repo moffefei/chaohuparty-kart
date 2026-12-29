@@ -200,7 +200,7 @@ export function buildCity(){
   const len=stops[i+1]-stops[i]
   for(const [n,part] of [.078,.44,.79].entries()){
    const d=stops[i]+Math.max(128,len*part)
-   if(crossing(d,49))continue
+   if(crossing(d,49)||courseFeature(d,45))continue
    const p=group(world),g=locate(group(p),d)
    if(n===0)plaque(locate(group(p),d-(i===0?9:28)),places[i],clearEdge+2.56,0)
    if(n===1&&[0,2,4,5,6,9].includes(i)){
@@ -270,7 +270,7 @@ function lakesideTower(p,d,n,built){
 export function backdrop(p,base,n,area){
  for(let j=0;j<5;j++){
   const d=base+j*17.6
-  if(d>=length||crossing(d,25)||scenicClear(d)||sights.some(a=>Math.abs(a.d-d)<50))continue
+  if(d>=length||courseFeature(d,25)||crossing(d,25)||scenicClear(d)||sights.some(a=>Math.abs(a.d-d)<50))continue
   const [,,forest,crops,built,marsh,local,near,far]=roadside(d)
   const index=n*5+j
   if((built>28||area===0&&d<330||d>15130)&&(area===0||area===5||area===9||area===4)){

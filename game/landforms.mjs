@@ -68,7 +68,7 @@ export function lakeMaterial(){
 // Terrain uses a fixed Cartesian grid, not strips extruded across hairpins.
 // Each land vertex belongs to a single cell even where two sections approach.
 export function raiseTerrain(){
- const {step,runs}=map.grid
+ const {step,runs}=map.grid,excavated=tunnelExcavation()
  const lookup=new Map(),pos=[],col=[],faces=[],crops=[]
  const key=(x,z)=>x+z*8192
  const turf=new T.Color(0x8ca954),pine=new T.Color(0x347263),cliff=new T.Color(0x728775)
@@ -76,6 +76,7 @@ export function raiseTerrain(){
   const samples=atob(packed),farms=atob(cover)
   for(let i=0;i<samples.length;i++){
    const u=x+i*step,y=samples.charCodeAt(i)*.5-3
+   if(excavated(u,z))continue
    crops.push(farms.charCodeAt(i)/255)
    lookup.set(key(u,z),pos.length/3);pos.push(u,y,z)
    const paint=turf.clone().lerp(pine,clamp((y-1)/10,0,1)).lerp(cliff,clamp((y-26)/52,0,1))
@@ -130,7 +131,7 @@ export function roadworks(steps){
  }
  function profile(d){
   const p=at(d),q=at(d,1).sub(p).multiplyScalar(1/roadOffset(1))
-  const pt=(x,y)=>V(p.x+q.x*x,y,p.z+q.z*x),h=p.y
+  const pt=(x,y)=>V(p.x+q.x*x,y,p.z+q.z*x),h=courseFeature(d)===parkRun?baseAltitude(d):p.y
   const width=shoreline(d),edge=width+2.6+h*.68
   const ledge=roadOffset(kerb)
   const wall=[pt(ledge-.18,h-.06),pt(width-.36,h-.06),pt(width,h-.17),pt(width+.24,h-.58),
@@ -140,7 +141,7 @@ export function roadworks(steps){
   const under=[pt(-11.22,h-.025),pt(-11.22,h-.57),pt(-8.66,h-.77),pt(-8.66,h-1.49),
    pt(8.66,h-1.49),pt(8.66,h-.77),pt(11.22,h-.57),pt(11.22,h-.025)]
   wall[3].course=wall[4].course=d
-  return {wall,bank,under,pt,h}
+  return {wall,bank,under,pt,h:p.y,floor:h}
  }
  function band(a,b,colors){
   for(let j=0;j<colors.length;j++)quad(a[j],b[j],a[j+1],b[j+1],colors[j])
@@ -152,9 +153,13 @@ export function roadworks(steps){
    band(a.under,b.under,[0xeee5cf,0x9baabb,0x8495a9,0x687585,0x8495a9,0x9baabb,0xeee5cf])
    // End the deck below the asphalt. Leave the road markings continuous.
    quad(a.under[0],b.under[0],a.under[7],b.under[7],0xacb9c5)
-  }else{
+  }else if(courseFeature(d-1)!==lakeRun){
    const cycle=d<1020||d>12030
    const grass=0x94c94c
+   if(courseFeature(d-1)===parkRun){
+    // The trestles carry the road deck. The park stays at natural grade.
+    quad(a.pt(-10.6,a.floor-.12),b.pt(-10.6,b.floor-.12),a.pt(10.6,a.floor-.12),b.pt(10.6,b.floor-.12),grass)
+   }
    band(a.bank,b.bank,[grass,cycle?0xf6e5c9:grass,cycle?0xbc6950:grass,cycle?0xf6e5c9:grass,grass,0x8da856,0x748953])
    band(a.wall,b.wall,[0x96cd58,0xe6d6b0,0x9f9179,0xa7a597,0xddcf9f,0x6fb8b1])
   }

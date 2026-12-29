@@ -6,7 +6,7 @@ import {geographicTrack} from './geo/track.mjs'
 
 // Match drive.html's shared lexical scope with a fresh headless heat per test.
 // These are the same modules the normal build concatenates, without a renderer.
-const modules=['race','drift','pads','ride-rules','shore-route','split-race']
+const modules=['race','drift','pads','ride-rules','shore-route','course-features','split-race']
 const source=modules.map(name=>readFileSync(new URL('./'+name+'.mjs',import.meta.url),'utf8')).join('\n')
 const heat=new Script(source.replace(/^export /gm,'')+`
  const cars=splitGrid(ids,from,stage),shots=[],bursts=[]
@@ -24,6 +24,19 @@ function running(r){
  for(const c of r.cars)c.speed=30
  return r
 }
+
+test('shared and split drivers feel the grade at their own station',()=>{
+ for(const shared of [false,true]){
+  const r=running(race([0,1,2,3],9))
+  const [climb,dive,rest,brake]=r.cars
+  climb.s=14997;dive.s=rest.s=brake.s=15102
+  rest.speed=0
+  for(let i=0;i<30;i++)r.step(tick,[{throttle:1},{throttle:1},{throttle:0},{throttle:1,brake:true}],shared)
+  assert(climb.speed<29&&dive.speed>34)
+  assert.equal(rest.s,15102)
+  assert(brake.speed<14)
+ }
+})
 
 test('manual shared and split races never supply throttle to an idle driver',()=>{
  for(const shared of [true,false]){

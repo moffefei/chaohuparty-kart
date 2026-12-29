@@ -143,7 +143,7 @@ function updateHud(){
   return
  }
  if(evo)return
- $('name').textContent=byLake(s)||places[state.stage]
+ $('name').textContent=courseFeature(s,72)?.label||byLake(s)||places[state.stage]
  const next=items.find(o=>o.d>s&&!o.used&&(o.type==='box'||o.type==='soft'))
  if(!drift?.level&&time>=toastEnd&&next&&next.d-s<(state.power&&state.stage===1?225:74)){
   const direction=next.x-state.x
@@ -490,7 +490,7 @@ function step(dt){
   const pace=c===a?(familyMode&&assisted?24:30):28.9+Math.sin(c.grid*4+a.time*.58)*2.1+catchUp
   const braking=c===a&&brake
   const onFork=c.detour
-  moveCar(c,dir,braking,dt,onFork?.height?pace+4:pace,slip,c===a&&driveManual()?(keyboardPedal()?1:padInput.throttle):undefined)
+  moveCar(c,dir,braking,dt,onFork?.height?pace+4:coursePace(c.s,pace),slip,c===a&&driveManual()?(keyboardPedal()?1:padInput.throttle):undefined)
   const result=passJunction(c,before,branch)
   if(c===a&&result){
    if(result==='fork'){cancelDrift(a);fx(660,.65)}
