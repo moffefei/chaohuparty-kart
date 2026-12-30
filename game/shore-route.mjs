@@ -3,16 +3,25 @@
 export function shoreRoutes(stations){
  return [
   [0,225,140,22,8,'滨湖飞渡'],
-  [1,535,182,19,0,'长临河栈道'],
+  [1,518,342,31,0,'长临河栈道',[1,0,-1,0]],
   [2,238,228,29,14,'中庙飞渡'],
-  [3,982,226,25,0,'芦溪栈道'],
+  [3,874,390,29,0,'芦溪栈道',[1,0,-1,0,1]],
+  [3,1615,212,26,12,'湿地飞渡',[1,0,1]],
+  [4,170,245,27,0,'龟山栈道',[1,1,0,-1]],
   [5,363,232,30,15,'东湾飞渡'],
+  [5,1335,343,30,0,'东湾栈道',[0,-1,0,1]],
   [6,970,218,27,13,'银屏山飞渡'],
-  [7,919,226,25,0,'槐林栈道'],
+  [7,210,184,26,10,'渔港飞渡',[1,0,1]],
+  [7,852,400,28,0,'槐林栈道',[1,0,1,0,-1]],
+  [8,298,323,29,0,'河口栈道',[0,1,0,-1]],
   [9,483,222,27,13,'西岸飞渡']
- ].map(([stage,offset,span,width,height,name])=>{
+ ].map(([stage,offset,span,width,height,name,lanes])=>{
   const start=stations[stage]+offset,end=start+span
-  const rings=stage===0?[[.33,3.55],[.75,0]]:[[.28,3.55],[.5,stage%2?0:-3.55],[.72,stage%2?-3.55:0]]
+  // Each second fork has its own line. Even a novice can take both
+  // opening rings at Guishan by staying right after entering the pier.
+  const line=lanes||(stage%2?[1,0,-1]:[1,-1,0])
+  const beats=height?[.28,.5,.72]:line.length===5?[.18,.34,.5,.66,.82]:[.22,.406,.594,.78]
+  const rings=stage===0?[[.33,3.55],[.75,0]]:line.map((lane,i)=>[beats[i],lane*3.55])
   return {start,end,stage,name,width,height,span,rings:rings.map(([fraction,x])=>({d:start+fraction*span,x}))}
  })
 }
@@ -23,7 +32,14 @@ function shoreEase(n){
 export function shorePose(path,s){
  const a=s-path.start,b=path.end-s,edge=Math.min(a,b)
  if(edge<=0)return {x:0,y:0,wing:0}
- const width=path.width*shoreEase(edge/(path.span*.4))
+ // Reach open water early. Two shallow bays leave long views along the
+ // waterline without a kink where the straight and the bends join.
+ const approach=path.height?path.span*.4:Math.min(path.span*.32,92)
+ let width=path.width*shoreEase(edge/approach)
+ if(!path.height&&edge>approach){
+  const t=(a-approach)/(path.span-2*approach)
+  width+=Math.min(5,path.span*.012)*Math.sin(Math.PI*t)**2*Math.sin(2*Math.PI*t)
+ }
  // Keep the entire width flush until the inside edge has cleared all
  // three main lanes. The launch and landing ramps are symmetric.
  const lead=path.span*(path.stage===0 ? .237 : .21)

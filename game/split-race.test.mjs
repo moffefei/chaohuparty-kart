@@ -126,6 +126,42 @@ test('separate pickup histories and pad triggers allow a trailing player to earn
  assert(Math.abs(a.x-b.x)*1.5>3)
 })
 
+test('four drivers can share one drone pickup, skip ground items and collect again after landing',()=>{
+ for(const shared of [false,true]){
+  const drone={type:'drone',x:0,d:30,span:98}
+  const ground=['coin','bomb','shield','chip','block','box'].map((type,i)=>({type,x:0,d:42+i*10}))
+  const after={type:'coin',x:0,d:140}
+  const r=running(race([0,1,2,3],0,[drone,...ground,after]))
+  r.preparePads(0,500)
+  for(const [i,c] of r.cars.entries()){
+   c.x=i%2?1.5:-1.5
+   if(i>=2)c.s-=9
+   c.coins=5
+  }
+  const step=(gas=false)=>r.step(tick,r.cars.map(()=>({gas})),shared,()=>assert.fail('airborne chip'))
+  for(let i=0;i<33;i++)step()
+  const [a,b,c,d]=r.cars
+  assert.ok(a.drone&&b.drone&&!c.drone&&!d.drone)
+  for(let i=0;i<75;i++)step()
+  assert.equal(new Set(r.cars.map(car=>car.drone)).size,4)
+  assert.ok(r.cars.every(car=>car.jumpHeight>0))
+  step(true)
+  for(let i=0;i<175;i++){
+   step()
+   assert.ok(r.cars.every(car=>!car.boost))
+  }
+  for(const car of r.cars){
+   assert.equal(car.drone,null)
+   assert.equal(car.jumpHeight,0)
+   assert.deepEqual([...car.picked],[drone,after])
+   assert.equal(car.coins,6)
+  }
+  assert.ok(!drone.used)
+  step(true)
+  assert.ok(r.cars.every(car=>car.boost>0&&car.coins===1))
+ }
+})
+
 // Exercise the actual album callback in the local controller. Only the seat
 // controls are constructed on load. No browser, renderer or storage is needed.
 const localClient=new Script(readFileSync(new URL('./split-local.mjs',import.meta.url),'utf8').replace(/^export /gm,'')+`

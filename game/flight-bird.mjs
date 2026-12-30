@@ -2,7 +2,7 @@
 // bird. Joint rotations are relative: the wrist follows the humerus and ulna.
 const waterbirdSkins=[]
 export function lakeBird(parent,species){
- const egret=species===1,g=new T.Group(),bones=[],pivots=[]
+ const egret=species===1,duck=species===2,g=new T.Group(),bones=[],pivots=[]
  function joint(parentJoint,x,y,z){
   const b=new T.Bone(),p=V(x,y,z)
   b.position.copy(p)
@@ -28,7 +28,8 @@ export function lakeBird(parent,species){
  g.userData.rig={egret,body,neck,head,tail,legs,wings}
  if(!waterbirdSkins[species]){
   const pos=[],idx=[],joints=[],weights=[],rgb=[],swatches=new Map()
-  const ivory=0xfffdf4,cloud=0xf6f9ff,cool=0xd2dfeb,slate=0xa7b9ce,coal=0x18202a
+  const ivory=0xfffdf4,cloud=0xf6f9ff,cool=0xd2dfeb,slate=duck?0x875538:0xa7b9ce,coal=0x18202a
+  const jade=0x007858
   const vermilion=0xdd3f25,blackEye=0x0d1018,ochre=0xffc031
   function vertex(x,y,z,color,j,shade=1){
    const n=pos.length/3
@@ -113,25 +114,30 @@ export function lakeBird(parent,species){
   // Tapered breast, rump, folded neck and crown.
   volume([[-.273,.004,.002,.004],[-.241,.056,-.007,.058],[-.177,.089,-.008,.086],
    [-.094,.112,-.005,.108],[.015,.11,0,.109],[.121,.089,.008,.079],[.246,.052,.016,.046],[.322,0,.02,0]],
-   body,(up,z)=>!egret&&up>.49&&z>-.173?slate:up<-.54?cool:cloud,24)
+   body,(up,z)=>duck?(z<-.08?0x983d20:up>.35?slate:cool):!egret&&up>.49&&z>-.173?slate:up<-.54?cool:cloud,24)
   if(egret){
    strand(neck,ivory,[[0,0,-.132],[0,-.031,-.253],[0,.013,-.318],[0,.079,-.257],[0,.114,-.338]],.078,.046,21)
    for(const h of [-1,1]){
     for(let k=0;k<3;k++)strand(neck,ivory,[[h*.036,.021,-.275],[h*.045,-.065,-.235],[h*.047,-.111+k*.01,-.10+k*.019]],.014,.0006)
     strand(head,ivory,[[0,.162,-.318],[h*.015,.18,-.231],[h*.016,.147,-.114]],.007,.0006)
    }
+  }else if(duck){
+   strand(neck,jade,[[0,0,-.152],[0,.047,-.264],[0,.085,-.338]],.092,.078)
+   strand(neck,ivory,[[0,.014,-.192],[0,.02,-.206],[0,.027,-.225]],.096,.09)
   }else strand(neck,cloud,[[0,0,-.145],[0,.043,-.228],[0,.059,-.288]],.088,.067)
-  const hz=egret?-.355:-.308,hy=egret?.126:.073,hr=egret?.058:.069
+  const hz=egret?-.355:duck?-.372:-.308,hy=egret?.126:duck?.095:.073,hr=egret?.058:duck?.093:.069
   volume([[hz-.098,.003,hy,.005],[hz-.069,hr*.68,hy-.004,hr*.71],
    [hz-.031,hr*.973,hy,hr],[hz+.018,hr,hy,hr*1.036],[hz+.059,.05,hy-.009,hr*.75],
-   [hz+.096,.002,hy-.024,.003]],head,ivory,24)
+   [hz+.096,.002,hy-.024,.003]],head,duck?jade:ivory,24)
   const tip=hz-(egret?.258:.181)
-  volume([[tip,0,hy-.023,0],[tip+.019,.007,hy-.016,.007],[hz-.127,.012,hy-.011,.012],
+  if(duck)volume([[tip-.036,0,hy-.042,0],[tip-.018,.049,hy-.042,.02],
+    [hz-.126,.056,hy-.038,.024],[hz-.05,.057,hy-.023,.036]],head,ochre,12)
+  else volume([[tip,0,hy-.023,0],[tip+.019,.007,hy-.016,.007],[hz-.127,.012,hy-.011,.012],
    [hz-.089,.018,hy-.007,.019],[hz-.047,.024,hy-.006,.024]],head,
    (up,z)=>egret||z<tip+.024?coal:up<-.45?0x941f18:vermilion,12)
   for(const h of [-1,1]){
    const x=h*hr*.928
-   if(!egret)eyePart(x,hy-.011,hz+.03,.009,.028,.019,0x4e5054,head)
+   if(!egret&&!duck)eyePart(x,hy-.011,hz+.03,.009,.028,.019,0x4e5054,head)
    eyePart(x,hy+.01,hz-.031,.008,.014,.014,egret?ochre:0xb6442a,head)
    eyePart(x*1.078,hy+.011,hz-.031,.006,.011,.011,blackEye,head)
    eyePart(x*1.152,hy+.015,hz-.034,.002,.003,.003,white,head)
@@ -169,9 +175,9 @@ export function lakeBird(parent,species){
    // Secondaries attach to the ulna, then the primaries fan from the hand.
    for(let i=0;i<13;i++){
     const f=i/12,root=.09+.535*f,edge=.105+f*.582
-    const z=egret?.288-.009*f:.222-.075*f
+    const z=egret?.288-.009*f:duck?.277-.057*f:.222-.075*f
     plume(wing,[h*root,.056+f*.015,-.018-f*.083],[h*edge,.018+.026*f,z],
-     .047,egret?ivory:slate,cloud,.008,-h*.009)
+     .047,duck&&i>3&&i<12?0x244bdf:egret?ivory:slate,cloud,.008,-h*.009)
    }
    for(let i=0;i<10;i++){
     const f=i/9,theta=f*1.45

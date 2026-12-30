@@ -1,7 +1,24 @@
 /* Keep changing prompts on the existing HUD rails. */
+@media(min-width:851px) and (min-height:630px){
+ main.running #bottom.tunnel{top:auto;bottom:var(--bot);max-width:calc(100vw - 610px)}
+ main.running #bottom.tunnel #msg{max-width:100%}
+}
 #fairMark{display:block;width:max-content;margin-top:5px;padding:4px 10px;border-radius:8px;background:#ffdb57;color:#082441;font-size:14px;font-weight:850;text-shadow:none;box-shadow:0 2px #bf6523;font-variant-numeric:tabular-nums}
 main:not(.running) #fairMark{display:none}
 #game #msg.party{background:#ffdb57;color:#082441;box-shadow:0 3px #c36817;text-shadow:none;font-weight:900;border:2px solid #fff5cd}
+/* Keep the top of the screen clear as the pilot releases the sling. */
+@media(min-width:851px) and (min-height:630px){
+ main.running #bottom.carried{top:auto;bottom:var(--bot)}
+}
+@media(max-width:540px) and (min-height:521px),(max-width:459px){
+ #game.running #bottom.carried{left:auto;right:var(--pad);bottom:calc(var(--bot) + 78px);transform:none}
+}
+@media(max-height:520px) and (min-width:460px){
+ #game.running #bottom.carried{bottom:auto;top:var(--top);left:calc(50% - 55px)}
+}
+@media(max-height:520px) and (min-width:651px){
+ #game.running #bottom.carried{left:50%}
+}
 #game #power.air,#game.relaying #fire.air{background:#58ffce;color:#032d45;box-shadow:0 4px #006451}
 #giftList summary{cursor:pointer;line-height:44px;color:#004aad;font-weight:800}
 #result h2{font-style:italic;font-weight:900;color:#0c3273;letter-spacing:-.025em}

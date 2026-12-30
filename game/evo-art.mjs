@@ -125,6 +125,11 @@ function makeEvoKit(){
   batch(arrows)
   return {root,target,card,shine,setGate(g){
    locate(root,g.d)
+   // Raise the gantry inside the drone corridor. Keep the monthly target
+   // on the selected lane, reachable on the ground or in the air.
+   const extra=droneLanes.some(a=>g.d>=a.d&&g.d<=a.d+a.span+12)?7:0
+   frame.scale.y=1+extra/signY
+   board.position.y=signY+extra;rail.position.y=signY+extra-.94
    const l=labels[g.month-1]
    board.material=l.sign;number.material=l.face
    rail.material=arrows.children[0].material=l.accent
@@ -213,16 +218,17 @@ export function evoArt(run,s,time){
   // The April card follows the player's route, once, in either direction.
   const f=state.detour
   const lift=f&&gate.d>f.start&&gate.d<f.end?shorePose(f,gate.d):null
-  p.target.position.set(roadOffset(gate.x+(lift?.x||0)),lift?.y||0,0)
+  const carried=state.drone&&gate.d<=state.lastDrone.d+state.lastDrone.span
+  p.target.position.set(roadOffset(gate.x+(lift?.x||0)),carried?state.jumpHeight:lift?.y||0,0)
   p.target.visible=!gate.passed&&!gate.taken&&gap>0
   p.card.position.y=1.95+.081*Math.sin(t*3)
   p.card.rotation.set(-.093,.22*Math.sin(t*2.6),-.051)
-  p.card.scale.setScalar(state.cockpit?clamp((gap-1.1)*.28,0,1):1)
+  p.card.scale.setScalar(state.cockpit&&!state.drone?clamp((gap-1.1)*.28,0,1):1)
   p.shine.position.set(.763,1.15*Math.sin(t*2.6+gate.month),.09)
  }
  for(;n<portals.length;n++)portals[n].root.visible=false
  const live=run.active>0
- drone.visible=run.gear[0]&&!state.cockpit
+ drone.visible=run.gear[0]&&!state.cockpit&&!state.drone
  drone.position.set(1.37+.083*Math.sin(t*2),2.24+.083*Math.cos(t*4),.92)
  drone.rotation.set(-.24,-.18,state.steer*.19)
  trail.visible=live

@@ -32,7 +32,7 @@ function splitSteer(c,input,dt){
  if(dx&&!c.heldLane)c.heldLane={time:c.time,x:c.x,dir:dx}
  const turn=bound(dx||input.x||0,-1,1)
  if(turn||Math.abs(c.nudge-c.x)<.12)c.nudge=undefined
- if(!c.detour?.height){
+ if(!c.detour?.height&&!c.drone){
   const jet=driftStep(c,Math.abs(turn)>.5?turn:0,input.brake,dt)
   if(jet)splitNotice(c,jet)
  }
@@ -44,7 +44,9 @@ function splitSteer(c,input,dt){
 function splitPickup(c,a,onChip){
  if(c.picked.has(a)||Math.abs(c.x-a.x)>1.64)return
  c.picked.add(a)
- if(a.type==='coin'){
+ if(a.type==='drone'){
+  if(catchDrone(c,a))cancelDrift(c)
+ }else if(a.type==='coin'){
   c.coins++;c.collectedCoins++
   if(coinStreak(c,a))splitNotice(c,'连收 5 币 · 冲刺')
  }else if(a.type==='shield'){
@@ -95,10 +97,10 @@ function aidPack(leader,dt){
  for(const c of cars){
   const lag=leader.s-c.s-12
   if(c.finish||lag<=0)continue
-  // At 30 m use full strength to offset a held brake against a boosted
-  // leader. The extra speed cannot exceed 8 m/s even after a long delay.
+  // A merge jet can kick in while the last kart is still braking. Ramp
+  // up slightly sooner during boosts, retaining the 12 m gap and speed cap.
   const ceiling=leader.speed+Math.min(8,lag*.55)
-  const pull=Math.min(ceiling-c.speed,dt*240*Math.min(1,lag/18)**2)
+  const pull=Math.min(ceiling-c.speed,dt*240*Math.min(1,lag/(leader.boost?16:18))**2)
   if(pull>0){
    c.speed+=pull
    c.catching=pull>dt*.5 // Don't keep the HUD lit for a residual trickle.
@@ -131,7 +133,7 @@ export function splitStep(dt,inputs,shared=false,onChip){
   if(c.finish)return false
   const field=sameRoad(c,cars)
   const input=inputs[i]
-  if(beforeTime>=0&&input?.gas&&!c.hit&&!c.ban&&!c.boost){
+  if(beforeTime>=0&&input?.gas&&!c.drone&&!c.hit&&!c.ban&&!c.boost){
    if(c.coins>=5){c.coins-=5;c.boost=2.5;splitNotice(c,'加速！')}
    else splitNotice(c,'加速需 5 币')
   }
@@ -142,7 +144,7 @@ export function splitStep(dt,inputs,shared=false,onChip){
     splitNotice(c,b.aim?'锁定 P'+b.aim.grid:'向前投弹')
    }
   }
-  return field.some(t=>!t.finish&&t.s>c.s+4&&t.s<c.s+16&&Math.abs(t.x-c.x)<1.4)
+  return field.some(t=>!t.drone&&!t.finish&&t.s>c.s+4&&t.s<c.s+16&&Math.abs(t.x-c.x)<1.4)
  })
  if(leader&&inputs[0]?.throttle===undefined)aidPack(leader,dt)
  const arrivals=[]
@@ -150,6 +152,7 @@ export function splitStep(dt,inputs,shared=false,onChip){
  for(const [i,c] of cars.entries()){
   if(c.finish){finished++;continue}
   const input=inputs[i]||{},from=c.s,path=c.detour
+  const air=c.drone
   const turn=splitSteer(c,input,dt)
   moveCar(c,turn,input.brake,dt,path?.height?34:coursePace(from,30),slips[i],input.throttle)
   const route=path||junctions.find(f=>from<f.start&&c.s>=f.start)
@@ -157,11 +160,12 @@ export function splitStep(dt,inputs,shared=false,onChip){
   if(event==='fork'){cancelDrift(c);splitNotice(c,route.name)}
   if(event==='gold')splitNotice(c,'金环 · +2 币')
   if(event==='jet')splitNotice(c,'并道喷射')
-  if(!path&&!c.detour){
+  if(air&&!c.drone)splitNotice(c,'平稳着陆')
+  if(!air&&!path&&!c.detour){
    if(crossPad(c,from,input.brake))splitNotice(c,'算力加速带')
    for(const a of items){
     if(a.d>c.s)break
-    if(!a.used&&a.d>from)splitPickup(c,a,onChip)
+    if(!a.used&&a.d>from&&!c.drone)splitPickup(c,a,onChip)
    }
   }
   if(c.s>=goal){

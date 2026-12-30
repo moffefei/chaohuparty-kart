@@ -85,7 +85,8 @@ function makeExcursion(){
   const star=mesh(hoop,new T.OctahedronGeometry(),paint(0xffcb49,false),Math.cos(a)*1.18,Math.sin(a)*1.18,0,.095,.146,.072)
   star.rotation.z=a+pi/2
  }
- return {depot,rides,drivers,signs,frame,medal,icon,hoop}
+ const friends=makeRideParty(stock,rides[3].userData.axles)
+ return {depot,rides,drivers,signs,frame,medal,icon,hoop,friends}
 }
 export function activateTripArt(){
  fairArt(0,0,false);quietFair()
@@ -131,9 +132,13 @@ function composeRide(spot,s,x,centre,boxH,boxW,yawOffset){
 }
 export function paintTrip(){
  if(!excursionKit||!ready)return
- const {rides,drivers,signs}=excursionKit
+ const {rides,drivers,signs,friends}=excursionKit
  const run=journey,s=run?.s??0,r=tripChoice.ride,id=tripChoice.animal
  const driver=drivers[r][id],vehicle=rides[r],t=run?.time??0
+ if(run?.finished){
+  paintRideArrival(excursionKit,vehicle,driver,r,run.showTime)
+  return
+ }
  if(Math.floor(s/blockSize)!==block){block=Math.floor(s/blockSize);refreshSections(s)}
  const month=travelMonth(run,visits)
  lightLakeside(month,t)
@@ -151,7 +156,9 @@ export function paintTrip(){
   hoop.rotation.z=reduce?0:t*.42
   medal.rotation.y-=.14
  }
- const x=run?1.25:0
+ const log=$('logbook')
+ const wideLog=log.open&&innerWidth>=930&&innerHeight>=540
+ const {x,open}=rideTogether(friends,run,r,wideLog)
  const turn=run?clamp(Math.sin(yaw(s+9)-yaw(s-2))*3,-.7,.7):0
  placeShore(vehicle,path,s,x)
  vehicle.rotation.order="YXZ";vehicle.rotation.x=incline(s)
@@ -159,8 +166,6 @@ export function paintTrip(){
  tourVehiclePose(vehicle,s,turn,run?.wind)
  companionPose(driver,t,turn,!!run)
  const centre=[1.4,1.38,2.05,1.385][r],boxH=[3.9,3.96,5.72,3.52][r],boxW=[4.64,5.42,6.82,3.72][r]
- const log=$('logbook')
- const wideLog=log.open&&innerWidth>=930&&innerHeight>=540
  if(wideLog){
   const w=Math.max(330,log.getBoundingClientRect().left-36)
   composeRide({left:10,top:innerHeight*.085,width:w,height:innerHeight*.83},s,x,centre,boxH,boxW,.65)
@@ -203,6 +208,7 @@ export function paintTrip(){
    camera.lookAt(shoreAt(path,s+5,x*.74,[1.7,1.89,2.24][r]))
   }
  }
+ if(run&&open&&!wideLog)frameRideParty(run,r,open)
  // Keep the rear wheel above the tour controls at the bottom of a dip.
  if(run&&!run.front&&!wideLog&&courseFeature(s,15)){
   camera.updateMatrixWorld()
@@ -216,15 +222,16 @@ export function paintTrip(){
  }
  // Ease out to the water side to look back towards the landmark.
  if(run&&!run.front&&!wideLog&&!reduce){
-  const view=!courseFeature(s,45)&&lakeViews.find(v=>s>=v.d-81&&s<=v.d+24)
+  const view=!courseFeature(s,45)&&lakeViews.find(v=>s>=v.d-81&&s<=v.d+(v.type==='cafes'?66:24)&&!shoreHere(v.d))
   if(view){
-   const k=shoreEase((s-view.d+81)/52)*shoreEase((view.d+24-s)/41)
+   const cafes=view.type==='cafes',side=cafes?-1:1
+   const k=shoreEase((s-view.d+81)/52)*shoreEase((view.d+(cafes?66:24)-s)/41)
    const p=vehicle.position.clone()
    const axis=V(0,1,0)
    const high=view.type==='ridge'||view.type==='peak'
-   const eye=V(high?11:8.35,r===2?6.8:high?4.45:5.25,r===2?12:high?9:7.2).applyAxisAngle(axis,yaw(s)).add(p)
+   const eye=V(high?11:side*8.35,r===2?6.8:high?4.45:5.25,r===2?12:high?9:7.2).applyAxisAngle(axis,yaw(s)).add(p)
    camera.fov+=k*(high?19:3);camera.updateProjectionMatrix()
-   const aim=V(camera.aspect<.8?-1.1:-3.35,centre+(high?3.5:.87),camera.aspect<.8?-1.6:-5.2).applyAxisAngle(axis,yaw(s)).add(p)
+   const aim=V(side*(camera.aspect<.8?-1.1:-3.35),centre+(high?3.5:.87),camera.aspect<.8?-1.6:-5.2).applyAxisAngle(axis,yaw(s)).add(p)
    // Interpolate the two targets as well as both camera positions. Slerping
    // different bearings after moving the eye clipped the rider on narrow screens.
    const old=camera.getWorldDirection(V()).multiplyScalar(camera.position.distanceTo(p)).add(camera.position)
@@ -237,7 +244,9 @@ export function paintTrip(){
  if(run&&!run.front&&!wideLog&&!reduce&&!path&&bridgeView&&cruisePaces[run.rate]<=1&&
     ['chaohu','hangbu','pai'].includes(bridgeView.id)){
   const along=s-bridgeView.d,half=bridgeView.half
-  const k=shoreEase((along+half+65)/77)*shoreEase((half+67-along)/52)
+  const greeting=meetings.find(m=>s>m.start-60&&s<m.start+142)
+  const close=greeting?shoreEase((s-greeting.start+60)/60)*shoreEase((greeting.start+142-s)/40):0
+  const k=(1-close)*shoreEase((along+half+65)/77)*shoreEase((half+67-along)/52)
   const portrait=camera.aspect<.82
   const eye=V(portrait?31:45,portrait?17:20,portrait?18:26).applyAxisAngle(V(0,1,0),yaw(s))
   const aim=at(s+(portrait?4:10),x,portrait?4.6:5.9)
@@ -245,9 +254,12 @@ export function paintTrip(){
   camera.position.lerp(vehicle.position.clone().add(eye),k)
   camera.lookAt(facing.lerp(aim,k))
  }
+ if(run&&path&&!wideLog)frameFishing(path,s)
  const anchor=shoreAt(path,s+5)
  sun.target.position.copy(anchor);sun.position.copy(anchor).add(V(-37,52,28))
 
+ horizonFrame(s,true,true)
+ lakeLifeFrame(s,t)
  stageFeatureModels(s,t,false,wideLog)
  sky.position.copy(camera.position);renderCourse(s)
  lakeFlight(excursionKit.frame,run,month,r,log.open)

@@ -52,6 +52,10 @@ function cycleSelect(select,step){
  select.selectedIndex=next
  select.dispatchEvent(new Event('change',{bubbles:true}))
 }
+function padScrollArea(root){
+ const scores=root.querySelector('.scoreSheet')
+ return !scores?root:scores.scrollHeight>scores.clientHeight?scores:scores.parentElement
+}
 function padNavigate(root,dir){
  const el=document.activeElement
  const horizontal=dir==='right'||dir==='left',sign=dir==='right'||dir==='down'?1:-1
@@ -59,7 +63,14 @@ function padNavigate(root,dir){
  const list=[...root.querySelectorAll('button:enabled,a[href],select:enabled,summary')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden')
  if(!list.includes(el)){padFocus(root.querySelector('button[aria-pressed=true]')||list[0]);return}
  // Use visual neighbours so the same code works on the stacked phone layout.
- const pos=node=>{const r=node.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}
+ // Treat the pinned actions as the row after the *whole* score sheet,
+ // including the months still below the fold.
+ const sheet=root.classList.contains('awards')?padScrollArea(root):null
+ const remaining=sheet?Math.max(0,sheet.scrollHeight-sheet.clientHeight-sheet.scrollTop):0
+ const pos=node=>{
+  const r=node.getBoundingClientRect()
+  return [r.x+r.width/2,r.y+r.height/2+(remaining&&node.closest('.awardActions')?remaining:0)]
+ }
  const [x,y]=pos(el)
  let best,score=Infinity
  for(const b of list){
@@ -69,7 +80,7 @@ function padNavigate(root,dir){
   if(cost<score){best=b;score=cost}
  }
  if(best)padFocus(best)
- else if(!horizontal)root.scrollBy({top:sign*112,behavior:'instant'})
+ else if(!horizontal)padScrollArea(root).scrollBy({top:sign*112,behavior:'instant'})
 }
 function padMenu(dialog,p,hit,now,dt){
  const root=dialog||(onTrip?$('departure'):$('lobby'))
@@ -105,7 +116,7 @@ function padMenu(dialog,p,hit,now,dt){
    $(k[Number(hit('right'))]).click();return
   }
  }
- if(p.scroll)root.scrollTop+=p.scroll*dt*620
+ if(p.scroll)padScrollArea(root).scrollTop+=p.scroll*dt*620
  if(repeatDirection(padInput.nav,p.dir,now))padNavigate(root,p.dir)
  if(hit('ok')){
   const el=document.activeElement

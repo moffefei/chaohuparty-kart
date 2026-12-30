@@ -96,6 +96,8 @@ export function crossFair(car,before){
 }
 export function fairAim(a,turn){
  if(turn||a.detour||a.nudge!==undefined)return turn
+ const drone=items.find(o=>o.type==='drone'&&!o.used&&o.d>a.s&&o.d-a.s<46&&o!==a.lastDrone)
+ if(drone)return clamp((drone.x-a.x)*1.1,-1,1)
  const target=fair.events.find(e=>!e.used&&e.d>a.s&&e.kind!=='gift'&&e.d-a.s<39)
  if(target)return clamp((target.x-a.x)*1.32,-1,1)
  return assistAim(a,items,turn)
@@ -110,10 +112,17 @@ export function fairHud(){
  badge.hidden=!value
  if(value&&badge.textContent!==value)badge.textContent=value
  const prompt=$('msg')
+ $('bottom').classList.toggle('carried',!!state.drone)
  prompt.classList.remove('party')
  const flip=!state.done&&fair.flight?.trick===null
  $('power').classList.toggle('air',flip);$('fire').classList.toggle('air',familyMode&&flip)
  if(t<0||state.done||state.detour)return
+ const airborne=droneNotice(state,innerWidth<=740&&innerHeight<=520)
+ if(airborne&&(state.drone||!fair.flight&&!fair.events.some(e=>e.kind==='gift'&&e.d-state.s>0&&e.d-state.s<34))){
+  prompt.classList.add('party');prompt.hidden=false
+  if(prompt.textContent!==airborne)prompt.textContent=airborne
+  return
+ }
  if(flip){
   $('power').disabled=false
   $('power').textContent='转体！'

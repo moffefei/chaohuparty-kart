@@ -173,7 +173,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 </div></div>
 <div id="info"><div id="rank"><b id="position"></b><span id="fieldTotal"></span></div><strong id="name">飞驰巢湖</strong><small id="intro">环湖十站 · 离线版</small>
 <button id="stage">01 / 10　合肥滨湖 ›</button>
-<div id="raceCards" class="cardCounter" hidden><i aria-hidden="true"></i><span>卡牌</span><b id="runCount">0</b><em hidden>+1</em></div>
+<div id="raceCards" class="cardCounter" hidden><i aria-hidden="true"></i><span>卡牌</span><b id="runCount">0</b><span id="roadLeft"></span><em hidden>+1</em></div>
 <div id="fairMark" hidden></div>
 <svg viewBox="-833 -524 1600 1048" id="map" role="img" aria-label="环巢湖赛道进度"><path id="outline" fill="#06325466" stroke="white" stroke-width="34"/><g id="dots"><g id="mapRivals" fill="#50f4ff" stroke="#081e49" stroke-width="18"></g></g><circle id="pin" r="64" stroke-width="22" fill="#ff7a00" stroke="white"/></svg></div>
 <button id="hint" hidden><span id="loot"></span><span id="read">暂停看 AI 进展 ›</span><span id="forecast" hidden></span></button>
@@ -253,9 +253,15 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
  <button data-phone aria-haspopup="dialog">连接手机手柄</button>
  <div class="pitActions"><button id="backToSetup">重新设置</button><button id="splitRestart">重跑</button><button class="primary" id="splitResume" autofocus>继续</button></div>
 </dialog>
-<dialog id="splitResult" class="pitModal" aria-labelledby="splitWin">
- <h1 id="splitWin"></h1><p id="splitScore"></p><ol id="splitOrder"></ol>
- <div class="pitActions"><button id="splitExit">车库</button><button id="splitCards">本局卡牌</button><button id="splitChange">换赛段</button><button id="splitAgain" class="primary" autofocus>再赛一场</button></div>
+<dialog id="splitResult" class="pitModal awards" aria-labelledby="splitWin">
+ <div class="awardBody">
+  <header class="awardHero"><div class="awardArt"></div><h1 id="splitWin"></h1></header>
+  <article class="scoreSheet" tabindex="0" aria-label="同屏成绩">
+   <div class="scoreHead"><h2>同屏竞速</h2><strong id="splitField"></strong></div>
+   <p id="splitScore"></p><ol id="splitOrder"></ol>
+  </article>
+ </div>
+ <footer class="awardActions"><button id="splitExit">车库</button><button id="splitCards">本局卡牌</button><button id="splitChange">换赛段</button><button id="splitAgain" class="primary" autofocus>再赛一场</button></footer>
 </dialog>
 <dialog id="roster" aria-labelledby="rosterTitle" aria-describedby="fieldHelp">
  <header><h2 id="rosterTitle">挑选对手</h2><button id="cancelGrid" autofocus>取消</button></header>
@@ -269,9 +275,10 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <p><b>低难度</b>　自动给油，正常巡航。实体手柄右扳机也可用于冲刺。按 P 或暂停键可改难度，两档单车纪录分开保存。发车后改难度，本局不计纪录。</p>
 <p><b>手机畅玩</b>　电脑开启局域网房间后，同一 Wi-Fi 下扫码。选「手机当手柄」可触控转向、给油、冲刺和投弹。选「手机直接玩」在手机上独立开局。</p>
 <p><b>单站冲刺</b>　点「选赛段」，从顺时针十段中任选一段。选 1 辆挑战分站纪录，或搭配对手竞速。</p>
-<p><b>创意路段</b>　03 透过玻璃拱顶看湖底鱼群，06 穿过银屏山隧道，10 沿滨湖融创乐园过山车爬坡、俯冲。三段都在主路上。</p>
+<p><b>创意路段</b>　01 沿坡道进入合肥地铁 1 号线地下站，03 透过玻璃拱顶看巢湖鱼龙和小鱼龙游过，06 穿过银屏山隧道，10 沿滨湖融创乐园过山车爬坡、俯冲。沿主路就能经过。</p>
 <p><b>同屏竞速</b>　2～4 人同时开车。「一屏同场」全员共用一个跟随镜头，低难度自动追赶，标准难度车距超过 40 米时暂时分屏。「分屏竞速」各自驾驶，可独立切视角。暂停时也能切换画面。每人按一下手柄按键，看座位亮起，确认自己是 P 几。P1 也可改用键盘。LB / RB 或 L / R 换车。比赛中按 A 冲刺，左扳机刹车，X（Switch 用 Y）或右肩键投弹，分屏时左肩键换视角，菜单键暂停全场。道具每人单独拾取，蓝色芯片可换 5 币，正好加速一次。先到终点的人等全员完赛。</p>
 <p><b>巢湖欢乐赛</b>　方向键选车道，撞上礼物就能用。冲上彩虹跳台，腾空时按空格、手柄 A 或点「转体」，落地送 3 枚币和加速。家庭副驾还可以按 F 帮忙转体。</p>
+<p><b>六轴无人机</b>　找蓝白机身下的青色双箭头。碰到就能吊起卡丁车，飞越路障。左右转向选落点，无人机松钩后自动开伞。每段都有一架，同屏玩家都能搭乘。</p>
 <p><b>一起攒欢乐星</b>　撞彩球得 1 星，连破 3 个再得 2 星。飞车转体和穿过移动星门各得 3 星。接力时副驾助威得 1 星。星星记在成绩里，不用它换道具。</p>
 <details id="giftList"><summary>看看六种礼物</summary>
 <p><b>算力磁铁</b>　吸收三条车道的币，持续 7 秒。<br><b>双倍算力</b>　8 秒内路上的币一枚顶两枚。<br><b>推理火箭</b>　解除撞击减速，喷射 3.2 秒。<br><b>降噪喇叭</b>　震开前方的路障、怪物和对手，清除附近的来弹。<br><b>泡泡护航</b>　护盾连续补充 7 秒，挡撞时反弹加速。<br><b>分身小队</b>　两只小机器人跨车道帮你接包裹、撞彩球，持续 8 秒。</p>
@@ -280,10 +287,11 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <p><b>连收冲刺</b>　对准一排 5 枚算力币，一枚不漏就能免费加速。蓝芯片和月份卡自动入册，完赛看本局收获。</p>
 <p><b>巢湖之声</b>　点唱片或按 R 展开，换歌和音量不影响引擎、车铃和道具音效。</p>
 <p>参赛总数包含自己。选 1 辆跑单车计时，选 2～10 辆可以点名对手。贴近前车可借尾流。左右键或 A / D 转向，下键或 S 刹车。年度进化中轻点方向键也能切道。手机点按切道，按住持续转向。</p>
-<p><b>里程</b>　赛段长度按游戏赛道相邻站点计算。比赛中「剩」表示从当前位置到终点的距离，一屏同场显示领跑车辆的剩余距离。</p>
+<p><b>里程</b>　S601 环巢湖旅游大道全长 156.516 公里，按沿线十个游戏站点的位置折算每段里程。卡丁车约 9 分钟跑一圈。「剩」表示到终点的公路里程，一屏同场显示领跑车辆的进度。</p>
 <p><b>环湖小地图</b>　橙色圆环是你，小青点是对手，白点是站点。所有赛车沿同一条线显示，车距很近时标记会重叠。</p>
 <p><b>起步喷射</b>　倒数到 1 时，点加速键或按空格。越接近亮绿灯越好，最后 0.35 秒出手能完美起步。每场一次，不花币。</p>
-<p><b>右道岔路</b>　看到「右道取伞」就提前靠右，撞到伞标自动起飞。中道和左道留在公路。环湖还有水上栈道。左右转向穿金环，每环得 2 币，同一条岔道穿过 2 环即可在并道时喷射。两条路上的车互不攻击。休闲骑行会自动驶上栈道。</p>
+<p><b>右道岔路</b>　十段共有 7 处飞渡和 6 条栈道。提前靠右，碰到伞标自动起飞。中道和左道留在公路。两路共用公路进度，分路后互不攻击。穿金环每环得 2 币，同一条岔路穿过至少两环，汇合时未受击或封锁即可喷射。休闲骑行会自动驶上栈道。</p>
+<p><b>湖边钓台</b>　休闲骑行用 1× 或 0.5× 跟车视角，看钓鱼佬提竿。留意鱼钩旁边的水花，再看看他的桶里有什么。想直接去长临河，在模型图鉴选第 06 站 GLM-5，点「从本站出发」。</p>
 <p><b>算力加速带</b>　压过路面上蓝绿色的三箭头，免费加速 1.2 秒。对手也能用。刹车、受击或被封锁时无法触发。</p>
 <div class="padChoice"><label for="padType">手柄布局</label><select id="padType"><option value="auto">自动识别</option><option value="xbox">Xbox</option><option value="switch">Switch</option></select></div>
 <p id="padHelp"></p>
@@ -292,6 +300,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <p><b>知识卡册</b>　99 张分为 SSS、SSR、SR、R、N 五级。已解锁的卡可翻面读知识，左右换牌。收藏优先补齐缺卡，重复跑同一站也能集齐。等级只影响外观。</p>
 <p><b>带卡发车</b>　从「我的卡牌」挑一张已经收过的卡，带进下一场比赛。每次起跑只生效一张，随时能回车库换。</p>
 <p><b>休闲骑行</b>　自由选旅伴与座驾，沿路解锁知识卡和风景卡。骑自行车时按 B 或点车铃借 4 秒顺风。阿鹕第一次按铃还能多收一张卡。</p>
+<p><b>湖畔合影</b>　青年鹈鹕、鹈鹕爸爸、晓蓓和阿佑陆续加入车队。按 C 切到迎面视角。到达终点后按 C 暂停、继续或重放烟花，按 M 看卡。开启减少动效后直接显示烟花合影。</p>
 <p><b>漂移喷射</b>　车速达到 72 km/h 后，持续按住方向键或触屏方向按钮。后轮冒蓝火时松手喷射，蓄到金色更快。撞到路边、刹车、反向或受击会中断蓄力。</p>
 <p><b>E · 释放技能</b>　3、6、11 月的金卡分别装上拾币助手、核验雷达和算力尾翼。按 E 或点技能键，花 1 格同时启动已装配的能力，持续 3.2 秒。</p>
 <p><b>月份奖励</b>　4 月多看两道门，5 月下次加速只要 3 币，7 月起可从相邻车道补弹，10 月解锁左右声道引导。要先拿到对应的事件卡。</p>
@@ -302,10 +311,20 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 <small>车型参数为游戏设定。BEIYOO AI 出品。第三方标志仅作产品识别，来源 Lobe Icons。名称和标志不代表相应厂商赞助或代言。</small>
 <details id="geoSources"><summary>环湖路线与地形来源</summary><p>从合肥滨湖出发，顺时针经过南淝河、巢湖、兆河、白石天河、杭埠河和派河六座大桥。道路、桥位与沿岸地貌均为游戏缩景，不能用于导航。</p><small>@@geoCredits@@</small></details>
 <button class="primary" id="dismiss">返回选车</button></article></dialog>
-<dialog id="result" aria-labelledby="resultTitle"><article><small>BEIYOO AI　 /　 飞驰巢湖</small><h2 id="resultTitle"></h2><p id="celebrate"></p><p id="scoreline"></p><p id="runSummary"></p><button id="nextAssist" hidden></button><section id="seasonRecap" hidden>
+<dialog id="result" class="awards" aria-labelledby="resultTitle">
+ <div class="awardBody">
+  <header class="awardHero"><div class="awardArt"></div><h1 id="resultTitle"></h1></header>
+  <article class="scoreSheet" tabindex="0" aria-label="本局成绩">
+   <div class="scoreHead"><h2 id="awardMode"></h2><strong id="awardTime"></strong></div>
+   <p id="awardCourse"></p><p id="celebrate"></p><p id="scoreline"></p><p id="runSummary"></p>
+   <button id="nextAssist" hidden></button><ol id="standings"></ol>
+   <section id="seasonRecap" hidden>
 <div id="medals"></div><p id="skillStats"></p>
 <div class="row"><b id="monthTotal"></b><small>点月份回看</small></div>
-<div id="yearGrid"></div></section><ol id="standings"></ol></article><footer><button id="switch">换车</button><button id="recapCards">我的卡牌</button><button id="again" class="primary">再赛一场</button></footer></dialog>
+<div id="yearGrid"></div></section>
+  </article>
+ </div>
+ <footer class="awardActions"><button id="switch">换车</button><button id="recapCards">我的卡牌</button><button id="again" class="primary" autofocus>再赛一场</button></footer></dialog>
 <dialog id="book" aria-labelledby="topic">
 <article id="card">
  <div class="cardNav"><button id="prev" aria-label="上一张">←</button><span id="issue"></span><button id="next" aria-label="下一张">→</button><button id="closePlate" aria-label="关闭卡片">×</button></div>

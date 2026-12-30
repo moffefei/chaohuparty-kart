@@ -3,6 +3,18 @@
 .cardCounter{position:relative;isolation:isolate;font-variant-numeric:tabular-nums}
 #raceCards{display:flex;align-items:center;gap:7px;width:max-content;background:#052451ec;color:white;font-weight:800;font-size:14px;padding:4px 12px;margin-top:6px;border-radius:10px;pointer-events:none;text-shadow:none}
 #raceCards b{color:#ffda61;font:bold italic 20px/1.2 Arial}
+#roadLeft{border-left:1px solid #ffffff66;padding-left:7px;white-space:nowrap}
+@media(max-width:520px){
+ #raceCards span:first-of-type{position:absolute;clip-path:inset(50%)}
+ #raceCards #roadLeft{font-size:12px}
+}
+@media(max-width:480px) and (orientation:portrait){
+ /* Keep the countdown and GO clear of even a three-digit tour distance. */
+ main.running{--start-row:max(22%,calc(var(--top) + 222px))}
+ #count,#count.above{top:var(--start-row);left:50%;font-size:60px}
+ #startLight{top:calc(var(--start-row) + 72px)}
+ main:has(#count:not([hidden])) #map{visibility:hidden}
+}
 .cardCounter i,.cardCounter em:before{width:12px;height:16px;box-sizing:border-box;border:2px solid #ffdf80;border-radius:3px;transform:rotate(11deg);box-shadow:-3px 2px #307af8;display:inline-block}
 .cardCounter em{position:absolute;bottom:0;left:calc(100% + 6px);display:flex;align-items:center;justify-content:center;gap:6px;color:#09254e;font:900 italic 18px/1.1 Arial;background:#ffd255;padding:6px 10px;border-radius:10px;white-space:nowrap;text-shadow:none;box-shadow:0 3px 0 #bc7314;pointer-events:none}
 .cardCounter em:before{content:'';background:#0054cf;border-color:#fff;box-shadow:-3px 2px #083470}
@@ -19,10 +31,6 @@ main:not(.running) #raceCards,.relaying #fire svg{display:none}
 #result #nextAssist[aria-pressed=true]{background:#d5f9e9;color:#035044}
 #lobby #start #startText{display:inline;white-space:nowrap}
 #runSummary{border-radius:9px;color:#0b3574;background:#eaf4ff;font-weight:750;font-size:14px;padding:10px 12px}
-#result footer{display:flex;gap:7px;justify-content:space-between}
-#result footer button{min-height:46px;font-size:15px;white-space:nowrap;padding:0 10px;flex:auto}
-#result #recapCards{background:#ffcf45;color:#0a294e}
-#result footer button:focus-visible{outline-offset:1px}
 #relaySize{display:flex;background:#092d6d;border-radius:12px;padding:2px;gap:2px}
 #relaySize button,#assist{color:#fff;box-shadow:none;border-radius:10px;background:none;min-height:44px;font-size:15px;min-width:44px;padding:0 10px;white-space:nowrap}
 #relaySize button[aria-pressed=true]{color:#072251;background:white}
@@ -87,26 +95,12 @@ main:not(.running) #raceCards,.relaying #fire svg{display:none}
  #radioPanel .timeRow{margin:3px 0}
  #radioPanel .deckKeys{gap:10px}
 }
-@media(max-width:430px){
- #result footer{padding:10px;gap:5px}
- #result footer button{padding:0 5px;font-size:14px}
-}
 @media(max-width:370px),(max-height:435px){
  #relaySize button,#assist{padding:0 4px;font-size:13px}
  #relayRow strong{font-size:13px}
  #lobby .modes button{font-size:13px;padding:0 1px}
 }
 @media(max-height:520px){
- /* Keep all four relay legs visible above the actions on landscape phones. */
- #result{max-height:96dvh}
- #result article{padding:9px 14px}
- #result article>small{display:none}
- #result h2{font-size:19px;margin:2px 0}
- #result p{line-height:1.35;margin:5px 0;font-size:13px}
- #result #runSummary{padding:5px 9px}
- #result #standings li{font-size:13px;line-height:1.32;padding:3px 8px}
- #result footer{padding:5px 10px 9px}
- #result #nextAssist{margin:0 0 5px}
  #tuner,.travelling #tuner{bottom:calc(var(--bot) + 56px)}
  .travelling #tuner:has(#radioPanel:not([hidden])) #radioPanel{max-height:calc(100dvh - var(--bot) - var(--top) - 96px)}
  #radioPanel .timeRow{display:none}

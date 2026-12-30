@@ -11,7 +11,7 @@ export const fairPowers={
 const fairLanes=[-3.55,0,3.55]
 export function fairPlan(from,to,stage,items=[],gates=[],routes=[],seed=0){
  const plan=[],protectedPoints=gates.map(g=>g.d)
- for(const o of items)if(!o.used&&['chip','soft','box'].includes(o.type))protectedPoints.push(o.d)
+ for(const o of items)if(!o.used&&['chip','soft','box','drone'].includes(o.type))protectedPoints.push(o.d)
  const L=to-from
  // Three choice rows, one three-balloon slalom, one launch, and one moving target
  // per kilometre. Each stretch has a different order, mirror and racing line.
@@ -45,7 +45,9 @@ export function fairPlan(from,to,stage,items=[],gates=[],routes=[],seed=0){
   const base=from+i*span,variant=(stage+i)%3,side=(stage+i+seed)%2?1:-1
   const place=f=>base+span*f
   add('gift',base+97)
-  add('ramp',variant===0?base+166:place(variant===1?.73:.49),variant===0?0:side*3.55)
+  const ramp=variant===0?base+166:place(variant===1?.73:.49)
+  const under=items.find(o=>o.type==='drone'&&o.d<ramp&&o.d+o.span>ramp)
+  add('ramp',ramp,variant===0&&under?.x===0?-3.55:variant===0?0:side*3.55)
   add('gift',place(variant===1?.41:.395))
   add('gift',place(variant===1?.825:.672))
   const stream=variant===0?.475:variant===1?.195:.72

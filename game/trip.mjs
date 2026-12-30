@@ -1,4 +1,5 @@
 const visits=modelStops(modelYear,stops),logbook=$('logbook')
+const meetings=rideMeetings(visits)
 const tripChoice={animal:0,ride:3}
 let journey=null,turnTo=0,wasResting=false
 const travelHash=()=>location.hash==='#travel'||/^#models-(0[1-9]|1[0-2])$/.test(location.hash)
@@ -134,7 +135,11 @@ export function startTrip(from=0){
  $('departure').hidden=true;$('onLake').hidden=false
  $('backTrip').textContent='重选'
  resetStopRun();playRadio(1)
+ $('onLake').setAttribute('aria-label','自动巡航')
+ $('rideArrival').hidden=true
  $('ring').hidden=tripChoice.ride!==3
+ $('lakeMap').hidden=$('wayfinding').hidden=$('lookAround').hidden=false
+ $('lookAround').title='切换视角 C'
  $('express').hidden=false;$('pace').hidden=false
  last=performance.now()
  updateCruise();paintTrip()
@@ -145,6 +150,10 @@ $('rideFrom').onclick=()=>startTrip(turnTo)
 $('backTrip').onclick=()=>{tourIdle();$('rides').children[tripChoice.ride].focus({preventScroll:true})}
 function updateCruise(){
  const run=journey,here=visits[run.index]
+ const greeting=rideGreeting(meetings,run.s)
+ if($('rideWelcome').textContent!==greeting)$('rideWelcome').textContent=greeting
+ $('legText').hidden=!!greeting&&!run.paused
+ $('rideWelcome').hidden=run.paused
  if(tripChoice.ride===3){
   $('ring').disabled=run.paused||run.wind>0
   $('ring').querySelector('span').textContent=run.wind>0?'顺风 '+Math.ceil(run.wind)+'s':'按铃'
@@ -155,27 +164,42 @@ function updateCruise(){
  const tripLabel=action+'，'+(run.finished?'查看本程卡牌':'翻牌阅读和查看模型年鉴')
  if($('logButton').getAttribute('aria-label')!==tripLabel)$('logButton').setAttribute('aria-label',tripLabel)
 
+ if(run.finished){
+  $('onLake').setAttribute('aria-label','五位骑手在巢湖边合影，夜空绽放爱心烟花')
+  $('lakeMap').hidden=$('wayfinding').hidden=true
+  $('rideArrival').hidden=false
+  $('lookAround').hidden=reduce
+  $('rideArrival').textContent=run.departure?'一起到达终点！':'环湖成功！'
+  $('rest').textContent='再走一圈'
+  updateShowButton()
+  return
+ }
+ $('lookAround').textContent=run.front?'跟车视角':'迎面视角'
  const pin=shoreAt(shoreHere(run.s),run.s)
+ $('lakeMap').classList.toggle('besideAngler',touringView(run)>.5)
  travelPin.setAttribute('cx',pin.x/scale)
  travelPin.setAttribute('cy',pin.z/scale)
  const area=stops.slice(1).findIndex(d=>d>=run.s)
  const month=travelMonth(run,visits)
- const scenic=byLake(run.s)
- const status=run.finished?(run.departure?'已到终点':'已环湖一周'):run.paused?'已暂停':'巡航中'
+ const scenic=hefeiNameAt(run.s)||byLake(run.s)
+ const status=run.paused?'已暂停':'巡航中'
  const season=seasonName(month)+' · '+Math.floor(month)+'月'
  const compact=innerWidth<540||innerHeight<410
  const place=scenic||gate(Math.max(0,area)).area
  const count=num(run.index)+'/'+visits.length
- $('legText').textContent=compact?[season,place,run.finished||run.paused?status:count].join('  '):[season,place,count,status].join('　')
- $('toNext').textContent=run.finished?'本程收卡 '+earned.count+' 张 · 点「看卡」回顾':here.date.slice(5).replace('-','.')+' · '+here.name+'　'+Math.ceil(here.d-run.s)+' m'
- $('lakeProgress').firstElementChild.style.width=100*run.s/length+'%'
- $('rest').textContent=run.finished?'再走一圈':run.paused?'继续':'暂停'
- $('lookAround').textContent=run.front?'跟车视角':'迎面视角'
+ $('legText').textContent=compact?[season,place,run.paused?status:count].join('  '):[season,place,count,status].join('　')
+ $('toNext').textContent=here.date.slice(5).replace('-','.')+' · '+here.name+'　'+rideDistance.label(run.s,here.d).replace(' ','\u00a0')
+ $('lakeProgress').firstElementChild.style.width=100*rideDistance.progress(run.s)+'%'
+ $('rest').textContent=run.paused?'继续':'暂停'
  $('pace').textContent=cruisePaces[run.rate]+'× 巡航'
  $('express').textContent=run.index===visits.length-1?'终点 ›':'下一站 ›'
 }
 export function restTrip(){
- if(!journey||journey.finished||logbook.open)return
+ if(!journey||logbook.open)return
+ if(journey.finished){
+  if(journey.showTime<rideShowSeconds){journey.showPaused=true;updateShowButton()}
+  return
+ }
  journey.paused=true;updateCruise()
 }
 $('rest').onclick=()=>{
@@ -185,10 +209,23 @@ $('rest').onclick=()=>{
  last=performance.now();updateCruise()
 }
 $('pace').onclick=()=>{
+ if(!journey||journey.finished)return
  journey.rate=(journey.rate+1)%cruisePaces.length
  updateCruise()
 }
+function updateShowButton(){
+ const label=journey.showTime>=rideShowSeconds?'重放烟花':journey.showPaused?'继续烟花':'暂停烟花'
+ $('lookAround').textContent=label
+ $('lookAround').title=label+' C'
+}
 $('lookAround').onclick=()=>{
+ if(journey.finished){
+  if(reduce)return
+  if(journey.showTime>=rideShowSeconds)journey.showTime=0
+  else journey.showPaused=!journey.showPaused
+  last=performance.now();updateShowButton();paintTrip()
+  return
+ }
  journey.front=!journey.front;updateCruise();paintTrip()
 }
 $('express').onclick=()=>{
@@ -198,20 +235,31 @@ $('express').onclick=()=>{
  tickTrip(.001)
 }
 export function tickTrip(dt){
- if(!journey||journey.paused||logbook.open||book.open)return
- const index=cruisePast(journey,visits,dt)
+ if(!journey||logbook.open||book.open||shelf.open||document.hidden)return
+ if(journey.finished){
+  if(advanceRideShow(journey,dt)){
+   if(journey.showTime>=rideShowSeconds)updateShowButton()
+   paintTrip()
+  }
+  return
+ }
+ if(journey.paused)return
+ // Coast beside the fishing bay. Keep the bell and the tour clock in
+ // real seconds. Fast-forward and the reverse view retain their pace.
+ const index=cruisePast(journey,visits,dt,1-.48*touringView(journey))
  if(index>=0){
   const key=modelKey(visits[index])
   if(!souvenirs.has(key)){souvenirs.add(key);localSave(modelStore,[...souvenirs])}
   journey.lastStop=index
   earn(tourSeed(index),'trip'+index)
  }
- updateCruise();paintTrip()
  if(journey.finished){
+  if(reduce)journey.showTime=rideShowSeconds
   stopRadio()
   $('ring').hidden=$('pace').hidden=$('express').hidden=true
   $('logButton').focus({preventScroll:true})
  }
+ updateCruise();paintTrip()
 }
 function turnRelease(delta){
  displayRelease(turnTo+delta)

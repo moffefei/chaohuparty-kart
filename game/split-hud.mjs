@@ -33,7 +33,11 @@ export function mountSplitHud(){
   node.className='playerPane liveOrder'
   const title=document.createElement('b')
   title.textContent='第 '+num(startAt)+' 段 · '+sprintRoute(startAt)
-  const lines=cars.map(()=>document.createElement('span'))
+  const lines=cars.map(()=>{
+   const line=document.createElement('span')
+   line.append(document.createElement('span'),document.createElement('span'))
+   return line
+  })
   node.append(title,...lines)
   root.appendChild(node);panels.push({node,lines})
  }
@@ -44,23 +48,24 @@ function updateSplitHud(){
  if(sharedView){sharedInfo(order);return}
  const setText=(node,v)=>{if(node.textContent!==v)node.textContent=v}
  for(const [i,c] of cars.entries()){
-  const p=panels[i],left=Math.max(0,Math.ceil(goal-c.s))
+  const p=panels[i]
   setText(p.rank,'第 '+(order.indexOf(c)+1)+' 名')
   setText(p.speed,String(Math.round(c.speed*3.6)))
   setText(p.coins,c.coins+' 币')
   setText(p.ammo,'弹 ×'+c.bomb)
-  p.progress.style.transform='scaleX('+clamp((c.s-stops[startAt])/(goal-stops[startAt]),0,1)+')'
+  p.progress.style.transform='scaleX('+raceDistance.progress(c.s)+')'
   const fork=junctions.find(f=>f.start>c.s&&f.start-c.s<80)
-  const cue=fork?'右道'+(fork.height?'取伞':'栈道'):c.shield>0?'护盾 '+Math.ceil(c.shield)+'s':c.boost>0?'冲刺中':'剩 '+left+' m'
+  const cue=fork?'右道'+(fork.height?'取伞':'栈道'):c.shield>0?'护盾 '+Math.ceil(c.shield)+'s':c.boost>0?'冲刺中':'剩 '+raceDistance.label(c.s)
   const note=c.finish?'已冲线 · '+c.clock.toFixed(2)+' 秒':c.time<c.until?c.notice:
     c.time<0?c.time>=-1?'现在点火！':'准备出发':driveManual()&&c.speed<.3?splitPedal(i):cue
-  setText(p.text,note)
+  setText(p.text,droneNotice(c,true)||note)
   p.node.classList.toggle('arrived',!!c.finish)
   setText(p.clock,c.time<0?String(Math.ceil(-c.time)):c.time<.55?'GO!':'')
   if(localCount===3){
    const racer=order[i],line=panels[3].lines[i]
    line.style.setProperty('--seat',seatColors[racer.grid-1])
-   setText(line,(i+1)+'　P'+racer.grid+' · '+teams[racer.id][1]+'　'+(racer.finish?racer.clock.toFixed(2)+' s':'剩 '+Math.ceil(goal-racer.s)+' m'))
+   setText(line.firstChild,(i+1)+'　P'+racer.grid+' · '+teams[racer.id][1])
+   setText(line.lastChild,racer.finish?racer.clock.toFixed(2)+' s':'剩 '+raceDistance.label(racer.s))
   }
  }
 }

@@ -1,18 +1,20 @@
 // These miniatures follow the order of the lakeshore, not real-world
 // distances. Background and gameplay share one set of station coordinates.
 const lakeViews=[
- [0,313,'marsh','滨湖国家森林公园'],[0,618,'cafe','西胡村 · 湖景咖啡'],
- [1,298,'ridge','四顶山'],[6,358,'peak','银屏山'],[8,350,'reeds','马尾河湿地公园']
+ [0,313,'marsh','滨湖国家森林公园'],[0,936,'cafe','西胡村 · 湖景咖啡'],
+ [1,298,'ridge','四顶山'],[1,396,'cafes','小洱海 · 湖岸咖啡街'],
+ [6,358,'peak','银屏山'],[8,350,'reeds','马尾河湿地公园']
 ].map(([i,p,type,name])=>({d:stops[i]+p,type,name}))
 const junctions=shoreRoutes(stops)
+const droneLanes=droneSpots(stops,junctions)
 function shoreHere(s,pad=0){
  return junctions.find(f=>s>=f.start-pad&&s<=f.end+pad&&(!onTrip||!f.height))
 }
 export function scenicClear(s){
- return lakeViews.some(v=>s>v.d-68&&s<v.d+34)
+ return lakeViews.some(v=>v.type==='cafes'?Math.abs(s-v.d)<82:s>v.d-68&&s<v.d+34)
 }
 export function byLake(s){
- const v=lakeViews.find(v=>s>v.d-68&&s<v.d+17)
+ const v=lakeViews.find(v=>v.type==='cafes'?s>v.d-78&&s<v.d+66:s>v.d-68&&s<v.d+17)
  if(v)return v.name
  return shoreHere(s)?.name??crossing(s,33)?.name
 }
@@ -83,27 +85,37 @@ function jettyDeck(p,f){
    for(const level of [.38,.83])rod(p,level>.5?white:0x99725c,[pole.x,pole.y+level,pole.z],[pt.x,pt.y+level,pt.z],level>.5?.079:.044)
   }
  }
- for(const i of [-18,-12,-6,6,12,18,24]){
-  const d=f.start+i
-  const stripe=placeShore(group(p),f,d,3.55,i<0?.07:.145)
-  for(const side of [-1,1])box(stripe,paint(i<0?0xffb920:white,false),side*.59,0,0,1.54,.022,.32).rotation.y=side*-.6
+ // Point into the right lane on entry, then back along the shared lane
+ // on exit. The chevrons follow the curved deck even on steep banks.
+ for(const exit of [false,true])for(const i of [-18,-12,-6,6,12,18,24]){
+  const d=(exit?f.end:f.start)+i
+  const onDeck=d>f.start&&d<f.end
+  const stripe=placeShore(group(p),f,d,3.55,onDeck?.145:.07)
+  const ink=paint(exit?0x52ffe5:i<0?0xffb920:white,false)
+  for(const side of [-1,1])box(stripe,ink,side*.59,0,0,1.54,.022,.32).rotation.y=side*-.6
  }
 }
 const routeArts=[]
 export function buildShore(){
+ function onBank(parent,d){
+  const o=locate(group(parent),d)
+  if(courseFeature(d)===metroRun)o.position.y=baseAltitude(d)
+  return o
+ }
  for(const v of lakeViews){
-  const p=group(world),g=locate(group(p),v.d)
-  lakeAttraction(v.type,group(g,-vergeShift))
+  const p=group(world)
+  if(v.type==='cafes')lakeCafes(p,v.d)
+  else lakeAttraction(v.type,group(onBank(p,v.d),-vergeShift))
   // A low woodland backdrop frames the glades. Leave the opening on the
   // near bank clear for riders; the paths and benches run parallel to it.
   if(v.type==='cafe'||v.type==='marsh'||v.type==='reeds'){
    for(let i=-11;i<=11;i++){
-    const tall=10+Math.cos(i*5.4)*2.14,base=locate(group(p),v.d+i*4.6).translateX(-45-5.7*Math.cos(i*3.4))
+    const tall=10+Math.cos(i*5.4)*2.14,base=onBank(p,v.d+i*4.6).translateX(-45-5.7*Math.cos(i*3.4))
     mesh(base,hill,0x5c994c,0,.01,0,11,2.25,8)
     for(const angle of [.37,1.82])mesh(base,plane,trees,0,tall*.62,0,tall*1.2,tall*1.38,1).rotation.y=angle
    }
    for(let i=0;i<42;i++){
-    const b=locate(group(p),v.d-42+i*2).translateX(-8.16-vergeShift)
+    const b=onBank(p,v.d-42+i*2).translateX(-8.16-vergeShift)
     box(b,0xb67944,0,.012,0,1.55,.055,2.03)
     box(b,0xffdfb5,.32,.055,0,.055,.022,1.99)
     if(i<10||i>30){
@@ -119,7 +131,7 @@ export function buildShore(){
     }
    }
   }
-  plaque(locate(group(p),v.d-23),v.name,-10.45-vergeShift,0)
+  if(v.type!=='cafes')plaque(onBank(p,v.d-23),v.name,-10.45-vergeShift,0)
   batch(p);p.visible=false;sights.push({p,d:v.d})
  }
  for(const f of junctions){
@@ -129,8 +141,9 @@ export function buildShore(){
   board.rotation.y-=.52
   for(const j of [-1,1])box(board,navy,2*j,1.79,0,.14,3.58,.17)
   box(board,white,0,3.41,0,6.4,2.02,.18)
-  mesh(board,plane,label(f.height?'滑翔伞  ↗':'湖上栈道  ↗',f.height?'#0053bf':'#006559','#ffffff',72),0,3.41,.12,6.14,1.79,1)
+  mesh(board,plane,label(f.name+'  ↗',f.height?'#0053bf':'#006559','#ffffff',72),0,3.41,.12,6.14,1.79,1)
   batch(roadside);batch(race)
+  if(!f.height)for(const part of roadside.children)if(part.material.vertexColors)part.receiveShadow=true
   const pickup=f.height?locate(makeWingPickup(race),f.start,3.55,1.65):null
   const rings=f.rings.map(({d,x})=>{
    const obj=placeShore(group(race),f,d,x,f.height?2.58:2.02)
@@ -144,14 +157,16 @@ export function buildShore(){
    }
    return obj
   })
-  root.visible=false;routeArts.push({root,f,race,pickup,rings})
+  const garden=f.height?null:makePierGarden(root,f)
+  root.visible=false;routeArts.push({root,f,race,pickup,rings,garden})
  }
 }
 export function showShore(s,driver=state){
- for(const {root,f,race,pickup,rings} of routeArts){
+ for(const {root,f,race,pickup,rings,garden} of routeArts){
   root.visible=(onTrip?!f.height:state.running)&&s>f.start-229&&s<f.end+123
   if(!root.visible)continue
   race.visible=!onTrip
+  if(garden)showFishing(garden,s,driver)
   if(onTrip)continue
   if(pickup){
    pickup.visible=s<f.start-(driver.cockpit?3.4:0)

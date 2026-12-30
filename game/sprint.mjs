@@ -3,7 +3,8 @@
 let sprintStage=0
 const sprintDialog=$('sprintDialog'),sprintList=$('sprintList')
 const sprintRoute=i=>gate(i).area+' → '+gate((i+1)%map.gates.length).area
-const courseKm=courseDistances(stops)
+const courseKm=courseDistances(stops,map.roadMetres),rideDistance=courseKm.section()
+let raceDistance
 const sprintLength=i=>courseKm.stages[i]
 $('lapDistance').textContent='全程 '+courseKm.lap
 export function refreshSprint(){
@@ -33,12 +34,19 @@ for(let i=0;i<map.gates.length;i++){
  const number=document.createElement('b'),route=document.createElement('span'),km=document.createElement('small')
  number.textContent=num(i);route.textContent=sprintRoute(i);km.textContent=sprintLength(i)
  const feature=courseFeatures.find(f=>f.stage===i)
- if(feature){
-  const lines=document.createElement('div'),title=document.createElement('em')
-  title.textContent=feature.title
-  lines.append(route,title)
-  b.append(number,lines,km)
- }else b.append(number,route,km)
+ const lines=document.createElement('div'),title=document.createElement('em')
+ const sight=hefeiStops[i].title
+ const highlight=i===1?'小洱海咖啡街':feature?.id==='park'?feature.title:feature?.label
+ if(highlight){
+  const first=document.createElement('span')
+  first.textContent=highlight
+  title.append(first,' ')
+ }
+ const second=document.createElement('span')
+ second.textContent=sight
+ title.append(second)
+ lines.append(route,title)
+ b.append(number,lines,km)
  b.onclick=()=>{sprintStage=i;updateLineup();sprintDialog.close()}
  sprintList.appendChild(b)
 }

@@ -48,7 +48,8 @@ export function raceGrid(selection,start,count=maxGrid,picks=[]){
   const col=inRow===1?1:inRow===2?(i%3)*2:i%3
   return {id,grid:i+1,s:start+16-row*6.7-i%3*.55,x:lanes[col],col,speed:0,
     bomb:2,ban:0,cool:0,shield:0,boost:0,hit:0,immune:0,kills:0,coins:0,shots:0,finish:0,
-    steer:0,think:.25+i*.17,fireAt:3+i*.71,slip:0,launch:0}
+    steer:0,think:.25+i*.17,fireAt:3+i*.71,slip:0,launch:0,
+    drone:null,lastDrone:null,jumpHeight:0}
  })
 }
 // Snap the throttle once under the final light. An early key repeat cannot
@@ -85,7 +86,7 @@ export function shoot(car,cars,shots){
  const delta=aim?Math.abs(car.s-aim.s):27
  const life=bound(.48+delta/104,.55,1.08)
  const end=aim?aim.s+aim.speed*life:car.s+car.speed*life+dir*delta
- const b={owner:car,aim,life,t:0,x:car.x,s:car.s,from:car.s,fromX:car.x,end,toX:aim?aim.x:car.x}
+ const b={owner:car,aim,life,t:0,x:car.x,s:car.s,from:car.s,fromX:car.x,fromHeight:car.drone?car.jumpHeight:0,end,toX:aim?aim.x:car.x}
  shots.push(b);car.cool=1.85;car.bomb--;car.shots++
  return b
 }
@@ -119,7 +120,7 @@ export function driveAI(c,cars,targets,shots,time,dt,rand){
    for(const t of targets){
     const gap=t.d-c.s
     if((t.used&&t.type!=='coin')||gap<4||gap>41||Math.abs(t.x-x)>1.5)continue
-    score+=({monster:-6,block:-6,bomb:2,shield:2,chip:1,coin:.32})[t.type]||0
+    score+=({monster:-6,block:-6,bomb:2,shield:2,chip:1,drone:3,coin:.32})[t.type]||0
    }
    for(const r of cars)if(r!==c&&r.s>=c.s&&r.s-c.s<12&&Math.abs(r.x-x)<2.7)score-=4
    for(const b of shots)if(b.aim===c&&Math.abs(b.toX-x)<2.5&&rand()<.4)score-=6
@@ -127,11 +128,51 @@ export function driveAI(c,cars,targets,shots,time,dt,rand){
   })
   c.col=favor.indexOf(Math.max(...favor))
  }
- if(!c.ban&&c.coins>=5&&!c.hit&&!c.boost){c.coins-=5;c.boost=2.5}
+ if(!c.drone&&!c.ban&&c.coins>=5&&!c.hit&&!c.boost){c.coins-=5;c.boost=2.5}
  if(!c.ban&&c.bomb&&c.fireAt<time&&!c.hit&&lockOn(c,cars)){
   shoot(c,cars,shots);c.fireAt=time+6+rand()*7
  }
  return bound((lanes[c.col]-c.x)*.8,-1,1)
+}
+// A flight belongs to the kart, never to a viewport. Reserve the same
+// pickup for each driver and prevent a bump backwards from awarding it twice.
+export function catchDrone(c,item){
+ if(c.finish||c.detour||c.drone||c.lastDrone===item||c.fairLift||c.jumpHeight>0||
+    item.used||Math.abs(c.x-item.x)>1.64)return false
+ const duration=Math.min(5.25,item.span/29)
+ const initial=bound(c.speed,0,48)
+ // Integrate two linear speed ramps (12% in, 24% out). This keeps even
+ // a boosted start within the clear span before the next fork or arch.
+ const cruise=(item.span/duration-.06*initial-.12*27)/.82
+ c.drone={age:0,duration,initial,cruise,peak:Math.min(8,duration*1.62)}
+ c.lastDrone=item
+ c.hit=0;c.slip=0
+ c.immune=Math.max(c.immune,duration+.35)
+ return true
+}
+export function dronePose(f){
+ const u=bound(f.age/f.duration,0,1)
+ function ease(start,end){
+  const k=bound((u-start)/(end-start),0,1)
+  return k*k*(3-2*k)
+ }
+ const lift=ease(0,.125),release=ease(.55,.704)
+ const chute=ease(.603,.711)*(1-ease(.94,.998))
+ const height=f.peak*(ease(.125,.347)-ease(.55,.944))
+ const frame=ease(0,.158)*(1-ease(.874,1))
+ const label=u<.28?'无人机起飞':u<.55?'无人机吊运':u<.94?'开伞降落':'平稳着陆'
+ return {height,lift,release,chute,frame,label}
+}
+function moveDrone(c,dt){
+ const f=c.drone
+ const u=Math.min(1,(f.age+dt*.5)/f.duration)
+ const v=f.cruise+(f.initial-f.cruise)*Math.max(0,1-u/.12)
+ c.speed=v+(27-v)*Math.max(0,(u-.76)/.24)
+ c.s+=c.speed*dt
+ f.age+=dt
+ if(f.age>=f.duration-1e-9){
+  c.drone=null;c.jumpHeight=0
+ }else c.jumpHeight=dronePose(f).height
 }
 // Omitted throttle keeps the original auto-cruise for easy mode and bots.
 // On a manual kart, zero is a released pedal, even in a slipstream.
@@ -142,8 +183,9 @@ export function moveCar(c,turn,brake,dt,pace,slipstream,throttle){
  if(c.ban>0)c.ban=c.ban<=dt+1e-9?0:c.ban-dt
  for(const k of ['hit','boost','immune','cool','shield'])c[k]=Math.max(0,c[k]-dt)
  c.steer+=(turn-c.steer)*(1-Math.exp(-(7+grip*2)*dt))
- const steering=manual?Math.min(1,c.speed/5):1
+ const steering=c.drone ? .52 : manual?Math.min(1,c.speed/5):1
  c.x=bound(c.x+c.steer*dt*(7.5+grip*.6)*steering,-4.5,4.5)
+ if(c.drone){moveDrone(c,dt);return}
  c.slip=slipstream?Math.min(1,c.slip+dt*1.8):Math.max(0,c.slip-dt*1.6)
  const cruise=pace+(top-4)*.55+c.slip*2.4-Math.abs(c.steer)*1.25
  const target=brake?8:c.hit?10*pedal:c.boost?46:cruise*pedal

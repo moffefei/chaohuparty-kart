@@ -1,8 +1,29 @@
-// Round station chainage once, so adjacent stages share the very same metre.
-export function courseDistances(stations){
- const metres=stations.map(Math.round)
+// S601 has one published length. The ten game stations are estimates along
+// that alignment. Round cumulative marks once to avoid losing metres per leg.
+export function courseDistances(stations,roadMetres){
+ const end=stations.length-1
+ const marks=stations.map(s=>Math.round(s/stations[end]*roadMetres))
  const km=m=>(m/1000).toFixed(3)+' km'
- return {lap:km(metres.at(-1)-metres[0]),stages:metres.slice(1).map((end,i)=>km(end-metres[i]))}
+ function section(first=0,last=end,grid=stations[first]){
+  // The front row starts beyond the gate. Give the whole grid the full
+  // distance at launch, then meet every subsequent gate at its exact mark.
+  function position(s){
+   if(s<=grid)return marks[first]
+   for(let i=first;i<last;i++)if(s<stations[i+1]){
+    const from=i===first?grid:stations[i]
+    return marks[i]+(s-from)/(stations[i+1]-from)*(marks[i+1]-marks[i])
+   }
+   return marks[last]
+  }
+  const remaining=(s,to=stations[last])=>Math.max(0,Math.ceil(position(to)-position(s)))
+  const progress=s=>(position(s)-marks[first])/(marks[last]-marks[first])
+  const label=(s,to)=>{
+   const left=remaining(s,to)
+   return left<1000?left+' m':km(left)
+  }
+  return {remaining,progress,label}
+ }
+ return {lap:km(roadMetres),stages:marks.slice(1).map((end,i)=>km(end-marks[i])),section}
 }
 
 // Use only race progress, including on detours. Equal progress must land

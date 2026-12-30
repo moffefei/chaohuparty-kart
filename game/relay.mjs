@@ -22,7 +22,6 @@ export function relayResult(){
  legs.push({time:state.clock,coins:state.collectedCoins,streaks:state.streaks,score:fairScore(fair),gifts:fair.gifts,tricks:fair.tricks,pops:fair.pops,stars:fair.stars})
  $('nextAssist').hidden=lastLeg;handover()
  const total=relayTotals(legs)
- $('resultTitle').textContent=lastLeg?'全家到站！':'第 '+legs.length+' 棒完成！'
  $('scoreline').textContent='合力收集 '+total.coins+' 枚币 · 连收冲刺 '+total.streaks+' 次 · 共 '+total.time.toFixed(1)+' 秒'
  $('standings').replaceChildren(...legs.map((item,i)=>{
   const li=document.createElement('li'),stat=document.createElement('em')

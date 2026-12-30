@@ -101,7 +101,9 @@ export function makeAquaTunnel({start,end}){
   }
  }
  const frames=Math.round(L/21)
- for(let j=1;j<frames;j++)band(start+j*L/frames,[
+ // Double-width viewing bays leave the marine reptiles in clear water.
+ const windows=chaohuBays(start,L/frames)
+ for(let j=1;j<frames;j++)if(!windows.some(w=>w.bay===j))band(start+j*L/frames,[
   [-.27,1.014,0x184765],[-.26,.977,0x092946],[-.1,.972,0x1d5272],
   [-.08,.971,0x70edff],[.055,.971,0xe0ffff],[.07,.973,0x1a405d],
   [.25,.98,0x0d3257],[.27,1.014,0x1a536f]
@@ -313,14 +315,14 @@ export function makeAquaTunnel({start,end}){
  }
  for(let d=start+117;d<end-111;d+=18){
   const dir=rand()<.5?1:-1,phase=rand()*38
-  for(let j=0;j<5;j++){
+  if(!windows.some(w=>Math.abs(d+3.5-w.center)<21))for(let j=0;j<5;j++){
    spawn(d+rand()*7,0,12.67+j*.67+rand()*.4,dir>0?0:pi,j===0?5.27:2.37+rand()*1.73,
     1, palette[(j+Math.floor(d/18))%5],phase-j*3.8)
   }
   for(const side of [-1,1]){
    const facing=rand()<.5?-1:1
    for(let j=0;j<5;j++){
-    spawn(d+rand()*12,side*(13.1+rand()*3.4),4+j*1.16+rand(),pi*.5*facing,
+    spawn(d+rand()*12,side*(17.7+rand()*2.4),4+j*1.16+rand(),pi*.5*facing,
      1.92+rand()*2.38,0,palette[(j+Math.floor(d/22))%5],rand()*6)
    }
   }
@@ -369,6 +371,7 @@ export function makeAquaTunnel({start,end}){
   schools.push({school,near:params[7*i+6]-168,far:params[7*(i+n)-1]+84})
   roof.add(school)
  }
+ const reptiles=makeChaohusaurus(roof,start,end,clock,windows)
  function frame(s,time,open,ahead=s){
   // Clip the cover only up to the lead kart, keeping the side aquarium and
   // the distant tube. Restore every per-view value for the next viewport.
@@ -380,6 +383,7 @@ export function makeAquaTunnel({start,end}){
    school.visible=s>near&&s<far
   }
   clock.value=reduce?0:time
+  reptiles(s,cut.value)
  }
  return {root,frame}
 }

@@ -125,7 +125,7 @@ export function fixtures(){
   const p=group(world)
   putSign(p,d+16,9.4,sponsor)
   putSign(p,d+54,-9.6,plates[ads[i%ads.length][0]])
-  if(i!==5)putSign(p,d+197,9.3,plates[teams[i][0]])
+  if(!crossing(d+197,12)&&!shoreHere(d+197,52))putSign(p,d+197,9.3,plates[teams[i][0]])
   batch(p);adSigns.push({p,d})
  }
  finishLine=group(world)
@@ -180,15 +180,17 @@ export function raceArt(s,time,driver=state,shared=false){
  for(const car of rivals)car.visible=false
  if(moving)for(const c of cars){
   if(c===driver||c.finish||c.s-s<(time<0&&!splitActive?-25:-4.7)||c.s-s>155)continue
+  if(!shared&&driver.drone&&c.s<s-2)continue
   const k=rivals[c.id]
   k.visible=true;k.rotation.set(incline(c.s),0,0,'YXZ');locate(k,c.s,c.x);pilotShore(k,c,true)
-  if(!splitActive)fairHeight(k,c,c.fairLift)
+  if(!splitActive&&!c.drone)fairHeight(k,c,c.fairLift)
   k.rotation.y-=c.steer*.17;k.rotation.z-=c.steer*.07
+  carryKart(k,c,time)
   k.userData.pose(c.steer)
   if(c.hit&&!reduce)k.rotation.y+=TAU*c.hit
   k.userData.guard.visible=c.shield>0
   const tag=k.userData.nameplate
-  tag.visible=!shared&&!c.detour?.height&&time>=0&&c.s-s<52&&c.s>s+12&&!blockade?.active
+  tag.visible=!shared&&!c.drone&&!c.detour?.height&&time>=0&&c.s-s<52&&c.s>s+12&&!blockade?.active
   tag.quaternion.copy(k.quaternion).invert().multiply(camera.quaternion)
  }
  kart.userData.guard.visible=moving&&driver.shield>0&&!driver.cockpit
@@ -203,7 +205,7 @@ export function raceArt(s,time,driver=state,shared=false){
   const boom=b.blast!=null
   const f=boom?b.blast/.43:b.t/b.life
   if(driver.cockpit&&b.s-s<1.5){p.visible=false;continue}
-  placeShore(p,b.route,b.s,b.x,boom?1.5:1.5+3.1*Math.sin(pi*f))
+  placeShore(p,b.route,b.s,b.x,boom?1.5:1.5+3.1*Math.sin(pi*f)+(b.fromHeight||0)*(1-f))
   p.children[0].visible=!boom
   for(let i=1;i<=12;i++){
    const o=p.children[i];o.visible=boom

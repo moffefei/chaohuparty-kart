@@ -21,21 +21,9 @@
 #splitHelp{font-size:14px;line-height:1.5;margin:10px 0 14px}
 #splitStart{width:100%;font-size:18px;font-weight:850}
 #splitStart:disabled{color:#445875;background:#d4e0f4;opacity:1}
-#splitResult,#splitBreak{width:min(456px,94vw)}
-#splitResult h1,#splitBreak h1{font-size:25px;line-height:1.3;margin:0}
-#splitOrder{margin:0 0 16px;padding:0;display:grid;gap:6px}
-#splitOrder li{display:grid;align-items:center;grid-template-columns:32px 1fr auto;background:#fff;padding:10px;border-radius:10px;font-size:16px}
-#splitOrder li:first-child{background:#ffda68}
-#splitOrder b{grid-row:span 2;font:italic 900 19px/1 Arial;color:#084595}
-#splitOrder em{font-style:normal;font-weight:800}
-#splitOrder small{grid-column:2/-1;font-size:13px;color:#344969}
+#splitBreak{width:min(456px,94vw)}
+#splitBreak h1{font-size:25px;line-height:1.3;margin:0}
 .pitActions button{flex:auto;font-size:15px;padding:0 6px;border-radius:10px}
-#splitResult .pitActions{display:grid;grid-template-columns:.8fr minmax(0,2.8fr) 1fr 1.25fr;gap:8px}
-#splitCards{background:#dce8ff;color:#0b438c;font-size:14px;line-height:1.3;text-wrap:balance;overflow-wrap:anywhere}
-@media(max-width:460px){
- #splitResult .pitActions{grid-template-columns:minmax(68px,1fr) minmax(0,2.7fr)}
- #splitOrder{margin-bottom:10px}
-}
 #game.splitting>:not(#view,#splitHud){display:none!important}
 #splitHud,#splitCells,.playerPane{position:absolute;inset:0;pointer-events:none}
 .playerPane{inset:auto;overflow:hidden;box-shadow:inset 0 0 0 1.5px #071934;container-type:size;color:white;--edge:clamp(6px,2cqw,16px)}
@@ -57,6 +45,8 @@
 .splitProgress i{display:block;height:100%;background:var(--seat);transform-origin:left}
 .liveOrder{display:flex;flex-direction:column;justify-content:center;gap:clamp(5px,2vh,18px);padding:0 7%;background:#082858;font-size:clamp(12px,1.7vw,22px);font-weight:750;font-variant-numeric:tabular-nums}
 .liveOrder span{color:var(--seat)}
+.liveOrder>span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}
+.liveOrder>span>span{white-space:nowrap}
 @container (max-width:480px){
  .splitRank span{display:none}
  .splitRank,.splitGear,.splitNotice,.splitSpeed{gap:5px;font-size:12px;padding:4px 6px}
@@ -125,25 +115,4 @@
  #splitDrivers{margin:3px 0;gap:2px}
  #splitDrivers>div{padding:0 5px}
  #splitStart{margin-top:3px}
-}
-@media(orientation:landscape) and (max-height:490px) and (min-width:520px){
- #splitResult{width:min(690px,96vw);padding:12px;max-height:97dvh}
- #splitResult h1{font-size:21px}
- #splitScore{font-size:14px;margin:5px 0 8px}
- #splitOrder{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
- #splitOrder li{font-size:14px;padding:8px;grid-template-columns:26px 1fr auto}
- #splitOrder small{font-size:12px}
- #splitOrder b{font-size:16px}
-}
-@media(orientation:landscape) and (max-height:490px) and (max-width:519px){
- #splitResult{padding:8px;max-height:97dvh}
- #splitResult h1{font-size:20px}
- #splitScore{font-size:13px;margin:4px 0 6px}
- #splitOrder{gap:4px;margin-bottom:8px}
- #splitOrder li{font-size:14px;line-height:1.2;padding:5px 10px}
- #splitOrder small{font-size:12px}
- @media(min-width:390px){
-  #splitResult .pitActions{grid-template-columns:46px minmax(0,1fr) 62px 76px;gap:6px}
-  #splitCards{font-size:13px}
- }
 }

@@ -3,23 +3,41 @@ import assert from 'node:assert/strict'
 import {geographicTrack} from './geo/track.mjs'
 import {courseDistances,mountRaceMap} from './race-map.mjs'
 
-const {gates,lap}=geographicTrack()
+const {gates,lap,roadMetres}=geographicTrack()
+const stops=gates.map(g=>g.fraction*lap).concat(lap)
+const displayed=courseDistances(stops,roadMetres)
 
 test('All ten displayed distances add up to the displayed lap, including the return to the first gate',()=>{
- const stops=gates.map(g=>g.fraction*lap).concat(lap)
- const displayed=courseDistances(stops)
  const metres=label=>Math.round(parseFloat(label)*1000)
  assert.equal(displayed.stages.length,10)
- assert.equal(displayed.lap,'15.584 km')
+ assert.equal(displayed.lap,'156.516 km')
+ assert.deepEqual(displayed.stages.map(metres),[10129,10194,15863,19567,8024,25536,17076,17580,14438,18109])
  let cumulative=0
  for(const [i,label] of displayed.stages.entries()){
   assert.match(label,/^\d+\.\d{3} km$/)
-  assert.ok(Math.abs(metres(label)-(stops[i+1]-stops[i]))<1)
   cumulative+=metres(label)
-  assert.equal(cumulative,Math.round(stops[i+1]))
+  assert.equal(cumulative,Math.round(stops[i+1]/lap*roadMetres))
  }
  assert.equal(cumulative,metres(displayed.lap))
- assert.deepEqual(courseDistances([0,123.6,247.2]),{lap:'0.247 km',stages:['0.124 km','0.123 km']})
+})
+
+test('road distance covers every sprint from the actual grid, then counts down to zero only at the gate',()=>{
+ const tour=displayed.section(0,10,16)
+ assert.equal(tour.label(16),'156.516 km')
+ for(let i=0;i<10;i++){
+  const from=stops[i]+16,end=stops[i+1],race=displayed.section(i,i+1,from)
+  assert.equal(race.progress(from-20),0)
+  assert.equal(race.label(from),displayed.stages[i])
+  assert.equal(tour.label(stops[i],end),displayed.stages[i])
+  assert.equal(race.label(end-.01),'1 m')
+  assert.equal(race.label(end+.01),'0 m')
+  assert.equal(race.progress(end),1)
+  for(let s=from;s<end;s+=.5){
+   assert(race.remaining(s)>=race.remaining(s+.5))
+   assert(tour.progress(s)<tour.progress(s+.5))
+   assert.equal(race.remaining(s,s-10),0)
+  }
+ }
 })
 
 function mapFixture(){

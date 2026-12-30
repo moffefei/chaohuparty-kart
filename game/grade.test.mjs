@@ -42,7 +42,7 @@ test('elevation and shoreline wrap continuously, with a driveable approach to ev
  assert(level(7385)>7 && level(7385)-level(11065)>5)
 })
 
-test('bridges stay clear of the starting grids and the eight junctions',()=>{
+test('bridges stay clear of the starting grids and every junction',()=>{
  assert.deepEqual(map.spans.map(b=>b.id),['nanfei','chaohu','zhao','baishi','hangbu','pai'])
  const forks=shoreRoutes(stops)
  for(const {d,half} of map.spans){

@@ -13,7 +13,7 @@ let shadePlane
 export function lakeMaterial(){
  return new T.ShaderMaterial({
   uniforms:{shadowSpan:{value:new T.Vector4()},bridgeImage:{value:null},mirrorMix:{value:0},waveTime:{value:0},waterHue:{value:new T.Color(.035,.5,.61)},
-   horizonHue:{value:new T.Color(.58,.81,.92)},skyMap:{value:skyTex}},
+   horizonHue:{value:new T.Color(.58,.81,.92)},skyMap:{value:skyTex},horizonSun},
   vertexShader:`varying vec3 P;varying vec4 projected;void main(){
    P=(modelMatrix*vec4(position,1.)).xyz;
    gl_Position=projected=projectionMatrix*viewMatrix*vec4(P,1.);
@@ -21,7 +21,7 @@ export function lakeMaterial(){
   fragmentShader:skySampling+`varying vec3 P;varying vec4 projected;
    uniform sampler2D skyMap,bridgeImage;
    uniform float mirrorMix;
-   uniform vec4 shadowSpan;
+   uniform vec4 shadowSpan,horizonSun;
    uniform float waveTime;
    uniform vec3 waterHue,horizonHue;
    void main(){
@@ -49,6 +49,15 @@ export function lakeMaterial(){
     float glint=smoothstep(.91,1.32,ripples+.19*swell+.15*chop);
     col+=vec3(1.,.93,.72)*(.14+light*.56)*glint*detail;
     col=mix(col,horizonHue,smoothstep(38.,390.,d)*.84);
+    if(horizonSun.z>0.){
+     float across=length(ray-horizonSun.xy);
+     float streak=exp(-across*across*93.);
+     vec3 reflection=mix(vec3(.96,.49,.5),vec3(.95,.25,.33),horizonSun.w);
+     vec3 dusk=mix(vec3(.21,.27,.55),reflection,.42*fresnel+.39*smoothstep(40.,350.,d));
+     dusk+=vec3(.92,.53,.16)*exp(-across*3.)*(.59+.21*wave);
+     dusk+=vec3(1.,.87,.37)*streak*smoothstep(-.2,.63,wave);
+     col=mix(col,dusk+.04*wave,horizonSun.z*.84);
+    }
     if(mirrorMix>.0){
      // Project a soft shadow from the span onto the ripples.
      vec2 ab=shadowSpan.zw-shadowSpan.xy;
@@ -131,8 +140,12 @@ export function roadworks(steps){
  }
  function profile(d){
   const p=at(d),q=at(d,1).sub(p).multiplyScalar(1/roadOffset(1))
-  const pt=(x,y)=>V(p.x+q.x*x,y,p.z+q.z*x),h=courseFeature(d)===parkRun?baseAltitude(d):p.y
-  const width=shoreline(d),edge=width+2.6+h*.68
+  // The subway is below the lakeside path. Keep its embankment at
+  // street level, spanning the aperture cut into the lake mesh.
+  const feature=courseFeature(d)
+  const pt=(x,y)=>V(p.x+q.x*x,y,p.z+q.z*x)
+  const h=feature===parkRun||feature===metroRun?baseAltitude(d):p.y
+  const width=shoreline(d)+7*featureMix(metroRun,d,22),edge=width+2.6+h*.68
   const ledge=roadOffset(kerb)
   const wall=[pt(ledge-.18,h-.06),pt(width-.36,h-.06),pt(width,h-.17),pt(width+.24,h-.58),
    pt(edge-.65,-.23),pt(edge,-.478),pt(edge+.59,-.66)]
@@ -273,6 +286,7 @@ function skylineFrame(s){
   }
   obj.position.y=-camera.position.y-.42
   obj.material.color.copy(sky.children[0].material.color)
+  obj.material.color.lerp(duskFloor,horizonSun.value.z*.84)
   pos.needsUpdate=true
  }
 }

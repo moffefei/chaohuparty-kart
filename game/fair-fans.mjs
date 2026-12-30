@@ -119,7 +119,9 @@ function makeLakeCrowd(){
     const room=Math.min(...[4,16,28,40,52,64,76,88,92].map(j=>Math.abs(phase-j)))
     if(room>margin){best=z;margin=room}
    }
-   if(courseFeature(best,35)||inBridge(best)||shoreHere(best,25)||scenicClear(best))return
+   if(courseFeature(best,35)||inBridge(best)||shoreHere(best,25)||scenicClear(best)||hefeiNameAt(best))return
+   // A crowd without overhead pennants leaves the rotor corridor clear.
+   if(droneLanes.some(a=>best>a.d-8&&best<a.d+a.span+16))style=1
    const mount=new T.Matrix4().makeRotationY(yaw(best)).setPosition(at(best))
    points.push({d:best,style,mount})
   }

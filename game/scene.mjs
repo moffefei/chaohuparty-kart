@@ -101,12 +101,7 @@ function landscape(){
  }
  cylinderSky.scale(-1,1,1)
  const clouds=new T.MeshBasicMaterial({map:skyTex,fog:false})
- clouds.onBeforeCompile=shader=>{
-  shader.fragmentShader=skySampling+shader.fragmentShader.replace(
-   '#include <map_fragment>',`vec4 skyColor=sampleSky(map,vMapUv);
-    skyColor.rgb=mix(skyColor.rgb,vec3(.014,.32,.73),smoothstep(.765,.90,vMapUv.y));
-    diffuseColor*=skyColor;`)
- }
+ clouds.onBeforeCompile=lightSky
  set(sky,new T.Mesh(cylinderSky,clouds),0,151,0)
  createSkyline()
  const water=lakeMaterial()
@@ -233,7 +228,7 @@ function section(n){
   }
   if(!seasonal&&!junction)for(let j=0;j<5;j++)mesh(g,gem,j%2?0x91b647:0x5da434,8.5+vergeShift+random()*2,.05,random()*4,.2,random()*.48+.1,.25)
  }
- if(!onTrip&&!courseFeature(base+36,14)&&!shoreHere(base+36,30)&&!scenicClear(base+36)&&!inBridge(base+36)&&n%2===1&&!sights.some(a=>Math.abs(a.d-base-36)<46))putSign(p,base+36,n%4===1?9.6:-9.6,n%5===0?sponsor:plates[ads[Math.floor(n/2)%ads.length][0]])
+ if(!onTrip&&!courseFeature(base+36,14)&&!shoreHere(base+36,64)&&!scenicClear(base+36)&&!inBridge(base+36)&&n%2===1&&!sights.some(a=>Math.abs(a.d-base-36)<46))putSign(p,base+36,n%4===1?9.6:-9.6,n%5===0?sponsor:plates[ads[Math.floor(n/2)%ads.length][0]])
  batch(p);return p
 }
 function refreshSections(s,centres=[Math.floor(s/blockSize)]){
@@ -251,7 +246,11 @@ function showFlags(s){
  flags.forEach((g,i)=>g.visible=!onTrip&&Math.min(wrap(stops[i]+23-s),wrap(s-stops[i]-23))<300)
 }
 function pickup(type){
- const root=group(world),g=group(root)
+ const root=group(world),g=type==='drone'?makeDronePickup(root):group(root)
+ if(type==='drone'){
+  shade(root,0,.045,0,3,2.25)
+  return root
+ }
  if(['bomb','monster','shield'].includes(type))tokenPickup(g,type)
  else if(type==='coin'){
   cylinder(g,0xff9c00,0,0,0,.47,.14,'z')
@@ -287,16 +286,20 @@ const pool={}
 export function prepare(){
  for(const a of items){a.obj.visible=false;pool[a.type].push(a.obj)}
  items.length=0
- function put(type,d,x){
+ function put(type,d,x,span){
   // Allow both neighbouring lanes to be used as escape routes.
   if((type==='monster'||type==='block')&&blockade?.marks.some(s=>d>s-56&&d<s+6))return
   pool[type]??=[]
   const obj=pool[type].pop()||pickup(type)
   if(type==='chip')obj.userData.badge.material=badges[chipKeys[state.stage]]
   locate(obj,d,x);obj.visible=false
-  items.push({type,d,x,obj,home:x,used:false})
+  const item={type,d,x,obj,home:x,used:false}
+  if(type==='drone')item.span=span
+  items.push(item)
  }
  const base=stops[state.stage],len=stops[state.stage+1]-base
+ const drone=droneLanes[state.stage]
+ put('drone',drone.d,drone.x,drone.span)
  if(evo){
   // The ring is always at the end of the section. Choose its line or chase gold.
   for(const [i,g] of evo.gates.entries()){
@@ -327,7 +330,7 @@ export function prepare(){
  }
  for(let i=0;i<3;i++){
   const d=base+len*[.24,.51,.81][i],x=state.stage===0&&i===2?-3.55:[-3.55,3.55,0][(state.stage+i)%3]
-  for(const a of items)if(Math.abs(a.d-d)<26){a.used=true;a.obj.visible=false}
+  for(const a of items)if(a.type!=='drone'&&Math.abs(a.d-d)<26){a.used=true;a.obj.visible=false}
   put(i===2?'soft':'box',d,x)
  }
  items.sort((a,b)=>a.d-b.d)
@@ -341,7 +344,8 @@ function draw(){
  renderRaceView(state)
 }
 function renderRaceView(driver,shared=false){
- const {s,x,time,cockpit,boost,steer}=driver
+ const {s,x,time,boost,steer}=driver
+ const cockpit=driver.cockpit&&!driver.drone
  const rear=shared?Math.min(...cars.map(c=>c.s)):s
  paintPads(rear,time,state.running&&!state.done)
  if(evo){
@@ -353,9 +357,10 @@ function renderRaceView(driver,shared=false){
  const path=driver.detour
  kart.position.copy(at(s,x));kart.rotation.set(incline(s),yaw(s),0,'YXZ')
  pilotShore(kart,driver)
- const hop=state.running&&!splitActive?fairHeight(kart,state,fair.flight):0
+ const hop=state.running&&!splitActive&&!driver.drone?fairHeight(kart,state,fair.flight):0
  kart.rotation.y-=steer*.13
  kart.rotation.z-=steer*.034
+ carryKart(kart,driver,time)
  kart.userData.person.visible=!cockpit
  kart.userData.arm.visible=!splitActive&&state.power&&state.stage===0
  kart.userData.arm.rotation.z=reduce?0:.16*Math.sin(time*5)
@@ -363,7 +368,7 @@ function renderRaceView(driver,shared=false){
  wheels.forEach(w=>w.rotation.x=-s/.43)
  flames.forEach(v=>{v.visible=boost>0;v.scale.z=.57+.09*Math.sin(time*31)})
  const ratio=camera.aspect
- const waterView=featureMix(lakeRun,s,54)
+ const waterView=Math.max(featureMix(lakeRun,s,54),.72*featureMix(metroRun,s,32))
  const liftView=featureMix(parkRun,s,35)
  const offset=ratio<1?Math.min(1.9,(1-ratio)*3):0
  camera.near=.07
@@ -403,6 +408,7 @@ function renderRaceView(driver,shared=false){
    camera.lookAt(target)
   }
  }
+ if(driver.drone&&!shared)frameDrone(driver,dronePose(driver.drone))
  if(!state.running)garageView()
  else if(!splitActive&&time<0&&!cockpit){
   const u=reduce?1:T.MathUtils.smootherstep(-time,.15,2.08)
@@ -413,33 +419,40 @@ function renderRaceView(driver,shared=false){
  // In portrait, keep the throwing wing in frame without turning the
  // steering axis or following the bomb with the driver's eyes.
  const attack=blockade?.active
- if(attack&&ratio<.94&&!reduce&&!attack.result){
+ if(attack&&!driver.drone&&ratio<.94&&!reduce&&!attack.result){
   const swing=T.MathUtils.smootherstep(attack.age,0,.38)*(1-T.MathUtils.smootherstep(attack.age,.75,1.17))
   camera.projectionMatrix.elements[8]+=swing*attack.side*.24
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
  }
  showShore(rear,driver)
  driftArt(driver)
- blockadeArt(state.running&&!state.done?blockade:null)
+ blockadeArt(state.running&&!state.done&&!driver.drone?blockade:null)
  raceArt(rear,time,driver,shared);cityFrame(s)
  if(!splitActive){fairArt(s,time,state.running);evoArt(evo,s,time)}
  const anchor=shoreAt(path,s+(state.running?13:0))
  sun.target.position.copy(anchor)
  sun.position.copy(anchor).add(V(-37,52,28))
  if(!evo)waterLight.waveTime.value=reduce?0:time
+ horizonFrame(s,evo,state.running)
+ lakeLifeFrame(s,time)
  stageFeatureModels(s,time,shared)
  sky.position.copy(camera.position);renderCourse(s,!splitActive)
  for(const a of items){
   const l=a.d-rear, obj=a.obj
-  obj.visible=state.running&&!a.used&&l<137&&l>-4&&(!splitActive||
+  obj.visible=state.running&&!a.used&&l<137&&l>-4&&(shared||driver.lastDrone!==a)&&(!splitActive||
     (shared?cars.some(c=>!c.finish&&c.s<a.d&&!c.picked.has(a)):!driver.picked.has(a)))
   if(!obj.visible)continue
   const g=obj.children[0]
   if(cockpit&&l<4.4&&Math.abs(a.x-x)<1.67){obj.visible=false;continue}
+  if(a.type==='drone'){
+   g.position.y=1.2
+   poseDronePickup(g,time)
+   continue
+  }
   if(a.type==="monster")locate(obj,a.d,a.x)
   g.position.y=a.type==='block'?.54:1.18+(reduce?0:Math.sin(time*3+a.d)*.12)
   if(a.type==='coin'){
-   const u=!splitActive&&fairPower(fair,'magnet',time)&&!path&&l<24?clamp(1-l/24,0,1)**2:0
+   const u=!splitActive&&!driver.drone&&fairPower(fair,'magnet',time)&&!path&&l<24?clamp(1-l/24,0,1)**2:0
    locate(obj,a.d,a.x+(x-a.x)*u)
    g.position.y+=u*(1-u)*4
   }
@@ -495,6 +508,7 @@ export async function initScene(){
 
  caseMat=label('GO','#fff','#0062ff',99)
  await loadTeams();landscape();kart=vehicle();chooseLivery();fixtures();buildCity();buildShore()
+ buildHefeiExhibits();buildHefeiDistricts()
  kart.traverse(o=>{
   if(o.isMesh&&o.material.isMeshStandardMaterial){
    o.castShadow=true;o.receiveShadow=true

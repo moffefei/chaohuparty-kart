@@ -128,9 +128,9 @@ export function blockadeArt(run){
 export function blockadeHud(run,driver,token){
  const slot=$('banSignal'),warning=$('warning'),a=run?.active
  const locked=run&&driver.ban>0
- const visible=!!(a||locked)&&driver.running&&!driver.done
+ const visible=!!(a||locked)&&driver.running&&!driver.done&&!driver.drone
  slot.hidden=!visible
- warning.hidden=!token||visible
+ warning.hidden=!token||visible||!!driver.drone
  $('game').classList.toggle('lockedOut',!!locked)
  if(!visible)return
  const icon=slot.querySelector('img')
@@ -138,7 +138,9 @@ export function blockadeHud(run,driver,token){
  const lane=a?(a.x<0?'左道':a.x>0?'右道':'中道'):''
  const clear=a?.result&&a.result!=='sealed'
  const label=locked?'封杀中':clear?({shield:'护盾挡下封杀弹',radar:'雷达拦截封杀弹',immune:'无敌保护',dodge:'躲过封杀弹'})[a.result]:'达里鸥 · 封杀炸弹'
+ const lift=!locked&&!clear&&items.find(o=>o.type==='drone'&&!o.used&&o.d>driver.s&&o.d<a.d&&o.d+o.span>a.d&&o!==driver.lastDrone)
  const tip=locked?'投弹、加速、技能暂停':clear?(a.caught?'波及 '+a.caught+' 名对手':'继续冲刺'):
+  lift?(lift.x<0?'左道':lift.x>0?'右道':'中道')+'无人机 · 飞越封锁':
   lane+(Math.abs(driver.x-a.x)<=1.87?'危险 · 快换道':'危险 · 保持距离')
  slot.dataset.kind=locked?'lock':clear?'clear':'alert'
  if($('banLabel').textContent!==label){
@@ -147,6 +149,6 @@ export function blockadeHud(run,driver,token){
  }
  const simultaneous=token&&a&&!a.result
  $('banAdvice').textContent=simultaneous?lane+'封锁 · Token 来袭':token?'Token 来袭 · 快换道':tip
- $('banClock').textContent=locked?(Math.ceil(driver.ban*10-1e-8)/10).toFixed(1)+'s':clear?'✓':Math.max(0,Math.ceil(a.d-driver.s))+'m'
+ $('banClock').textContent=locked?(Math.ceil(driver.ban*10-1e-8)/10).toFixed(1)+'s':clear?'✓':raceDistance.remaining(driver.s,a.d)+'m'
  slot.style.setProperty('--remain',locked?driver.ban/vetoLock:clear?1:clamp((a.d-driver.s)/60,0,1))
 }

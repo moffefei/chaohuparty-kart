@@ -84,6 +84,55 @@ test('March follows a February stop across the real date boundary',()=>{
 })
 
 import {ringBell,cruisePast,modelKey} from './itinerary.mjs'
+import {rideMeetings,rideGreeting,rideShowSeconds,advanceRideShow} from './itinerary.mjs'
+test('Four distinct riders join in order on every cruise speed, even with a tailwind',()=>{
+ const events=rideMeetings(list)
+ assert.deepEqual(events.map(e=>e.name),['青年鹈鹕','鹈鹕爸爸','晓蓓','阿佑'])
+ for(const rate of cruisePaces.keys()){
+  const run=newTrip(),greeters=[]
+  run.rate=rate
+  let last=''
+  while(!run.finished){
+   ringBell(run)
+   cruisePast(run,list,.24)
+   const hello=rideGreeting(events,run.s)
+   if(hello&&hello!==last)greeters.push(hello)
+   last=hello
+  }
+  assert.deepEqual(greeters,events.map(({name},i)=>name+'加入骑行 · '+(i+2)+' 人同行'))
+  assert.equal(last,'')
+ }
+})
+test('Express stops and starting from a card resolve the group by chainage',()=>{
+ const events=rideMeetings(list)
+ const party=s=>events.filter(e=>e.start<=s).length
+ for(const [i,station] of [3,13,19,29].entries()){
+  assert.equal(party(departNear(list,station-1).s),i)
+  const s=list[station-1].d
+  assert.equal(party(s),i+1)
+  assert.ok(rideGreeting(events,s).startsWith(events[i].name))
+ }
+ assert.equal(party(departNear(list,list.length-1).s),4)
+ assert.equal(party(newTrip().s),0)
+})
+test('Fireworks run once after arrival, independently of the stopped cruise clock',()=>{
+ const run=departNear(list,list.length-1)
+ assert.equal(advanceRideShow(run,1),false)
+ assert.equal(cruisePast(run,list,100),list.length-1)
+ assert.equal(run.paused,true)
+ const atStop={...run}
+ assert.equal(advanceRideShow(run,3),true)
+ run.showPaused=true
+ assert.equal(advanceRideShow(run,1),false)
+ assert.equal(run.showTime,3)
+ run.showPaused=false
+ assert.equal(advanceRideShow(run,100),true)
+ assert.equal(advanceRideShow(run,1),false)
+ assert.equal(rideShowSeconds,12)
+ assert.deepEqual(run,{...atStop,showTime:12})
+ assert.equal(cruisePast(run,list,1),-1)
+ assert.equal(newTrip().showTime,0)
+})
 test('Bell is one four-second breeze per press, paused time consumes none',()=>{
  const r=newTrip()
  assert.equal(ringBell(r),true)

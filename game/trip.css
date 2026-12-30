@@ -36,11 +36,34 @@ main.travelling>:not(#trip,#view,#tuner,#awardLive){display:none!important}
 .lakeKeys{gap:7px}
 #trip .lakeKeys button,.lakeFoot button{background:#fffcf0f7;box-shadow:0 3px 0 #16364d55;color:#073958}
 #wayfinding{position:absolute;left:var(--pad);top:calc(var(--top) + 62px);color:white;background:#062d47ee;padding:13px 17px;border-radius:14px;font-size:17px;font-weight:750}
-#toNext{font-size:15px;color:#fff2bf;margin:4px 0 9px}
+#toNext{font-size:15px;color:#fff2bf;margin:4px 0 9px;font-variant-numeric:tabular-nums;text-wrap:pretty}
 #lakeProgress{background:#ffffff4d;height:5px;border-radius:5px;overflow:hidden}
 #lakeProgress i{display:block;height:100%;background:var(--gold)}
 #lakeMap{position:absolute;top:calc(var(--top) + 176px);left:var(--pad);width:155px;filter:drop-shadow(0 2px 4px #04284499)}
 #lakeMap svg{width:100%}
+@media(orientation:portrait) and (max-height:840px){
+ #lakeMap.besideAngler{visibility:hidden}
+}
+#rideWelcome{color:#ffe47a;font-weight:900}
+#rideWelcome:empty{display:none}
+#rideArrival{position:absolute;left:50%;transform:translateX(-50%);font-size:clamp(24px,3.1vw,43px);line-height:1.2;font-weight:950;letter-spacing:.045em;white-space:nowrap;color:#ffdf74;text-shadow:0 3px #923821,0 4px 8px #32163e}
+@media(max-width:760px),(max-height:440px){
+ .lakeHead:has(#rideArrival:not([hidden])) .lakeLogo{display:none}
+ #rideArrival{position:static;transform:none;font-size:clamp(17px,4.7vw,25px);line-height:44px;letter-spacing:0}
+}
+@media(max-width:365px){
+ #rideArrival{font-size:16px}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #onLake .lakeLogo{display:none}
+ .lakeHead{justify-content:flex-end}
+ #rideArrival{margin-right:auto}
+ #onLake #wayfinding{top:var(--top);max-width:calc(100% - 2 * var(--pad) - 190px)}
+ #trip #logButton[data-finished] em{display:none}
+}
+@media(max-width:540px){
+ #trip #logButton[data-finished] em{display:none}
+}
 .lakeFoot{bottom:var(--bot);justify-content:center}
 .lakeFoot button{min-width:100px}
 #trip #express{background:var(--gold)}

@@ -1,0 +1,129 @@
+/* The two race controllers share the same stage and controls. The scrollable
+   score sheet is separate from the poster and never sits under the buttons. */
+#result.awards,#splitResult.awards{
+ width:min(1060px,95vw);max-width:calc(100% - 16px);max-height:94vh;max-height:94dvh;
+ padding:0;background:#fffdf7;color:#092656;overflow:hidden;border-radius:24px;
+ font-variant-numeric:tabular-nums;box-shadow:0 18px 60px #01163461;
+}
+.awards[open]{display:flex;flex-direction:column}
+.awardBody{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(365px,1fr);min-height:0}
+.awardHero{position:relative;container-type:inline-size;background:#1867d9;overflow:hidden;display:grid;align-items:center}
+.awardArt{width:100%;aspect-ratio:64/53;max-height:100%;min-height:0}
+.podiumScene{display:block;width:100%;height:100%}
+.awardHero:before{content:"";position:absolute;inset:0 0 auto;height:8%;background:linear-gradient(#1867d9,transparent);pointer-events:none}
+/* Allow the right column to scroll without stretching the illustration. */
+@media(min-width:1000px) and (min-height:660px){
+ #result.awards:has(#standings li:nth-child(7)){width:min(1240px,95vw,calc(201dvh - 185px))}
+}
+@media(min-width:871px),(min-width:560px) and (orientation:landscape){
+ .awards .scoreSheet{contain:size;display:flex;flex-direction:column;justify-content:safe center}
+ .awards .scoreSheet>*{flex:none}
+ #result.awards[data-award="time"],#splitResult.awards:has(li:nth-child(2):last-child){max-width:min(900px,95vw)}
+}
+#result .awardHero h1,#splitResult .awardHero h1{
+ position:absolute;top:3.7%;left:0;width:100%;margin:0;text-align:center;font-weight:1000;
+ font-size:clamp(24px,4.2vw,54px);font-size:9.8cqw;line-height:1.25;color:white;
+ transform:skew(-10deg) rotate(-3deg);text-shadow:0 .075em #072b72,0 .12em #072b72;
+ -webkit-text-stroke:.115em #073077;paint-order:stroke fill;white-space:nowrap;
+}
+#result[data-place="1"] .awardHero h1,#splitResult .awardHero h1{color:#ffdf56}
+#result:is([data-place="1"],[data-place="2"],[data-place="3"]) h1{font-size:10.8cqw;padding-left:.5em}
+#result .scoreSheet,#splitResult .scoreSheet{
+ min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;
+ padding:clamp(16px,1.6vw,24px);scroll-padding-block:12px;align-self:stretch;
+ scrollbar-color:#81a0c5 transparent;scrollbar-width:thin;overflow-wrap:anywhere
+}
+.awards .scoreSheet:focus-visible{outline:3px solid #0062ff;outline-offset:-4px}
+.awards .scoreHead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#result .scoreHead h2,#splitResult .scoreHead h2{font-size:clamp(20px,2vw,26px);font-weight:950;line-height:1.3;color:#09275a;margin:0;font-style:italic}
+.awards .scoreHead strong{font-size:clamp(18px,1.9vw,24px);font-weight:900;color:#064dc0;line-height:1.35}
+#result #awardCourse,#splitResult #splitScore{font-size:15px;margin:4px 0 12px;color:#405673;line-height:1.5;font-weight:650;word-break:keep-all;text-wrap:balance}
+#splitResult #splitScore{text-wrap:balance}
+#result #scoreline{font-size:15px;line-height:1.6;color:#2e4263;margin:8px 0}
+#result #celebrate,#result #runSummary{margin:0}
+#result #runSummary{padding:8px 10px;font-size:14px;line-height:1.5}
+#result #celebrate span{white-space:normal}
+#result #nextAssist{margin:0 0 12px}
+#result #standings{margin-block:12px 0}
+#result #standings li{line-height:1.4;min-height:31px;padding:4px 9px;font-size:15px;gap:10px}
+#result #standings li em{font-size:14px;white-space:nowrap}
+#result #standings li.mine{background:#ffcf45}
+#result #standings img{width:21px}
+#result #seasonRecap{margin-top:16px}
+#result #yearGrid{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:4px}
+#splitCards{text-wrap:balance;overflow-wrap:anywhere}
+#splitResult #splitOrder{display:grid;grid-template-columns:1fr;margin:0;padding:0}
+#splitResult #splitOrder li{display:grid;align-items:center}
+#splitResult #splitOrder b{grid-row:span 2}
+#splitResult #splitOrder em{font-style:normal;font-weight:800}
+#splitResult #splitOrder small{grid-column:2/-1}
+#splitResult #splitOrder li{border-radius:0;grid-template-columns:52px 1fr auto;gap:5px 10px;background:transparent;border-bottom:1px solid #dce6f7;padding:17px 0;font-size:17px;line-height:1.45}
+#splitResult #splitOrder li:last-child{border-bottom:none}
+#splitResult #splitOrder b{font:850 15px/1.35 system-ui,sans-serif;background:#e6eefb;text-align:center;padding:9px 0;border-radius:9px;color:#22395b}
+#splitResult #splitOrder li:nth-child(1) b{background:#ffcf45;color:#502e00}
+#splitResult #splitOrder li:nth-child(2) b{background:#d3e4fa}
+#splitResult #splitOrder li:nth-child(3) b{background:#ffbc85;color:#632c12}
+#splitOrder strong span{padding:2px 6px;border-radius:5px;font-size:15px;font-weight:900;margin-right:7px;color:#071d43}
+#splitResult #splitOrder em{white-space:nowrap}
+#splitResult #splitOrder small{font-size:14px;color:#435774}
+#result .awardActions,#splitResult .awardActions{
+ position:static;flex:none;display:flex;align-items:stretch;justify-content:flex-end;
+ gap:12px;flex-wrap:wrap;padding:16px 24px 19px;background:#edf4ff;border-top:1px solid #d6e3f7;
+}
+.awardActions:before{content:"飞驰巢湖";font-weight:1000;color:#154694;font-size:22px;transform:skewX(-10deg);align-self:center;margin-right:auto}
+#result .awardActions button,#splitResult .awardActions button{
+ flex:0 1 auto;border-radius:12px;color:#0a3581;background:white;
+ box-shadow:0 3px 0 #c2d5f2;min-height:48px;font-size:16px;font-weight:800;padding:4px 20px
+}
+#result .awardActions button{white-space:nowrap}
+#result .awardActions #recapCards{background:#ffcf45;color:#0a294e}
+#result .awardActions button.primary,#splitResult .awardActions button.primary{
+ color:#fff;background:#0058ee;box-shadow:0 3px 0 #003cae;padding-inline:30px
+}
+#result .awardActions button:focus-visible,#splitResult .awardActions button:focus-visible{outline:3px solid #e56900;outline-offset:3px}
+#result .awardActions button:active,#splitResult .awardActions button:active{box-shadow:none}
+/* Small tablets and portrait phones scroll one continuous recap. */
+@media(max-width:870px) and (orientation:portrait),(max-width:559px){
+ #result.awards,#splitResult.awards{width:min(95vw,564px);border-radius:18px}
+ .awardBody{display:block;overflow-y:auto;overscroll-behavior:contain}
+ #result .scoreSheet,#splitResult .scoreSheet{overflow:visible}
+ .awardActions:before{display:none}
+}
+@media(max-width:920px),(max-height:640px){
+ #result .awardActions,#splitResult .awardActions{gap:8px;padding:10px 12px 13px}
+ .awardActions:before{display:none}
+ #result .awardActions button,#splitResult .awardActions button,#result .awardActions button.primary,#splitResult .awardActions button.primary{padding:5px 8px;min-height:44px;flex:1;font-size:15px}
+ #splitResult #splitCards{flex:2.1}
+ #result #standings li{font-size:14px;gap:6px;padding-inline:6px}
+ #result #standings li em{font-size:13px}
+ #splitResult #splitOrder li{padding:10px 0;font-size:15px;grid-template-columns:48px 1fr auto;gap:4px 7px}
+ #splitResult #splitOrder b,#splitResult #splitOrder small{font-size:13px}
+}
+@media(max-width:559px){
+ #splitResult .awardActions{display:grid;grid-template-columns:minmax(70px,1fr) minmax(0,2.1fr)}
+ #result .awardActions button,#result .awardActions button.primary,#splitResult .awardActions button{font-size:14px;padding-inline:4px}
+ #result .awardActions button,#result .awardActions button.primary{flex:auto;min-width:max-content}
+ #result #standings li,#result #standings li em{font-size:13px}
+ #result #standings img{width:18px}
+ #result #awardCourse,#splitResult #splitScore{font-size:14px;margin-bottom:10px}
+ #result #runSummary{font-size:13px;padding:7px}
+ #result #scoreline{font-size:14px}
+}
+@media(min-width:560px) and (orientation:landscape) and (max-height:650px), (min-width:560px) and (max-width:920px) and (orientation:landscape){
+ #result.awards,#splitResult.awards{width:min(96vw,calc(216dvh - 136px));max-height:96dvh;border-radius:16px}
+ .awardBody{grid-template-columns:minmax(0,1.1fr) minmax(272px,1fr)}
+ #result .scoreSheet,#splitResult .scoreSheet{padding:12px}
+ #splitResult #splitOrder li{grid-template-columns:44px 1fr auto;padding-block:8px;font-size:14px}
+ #splitResult #splitOrder small{font-size:12px}
+ #splitResult #splitScore,#result #awardCourse{font-size:14px;margin-bottom:8px}
+ #result #scoreline{font-size:14px}
+}
+@media(min-width:560px) and (max-width:650px) and (orientation:landscape){
+ #splitResult #splitScore{font-size:13px}
+}
+@keyframes cupRaise{0%{transform:translateY(11px) scale(.94)}45%{transform:translateY(-9px) scale(1.01)}78%{transform:translateY(2px)}100%{transform:none}}
+@keyframes cupShower{0%{opacity:0;transform:translateY(-170px) rotate(20deg)}12%{opacity:1}100%{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .awards[open] .podiumPop{animation:cupRaise .62s ease-out both}
+ .awards[open] .toss{animation:cupShower 1.45s ease-out both}
+}

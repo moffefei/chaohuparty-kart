@@ -76,7 +76,8 @@ let updateRaceMap
 function updateHud(){
  const {s,time,coins,parcels,boost,bomb,cool}=state
  updateRaceMap()
- $('prog').style.width=100*clamp((s-stops[startAt])/(goal-stops[startAt]),0,1)+'%'
+ $('prog').style.width=100*raceDistance.progress(s)+'%'
+ $('roadLeft').textContent='剩 '+raceDistance.label(s)
  $('position').textContent=familyMode?'第 '+(state.stage+1)+' 棒':cars.length===1?Math.max(0,time).toFixed(1)+'s':orderNow().indexOf(state)+1
  $('count').hidden=time>.42
  $('count').classList.toggle('above',time< -1.2&&!reduce&&!state.cockpit)
@@ -96,8 +97,8 @@ function updateHud(){
   $('startLight').textContent=state.launch?(state.launch>1?'完美起步':'起步喷射'):time< -1?driveManual()?throttleHint():'倒数到 1 时点火':perfect?'现在！':padInput.id.startsWith('手机')?'按冲刺点火':padInput.used?'按 A 点火':mobilePlay?'点右下角「点火」':'按空格点火'
   $('startLight').classList.toggle('hot',state.launch>1||!state.launch&&perfect)
  }else{
-  $('power').disabled=state.ban>0||coins<cost()||boost>0||state.hit>0
-  $('power').textContent=state.ban>0?'封锁中':boost>0?'加速 '+boost.toFixed(1)+'s':'加速 '+cost()+'币'
+  $('power').disabled=!!state.drone||state.ban>0||coins<cost()||boost>0||state.hit>0
+  $('power').textContent=state.drone?'飞行中':state.ban>0?'封锁中':boost>0?'加速 '+boost.toFixed(1)+'s':'加速 '+cost()+'币'
  }
  $('fire').disabled=state.ban>0||time<0||!bomb||cool>0||state.hit>0
  const target=lockOn(state,sameRoad(state,cars))
@@ -114,6 +115,9 @@ function updateHud(){
   $('fire').setAttribute('aria-label','副驾助威'+(delay?'，还需 '+delay+' 秒':''))
  }
  blockadeHud(blockade,state,shots.some(b=>b.route===state.detour&&b.aim===state&&Math.abs(b.toX-state.x)<2.4))
+ // Keep the tunnel roof clear for the station signs and swimmers.
+ const feature=courseFeature(s,72)
+ $('bottom').classList.toggle('tunnel',feature===metroRun||feature===lakeRun)
  $('msg').hidden=time>=toastEnd||time<0
  if(time<toastEnd&&$('msg').textContent!==toastText)$('msg').textContent=toastText
  const drift=state.drift
@@ -131,8 +135,7 @@ function updateHud(){
  if(turnoff||branch){
   let cue
   if(turnoff){
-   const remaining=Math.ceil(turnoff.start-s)
-   cue=(turnoff.height?'右道取伞 ↗ ':'右转上栈道 ↗ ')+remaining+' m'
+   cue=(turnoff.height?'右道取伞 ↗ ':'右转上栈道 ↗ ')+raceDistance.label(s,turnoff.start)
   }else{
    const gate=evo?.gates[evo.index]
    const next=gate&&gate.d<branch.end&&gate.d<(branch.rings[state.nextRing]?.d??Infinity)?gate:branch.rings[state.nextRing]
@@ -143,7 +146,10 @@ function updateHud(){
   return
  }
  if(evo)return
- $('name').textContent=courseFeature(s,72)?.label||byLake(s)||places[state.stage]
+ // Keep the flight hint until the approach to the underground station.
+ const nearStation=s>=metroRun.start-20&&s<=metroRun.end-metroRun.ramp/2
+ const label=feature===metroRun&&!nearStation?null:feature?.label
+ $('name').textContent=hefeiNameAt(s)||label||byLake(s)||places[state.stage]
  const next=items.find(o=>o.d>s&&!o.used&&(o.type==='box'||o.type==='soft'))
  if(!drift?.level&&time>=toastEnd&&next&&next.d-s<(state.power&&state.stage===1?225:74)){
   const direction=next.x-state.x
@@ -185,6 +191,7 @@ function garage(){
  clearRaceMap()
  if(splitActive)exitSplit()
  quietFair();fairArt(0,0,false)
+ $('bottom').classList.remove('carried')
  stopRadio();$('raceCards').hidden=true
  blockade=null;blockadeArt(null);blockadeHud(null,state,false)
  resetSeason(null)
@@ -214,6 +221,7 @@ function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
  startAt=i;finishCount=0;goal=tour?length:stops[i+1]
  resetSeason(annual&&i===0?seasonRun(stops[0],goal):null)
  cars=raceGrid(chosen,stops[i],familyMode?1:fieldCount,bench)
+ raceDistance=courseKm.section(i,tour?map.gates.length:i+1,cars[0].s)
  for(const c of cars)Object.assign(c,{lastJunction:null,detour:null,flights:0,piers:0,goldRings:0,rings:0,nextRing:0})
  const slot=cars.findIndex(c=>c.id===chosen)
  $('rank').classList.toggle('timeTrial',cars.length===1)
@@ -240,15 +248,19 @@ function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
 }
 function finish(){
  state.done=true;held.clear();motor(false);stopRadio()
- $('resultTitle').textContent=cars.length===1?'单车计时 · '+state.clock.toFixed(2)+' 秒':state.finish===1?'冠军！':('第 '+state.finish+' 名完赛')
- $('scoreline').textContent=(tour?'环湖十站':'第 '+num(startAt)+' 段 · '+sprintRoute(startAt))+' · '+state.clock.toFixed(2)+' 秒 · 命中 '+state.kills+' 次 · 包裹 '+state.total+' 件'
- $('standings').innerHTML=orderNow().map((c,i)=>{
+ const order=orderNow()
+ $('awardMode').textContent=familyMode?'家庭接力':cars.length===1?'单车计时':evo?'年度进化':tour?'环湖十站':'单站冲刺'
+ $('awardTime').textContent=familyMode?(legs.length+1)+' / '+playerCount+' 棒':state.clock.toFixed(2)+' 秒'
+ $('awardCourse').textContent=tour?'合肥滨湖出发 · '+courseKm.lap:
+  (evo?'合肥滨湖 · 12 道月份门':'第 '+num(startAt)+' 段 · '+sprintRoute(startAt))+' · '+sprintLength(startAt)
+ $('scoreline').textContent='命中 '+state.kills+' 次 · 包裹 '+state.total+' 件'
+ $('standings').innerHTML=order.map((c,i)=>{
   const [key,name]=teams[c.id]
-  return '<li class="'+(c===state?'mine':'')+'"><b>'+num(i)+'</b><img alt="" src="'+assets.icons[key]+'">'+name+(c===state?' · 你':'')+'<em>'+(c.finish?c.clock.toFixed(2)+' s':'距终点 '+Math.ceil(goal-c.s)+' m')+'</em></li>'
+  return '<li class="'+(c===state?'mine':'')+'"><b>'+num(i)+'</b><img alt="" src="'+assets.icons[key]+'">'+name+(c===state?' · 你':'')+'<em>'+(c.finish?c.clock.toFixed(2)+' s':'距终点 '+raceDistance.label(c.s))+'</em></li>'
  }).join('')
  if(evo)seasonScore()
  else $('scoreline').textContent+=' · 收到 '+visitedStops.size+' 张知识卡'
- if(!familyMode&&cars.length===1)$('scoreline').textContent=recordSolo(state.clock)+' · '+(evo?'年度进化':tour?'环湖十站':'第 '+num(startAt)+' 段 · '+sprintRoute(startAt))
+ if(!familyMode&&cars.length===1)$('scoreline').textContent=recordSolo(state.clock)
  if(state.launch)$('scoreline').textContent+=state.launch>1?' · 完美起步':' · 起步喷射'
  $('scoreline').textContent+=' · 躲开 '+blockade.dodges+' 枚封杀弹 · 拦截 '+blockade.deflected+' 枚'
  if(state.flights||state.piers)$('scoreline').textContent+=' · 滑翔 '+state.flights+' 次 · 栈道 '+state.piers+' 段 · 金环 '+state.goldRings+' 枚'
@@ -258,8 +270,8 @@ function finish(){
  if(familyMode)relayResult()
  $('runSummary').textContent=(familyMode?'全家':'本局')+'收卡 '+earned.count+' 张 · 首次收藏 '+earned.newCount+' 张'+(familyMode?'': ' · 连收冲刺 '+state.streaks+' 次')
  $('recapCards').textContent='本局卡牌 '+earned.count
- fairResult();result.showModal();result.scrollTop=0
- if(familyMode)$('again').focus({preventScroll:true})
+ fairResult()
+ showAwards(result,awardsFor(order,state,familyMode?'relay':'solo',legs.length,legs.length===playerCount))
 }
 function nearMonster(aim){
  if(state.detour)return
@@ -288,7 +300,7 @@ function boost(){
   if(primeLaunch(state))fx(state.launch>1?1120:780)
   return
  }
- if(state.ban>0||!state.running||state.done||book.open||state.time<0||state.hit||state.coins<cost()||state.boost>0)return
+ if(state.drone||state.ban>0||!state.running||state.done||book.open||state.time<0||state.hit||state.coins<cost()||state.boost>0)return
  state.coins-=cost();state.boost=2.5;fx(320)
  if(evo)evo.coupon=false
 }
@@ -415,6 +427,17 @@ function grab(a){
  state.parcels++;state.total++;fx(1380);say((arm?'自动接单':'成功接住')+' · '+state.parcels+' / 3')
 }
 function encounter(c,a){
+ if(a.type==='drone'){
+  if(c===state&&fair.flight)return
+  if(catchDrone(c,a)){
+   cancelDrift(c)
+   if(c===state){
+    $('partyMsg').textContent='六轴无人机起飞，可以左右调整落点'
+    fairSound('jump')
+   }
+  }
+  return
+ }
  const gap=Math.abs(c.x-a.x)
  const reach=c===state&&a.type==='bomb'&&relayReach(evo,gap)
  if((a.used&&a.type!=='coin')||(gap>1.68&&!reach))return
@@ -461,33 +484,36 @@ function step(dt){
  let turn=Number(held.has('1'))-Number(held.has('-1'))
  if(!turn)turn=padInput.x
  const brake=held.has('0')||padInput.brake
- const burst=!a.detour?.height&&driftStep(a,Math.abs(turn)>.5?turn:0,brake,dt)
+ const burst=!a.drone&&!a.detour?.height&&driftStep(a,Math.abs(turn)>.5?turn:0,brake,dt)
  if(burst){say(burst);fx(a.drift.jetLevel===2?820:580)}
  if(turn||Math.abs(a.nudge-a.x)<.12)a.nudge=undefined
  if(a.nudge!==undefined)turn=clamp((a.nudge-a.x)*.95,-1,1)
- if(familyMode&&assisted)turn=fairAim(a,turn)
- if(a.stage===3&&a.power&&!turn&&!a.detour){
+ if(familyMode&&assisted&&!a.drone)turn=fairAim(a,turn)
+ if(a.stage===3&&a.power&&!turn&&!a.detour&&!a.drone){
   const target=items.find(o=>!o.used&&o.type==='box'&&o.d>=a.s&&o.d-a.s<78)
   if(target)turn=clamp((target.x-a.x)*.8,-1,1)
  }
  for(const obj of items)if(!obj.used&&obj.type==='monster')obj.x=clamp(obj.home+1.48*Math.sin(a.time*2.35+obj.d),-4.4,4.4)
  for(const c of cars){
   if(c.finish)continue
-  const before=c.s
+  const before=c.s,air=c.drone
   if(c.fairLift&&state.time-c.fairLift.start>=c.fairLift.duration)c.fairLift=null
   const branch=c.detour||junctions.find(f=>before<f.start&&before>f.start-60)
   const field=sameRoad(c,cars),prior=shots.length
-  let dir=c===a?turn:driveAI(c,field,c.detour?[]:items,shots,a.time,dt,chance)
+  let dir=c===a?turn:driveAI(c,field,c.detour||air?[]:items,shots,a.time,dt,chance)
   if(c!==a){
    if(shots.length>prior)shots.at(-1).route=c.detour
    const aim=shoreTarget(c,branch)
    if(aim!==undefined)dir=clamp((aim-c.x)*.92,-1,1)
   }
-  const slip=field.some(t=>t!==c&&!t.finish&&t.s>before+4&&t.s<before+16&&Math.abs(t.x-c.x)<1.4)
+  const slip=field.some(t=>t!==c&&!t.drone&&!t.finish&&t.s>before+4&&t.s<before+16&&Math.abs(t.x-c.x)<1.4)
   // Smooth catch-up, never teleport or change a recorded finish.
   const gap=a.s-c.s
   const catchUp=clamp((gap-13)*.095,-3.75,10)*(goal-a.s<86?.34:1)
-  const pace=c===a?(familyMode&&assisted?24:30):28.9+Math.sin(c.grid*4+a.time*.58)*2.1+catchUp
+  // A full tour includes ten stages of pickups, jets and gliding. Keep its
+  // cruise near nine minutes without slowing sprints or weakening boosts.
+  const cruise=tour?26:30
+  const pace=c===a?(familyMode&&assisted?24:cruise):cruise-1.1+Math.sin(c.grid*4+a.time*.58)*2.1+catchUp
   const braking=c===a&&brake
   const onFork=c.detour
   moveCar(c,dir,braking,dt,onFork?.height?pace+4:coursePace(c.s,pace),slip,c===a&&driveManual()?(keyboardPedal()?1:padInput.throttle):undefined)
@@ -504,12 +530,24 @@ function step(dt){
    if(c===a)for(const o of items)if(o.d<=c.s&&o.d>before&&['box','chip','soft'].includes(o.type))o.used=true
    continue
   }
-  crossFair(c,before)
-  if(crossPad(c,before,braking)&&c===a){say('算力加速带 · 免费喷射');fx(840)}
-  for(const obj of items){
-   if(obj.d<=before||obj.d>c.s||(obj.used&&obj.type!=='coin'))continue
-   if(c===a&&['chip','soft','box','coin'].includes(obj.type))grab(obj)
-   else encounter(c,obj)
+  if(air){
+   if(c===a&&air.age-dt<air.duration*.605&&air.age>=air.duration*.605){
+    $('partyMsg').textContent='降落伞打开'
+    fairSound('trick')
+   }
+   if(c===a&&!c.drone){
+    $('partyMsg').textContent='平稳着陆'
+    fairSound('land');say('平稳着陆！')
+   }
+  }else{
+   crossFair(c,before)
+   if(crossPad(c,before,braking)&&c===a){say('算力加速带 · 免费喷射');fx(840)}
+   for(const obj of items){
+    if(obj.d<=before||obj.d>c.s||(obj.used&&obj.type!=='coin'))continue
+    if(c===a&&['chip','soft','box','coin'].includes(obj.type))grab(obj)
+    else encounter(c,obj)
+    if(c.drone)break
+   }
   }
   if(c.s>=goal)c.clock=a.time-(c.s-goal)/c.speed
  }
@@ -518,6 +556,7 @@ function step(dt){
  }
  // Allow a genuine airborne pass, then restore normal contact on landing.
  for(const c of cars){
+  if(c.drone)continue
   const flight=c===a?fair.flight:c.fairLift
   c.jumpHeight=flight?fairPose(flight,a.time).height:0
  }

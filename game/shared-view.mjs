@@ -6,7 +6,7 @@ export function framePack(){
  const s=(lo+hi)*.5,origin=at(s)
  const axis=at(s-10).sub(at(s+10));axis.y=0;axis.normalize()
  const side=V(axis.z,0,-axis.x)
- const points=cars.map(c=>shoreAt(c.detour,c.s,c.x).sub(origin))
+ const points=cars.map(c=>shoreAt(c.detour,c.s,c.x,c.jumpHeight||0).sub(origin))
  const width=points.map(p=>p.dot(side))
  const left=Math.min(-6.7,...width),right=Math.max(6.7,...width)
  // Reset the lens after a resize, even when the race clock is paused.
@@ -15,7 +15,7 @@ export function framePack(){
  const fork=clamp((right-left-16)/32,0,1)
  // Follow the downhill grade from above the trailing driver. A flat
  // camera would disappear behind the first crest when four cars fan out.
- const descent=featureMix(parkRun,s,32)*Math.max(0,-incline(s))
+ const descent=Math.max(featureMix(parkRun,s,32),featureMix(metroRun,s,16))*Math.max(0,-incline(s))
  const pitch=descent*.74+(reduce?.64:.38+.28*clamp((hi-lo)/29,0,1))+.14*narrow+.36*fork*narrow
  const back=axis.clone().multiplyScalar(Math.cos(pitch))
  back.y=Math.sin(pitch)
@@ -36,9 +36,10 @@ export function framePack(){
  for(const [i,p] of points.entries()){
   const dz=p.dot(back),dy=p.dot(up)
   const wing=cars[i].detour?.height?shorePose(cars[i].detour,cars[i].s).wing:0
-  const radius=2.15+wing*2.45
+  const air=cars[i].drone?dronePose(cars[i].drone).frame:0
+  const radius=2.15+wing*2.45+air*.73
   distance=Math.max(distance,dz+2.2+(Math.abs(width[i]-mid)+radius)/(.91*tx))
-  lower=Math.max(lower,dy+2.7+wing*2.6+top*ty*(dz+1.5))
+  lower=Math.max(lower,dy+2.7+wing*2.6+air*3+top*ty*(dz+1.5))
   upper=Math.min(upper,dy-1.25-bottom*ty*(dz+1.8))
  }
  distance=Math.max(distance,(lower-upper)/((top+bottom)*ty))
@@ -92,7 +93,8 @@ export function projectSeats(){
   tag.hidden=!!c.finish
   if(c.finish)continue
   const wing=c.detour?.height?shorePose(c.detour,c.s).wing:0
-  const p=shoreAt(c.detour,c.s,c.x,2.5+3.55*wing).project(camera)
+  const lift=c.drone?c.jumpHeight+3.1*dronePose(c.drone).frame:0
+  const p=shoreAt(c.detour,c.s,c.x,2.5+3.55*wing+lift).project(camera)
   const x=clamp((p.x+1)*w*.5,tw/2+2,w-tw/2-2)
   const y=(1-p.y)*h*.5-8
   visible.push({tag,x,y})
@@ -123,8 +125,8 @@ export function sharedInfo(order){
  const set=(el,value)=>{if(el.textContent!==value)el.textContent=value}
  const t=state.time
  set(sharedCount,t<0?String(Math.ceil(-t)):t<.55?'GO!':'')
- set(sharedDistance,'剩 '+Math.max(0,Math.ceil(goal-order[0].s))+' m')
- sharedBar.style.transform='scaleX('+clamp((order[0].s-stops[startAt])/(goal-stops[startAt]),0,1)+')'
+ set(sharedDistance,'剩 '+raceDistance.label(order[0].s))
+ sharedBar.style.transform='scaleX('+raceDistance.progress(order[0].s)+')'
  for(const [i,c] of cars.entries()){
   const p=sharedSeats[i]
   set(p.rank,'第 '+(order.indexOf(c)+1)+' 名')
@@ -132,6 +134,6 @@ export function sharedInfo(order){
   set(p.info,c.finish?c.clock.toFixed(2)+' 秒':c.coins+' 币 · 弹 '+c.bomb)
   const note=c.finish?'已冲线':t<c.until?c.notice:t<0?t>=-1?'现在点火':'准备':driveManual()&&c.speed<.3?splitPedal(i):c.catching?'追赶中':c.boost>0?'冲刺中':c.shield>0?'护盾 '+Math.ceil(c.shield)+'s':''
   const compact=innerWidth<=430&&note.length>6?note.split(' · ').at(-1):note
-  set(p.note,compact||speed+' km/h')
+  set(p.note,droneNotice(c,true)||compact||speed+' km/h')
  }
 }

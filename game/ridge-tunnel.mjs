@@ -163,7 +163,7 @@ export function makeRidgeTunnel({start,end}){
   c.fillStyle='white';c.font='900 152px STSong,"Songti SC",serif'
   c.fillText('银屏山隧道',w/2,104,w-85)
   c.fillStyle='#ffe4a1';c.font='bold 42px Arial,sans-serif'
-  c.fillText('Y I N P I N G S H A N    /    '+Math.round(span)+' m',w/2,205)
+  c.fillText('Y I N P I N G S H A N    /    '+rideDistance.label(start,end),w/2,205)
  },1024,256)
  const lanes=texture((c,w,h)=>{
   c.fillStyle='#0e2635';c.fillRect(0,0,w,h)

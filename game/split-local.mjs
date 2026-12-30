@@ -158,7 +158,7 @@ function splitMenu(dialog,p,hit,now,dt,s){
   else dialog.close()
   return
  }
- if(p.scroll)dialog.scrollTop+=p.scroll*dt*620
+ if(p.scroll)padScrollArea(dialog).scrollTop+=p.scroll*dt*620
  if(repeatDirection(s.nav,p.dir,now))padNavigate(dialog,p.dir)
  if(hit('ok')){
   const el=document.activeElement
@@ -253,6 +253,7 @@ function launchSplit(){
  resetStopRun();splitCard=0
  shots=[];bursts.length=0
  cars=splitGrid(activeSeats().map(s=>s.team),stops[startAt],startAt)
+ raceDistance=courseKm.section(startAt,startAt+1,cars[0].s)
  Object.assign(state,cars[0],{running:true,done:false})
  cars[0]=state
  splitActive=true
@@ -346,17 +347,21 @@ export function splitTick(dt){
 function finishSplit(){
  stopRadio();clearSeats()
  const order=orderNow()
- $('splitWin').textContent='P'+order[0].grid+' 获胜！'
+ $('splitField').textContent=order.length+' 人完赛'
  $('splitCards').textContent=splitCard?'卡牌 '+cardLabel(splitCard):'本局未收卡 · 看卡册'
  $('splitScore').textContent='第 '+num(startAt)+' 段 · '+sprintRoute(startAt)+' · '+sprintLength(startAt)
  $('splitOrder').replaceChildren(...order.map(c=>{
   const row=document.createElement('li')
   const place=document.createElement('b'),who=document.createElement('strong'),clock=document.createElement('em'),stats=document.createElement('small')
-  place.textContent=num(c.finish-1)
-  who.textContent='P'+c.grid+' · '+teams[c.id][1]
+  place.textContent=['冠军','亚军','季军'][c.finish-1]||'第 '+c.finish+' 名'
+  const seat=document.createElement('span')
+  seat.style.backgroundColor=seatColors[c.grid-1]
+  seat.textContent='P'+c.grid
+  who.append(seat,teams[c.id][1])
   clock.textContent=c.clock.toFixed(2)+' 秒'
   stats.textContent='命中 '+c.kills+' 次 · 包裹 '+c.total+' 件 · 金环 '+c.goldRings+' 枚'
   row.append(place,who,clock,stats);return row
  }))
- splitResult.showModal();splitResult.scrollTop=0
+ fairSound('finish')
+ showAwards(splitResult,awardsFor(order,state,'local'))
 }

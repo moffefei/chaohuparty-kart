@@ -57,7 +57,8 @@ export function lakeFlight(parent,run,month,ride,reading){
  }
  if(!flypast)return
  const {frame}=flypast
- frame.visible=!!run&&!reading&&!!visits[run.index]
+ // The close-up ride flyby must also stay out of station and tunnel scenes.
+ frame.visible=!!run&&!reading&&!!visits[run.index]&&!courseFeature(run.s,14)&&!touringView(run)
  if(!frame.visible)return
  if(run!==flypast.run){
   flypast.run=run

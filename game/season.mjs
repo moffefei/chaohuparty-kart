@@ -18,7 +18,7 @@ export function seasonHud(){
  $('stage').textContent='年度进化 · '+m.month+' 月 ›'
  $('name').textContent='合肥滨湖 · 进化 '+evo.level+'/3'
  $('loot').textContent=m.month+' 月 · '+m.title
- $('read').textContent=g?direction+'　'+Math.ceil(g.d-state.s)+' m':'全年回看 ›'
+ $('read').textContent=g?direction+'　'+raceDistance.label(state.s,g.d):'全年回看 ›'
  const preview=$('forecast')
  preview.hidden=!evo.gates[3].taken||evo.index>=11
  if(!preview.hidden)preview.textContent='后续 '+evo.gates.slice(evo.index+1,evo.index+3).map(o=>o.month+'月'+(o.x<0?'←':o.x>0?'→':'↑')).join(' ')
@@ -63,7 +63,7 @@ export function passMonth(){
  say(notice.join(' · '))
 }
 export function seasonScore(){
- $('scoreline').textContent='年度进化 · '+state.clock.toFixed(2)+' 秒 · 命中 '+state.kills+' 次 · '+evo.best+' 连收'
+ $('scoreline').textContent='命中 '+state.kills+' 次 · '+evo.best+' 连收'
  $('medals').innerHTML=modules2026.map((m,i)=>'<div class="'+(evo.gear[i]?'earned':'')+'"><b>'+m+'</b>'+pitMonths[i]+' 月 · '+(evo.gear[i]?'已装配':'未收集')+'</div>').join('')
  $('skillStats').textContent='自己拾取 '+evo.manual+' 币，助手另收 '+evo.extra+' 币。释放 '+evo.uses+' 次，拦截 '+evo.saved+' 次，尾翼加速 '+evo.sprints+' 次。'
  $('skillStats').textContent+=' 漂移喷射 '+state.drift.releases+' 次。'

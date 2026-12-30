@@ -15,10 +15,12 @@ const routes=shoreRoutes(stops)
 function car(path,x){
  return {s:path.start+.25,detour:null,coins:0,rings:0,boost:0,flights:0,piers:0,goldRings:0,x}
 }
-test('five flight paths and three piers meet the ground, within their own sectors',()=>{
- assert.equal(routes.filter(f=>f.height).length,5)
- assert.equal(routes.filter(f=>!f.height).length,3)
- assert.equal(routes.flatMap(f=>f.rings).length,23)
+test('seven flight paths and six piers cover all ten sectors and meet the ground',()=>{
+ assert.equal(routes.filter(f=>f.height).length,7)
+ assert.equal(routes.filter(f=>!f.height).length,6)
+ assert.equal(routes.flatMap(f=>f.rings).length,46)
+ assert.equal(new Set(routes.map(f=>f.stage)).size,10)
+ assert(routes.every((f,i)=>i===0||f.start>routes[i-1].end+100))
  for(const f of routes){
   assert(f.start>=stops[f.stage]+170&&f.end<stops[f.stage+1]-90)
   for(const d of [f.start-1,f.start,f.end,f.end+1])assert.deepEqual(shorePose(f,d),{x:0,y:0,wing:0})
@@ -31,6 +33,21 @@ test('five flight paths and three piers meet the ground, within their own sector
    if(a.y>.001)assert(a.x-6.12>7.05,'a raised deck must not cross the main road')
   }
  }
+})
+test('a second fork offers a different racing line, and a steady right lane earns the Guishan jet',()=>{
+ for(const stage of [3,5,7]){
+  const [first,second]=routes.filter(f=>f.stage===stage)
+  assert.notDeepEqual(first.rings.map(r=>r.x),second.rings.map(r=>r.x))
+ }
+ const f=routes.find(f=>f.stage===4),c=car(f,3.55)
+ passJunction(c,f.start-.3,f)
+ for(const r of f.rings){
+  c.s=r.d
+  passJunction(c,c.s-.3,f)
+ }
+ c.s=f.end
+ assert.equal(passJunction(c,c.s-.3,f),'jet')
+ assert.equal(c.goldRings,2)
 })
 test('choose once by lane, no double collection after a rear-end bump',()=>{
  for(const f of routes){

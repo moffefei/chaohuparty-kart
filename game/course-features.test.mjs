@@ -10,10 +10,10 @@ const map=geographicTrack()
 const stops=map.gates.map(g=>g.fraction*map.lap).concat(map.lap)
 const base=d=>sampleGrade(map.rows,d/map.lap)*.01
 const level=d=>courseHeight(d,base(d))
-const [lake,ridge,park]=courseFeatures
+const [metro,lake,ridge,park]=courseFeatures
 
-test('the three rides fit sprints 03, 06 and 10 without moving gates, forks or spans',()=>{
- assert.deepEqual(courseFeatures.map(f=>f.stage+1),[3,6,10])
+test('the four rides fit sprints 01, 03, 06 and 10 without moving gates, forks or spans',()=>{
+ assert.deepEqual(courseFeatures.map(f=>f.stage+1),[1,3,6,10])
  const forks=shoreRoutes(stops)
  for(const f of courseFeatures){
   const {stage,start,end}=f
@@ -21,10 +21,28 @@ test('the three rides fit sprints 03, 06 and 10 without moving gates, forks or s
   assert.equal(courseFeature(start-1),undefined)
   assert.equal(courseFeature(start-65,72),f)
   assert.equal(courseFeature((start+end)/2),f)
-  assert(forks.every(b=>b.end<start-70||b.start>end+70))
-  assert(map.spans.every(b=>b.d+b.half<start-70||b.d-b.half>end+70))
+  const clearance=f===metro?20:70
+  assert(forks.every(b=>b.end<start-clearance||b.start>end+clearance))
+  assert(map.spans.every(b=>b.d+b.half<start-clearance||b.d-b.half>end+clearance))
  }
  for(let d=0;d<map.lap;d++)if(!courseFeature(d))assert.equal(level(d),base(d))
+})
+
+test('Line 1 descends after the flyover, runs underground and climbs out before Nanfei bridge',()=>{
+ const {start,end,ramp,floor}=metro
+ assert(start>shoreRoutes(stops)[0].end)
+ assert(end<map.spans[0].d-map.spans[0].half)
+ assert.match(metro.title,/合肥地铁 1 号线/)
+ for(let i=0;i<ramp;i++){
+  assert(level(start+i)>level(start+i+1))
+  assert(level(end-i)>level(end-i-1))
+ }
+ assert(end-start-2*ramp>100)
+ for(let d=start+ramp;d<=end-ramp;d++){
+  assert(Math.abs(level(d)-floor)<1e-8)
+  assert(level(d)+11<base(d))
+  assert.equal(coursePace(d,30),30)
+ }
 })
 
 test('smooth transitions, submerged glass roof and a mountain above the road',()=>{

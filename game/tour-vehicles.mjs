@@ -68,9 +68,9 @@ function tourFairing(p,m,stations){
 // The step-through bike is built at the same scale as the other miniatures.
 // The front fork, its mudguard and basket swivel with the wheel. Hand grips
 // stay near the steering axis so the small road corrections keep hands in place.
-function lakeBicycle(parent){
+function lakeBicycle(parent,teal=0x00978d,wheels=null,basketOn=true){
  const root=group(parent),frame=group(root),seat=group(root,0,1.32,.38),axles=[]
- const teal=0x00978d,ivory=0xffe1a2,tyre=0x20222a,saddle=0x863f27,ink=0x1b2b3d
+ const ivory=0xffe1a2,tyre=0x20222a,saddle=0x863f27,ink=0x1b2b3d
  const silver=new T.MeshStandardMaterial({color:0xe0e8f0,metalness:.59,roughness:.24})
  const radius=.52,hub=radius+.026,base=.987,bb=.118,reach=.223
  const front=group(root,0,hub,-base),fork=group(front,0,-hub,base)
@@ -82,19 +82,24 @@ function lakeBicycle(parent){
   shade(frame,0,.051,z,.53,.93)
   // A narrow dark tread, cream sidewalls and a polished rim. The spokes
   // alternate left and right hub flanges and carry two amber reflectors.
-  ring(spin,tyre,0,0,0,.468,.052).rotation.y=pi/2
-  ring(spin,silver,0,0,0,.412,.022).rotation.y=pi/2
-  for(const s of [-1,1]){
-   ring(spin,ivory,s*.031,0,0,.454,.022).rotation.y=pi/2
-   cylinder(spin,silver,s*.045,0,0,.053,.021,'x')
+  if(wheels){
+   // Share the original packed rim and spokes while spinning independently.
+   for(const part of wheels[Number(h>0)].spin.children)spin.add(part.clone())
+  }else{
+   ring(spin,tyre,0,0,0,.468,.052).rotation.y=pi/2
+   ring(spin,silver,0,0,0,.412,.022).rotation.y=pi/2
+   for(const s of [-1,1]){
+    ring(spin,ivory,s*.031,0,0,.454,.022).rotation.y=pi/2
+    cylinder(spin,silver,s*.045,0,0,.053,.021,'x')
+   }
+   for(let i=0;i<24;i++){
+    const a=TAU*i/24,y=Math.cos(a),v=Math.sin(a)
+    rod(spin,silver,[i%2?.044:-.044,-v*.036,y*.036],[0,.411*y,.411*v],.0055)
+    if(i%12===0)orb(spin,0xffa21a,0,y*.328,0,.019,.056,.019)
+   }
+   cylinder(spin,ink,0,0,0,.038,.151,'x')
+   packTourParts(spin,true)
   }
-  for(let i=0;i<24;i++){
-   const a=TAU*i/24,y=Math.cos(a),v=Math.sin(a)
-   rod(spin,silver,[i%2?.044:-.044,-v*.036,y*.036],[0,.411*y,.411*v],.0055)
-   if(i%12===0)orb(spin,0xffa21a,0,y*.328,0,.019,.056,.019)
-  }
-  cylinder(spin,ink,0,0,0,.038,.151,'x')
-  packTourParts(spin,true)
   const f=h<0?fork:frame
   const guard=new T.TorusGeometry(.561,.023,10,40,h<0?2.51:2.78)
   const mud=set(f,new T.Mesh(guard,paint(teal)),0,hub,z)
@@ -151,24 +156,31 @@ function lakeBicycle(parent){
  bar([-.237,1.791,-.539],[-.3,1.804,-.488],.012,ink)
  // An open wicker basket. Each row passes alternately inside and outside
  // the uprights. Closed hoops and a recessed floor stay visible from above.
- const basket=group(fork,0,1.159,-1.013)
- cylinder(basket,0x98522a,0,0,0,.199,.034)
- for(let j=0;j<24;j++){
-  const a=TAU*j/24,x=Math.cos(a),z=Math.sin(a)
-  rod(basket,0x93502a,[.19*x,0,.19*z],[.264*x,.349,.264*z],.012)
+ if(basketOn){
+  const basket=group(fork,0,1.159,-1.013)
+  cylinder(basket,0x98522a,0,0,0,.199,.034)
+  for(let j=0;j<24;j++){
+   const a=TAU*j/24,x=Math.cos(a),z=Math.sin(a)
+   rod(basket,0x93502a,[.19*x,0,.19*z],[.264*x,.349,.264*z],.012)
+  }
+  for(let j=0;j<11;j++){
+   const y=.015+j*.032,r=.19+.212*y
+   const pts=Array.from({length:48},(_,i)=>{
+    const a=TAU*i/48,k=r+.014*Math.cos(a*12+j*pi)
+    return V(k*Math.cos(a),y,k*Math.sin(a))
+   })
+   const weave=new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),96,.016,6,true)
+   set(basket,new T.Mesh(weave,paint(j%2?0xc37b40:0xdf9b52)),0,0,0)
+  }
+  ring(basket,0x9f5429,0,.353,0,.266,.023).rotation.x=pi/2
+  ring(basket,0xe9ae62,0,.361,0,.268,.014).rotation.x=pi/2
+  for(const y of [1.221,1.387])rod(fork,silver,[0,y,-.829],[0,y,-.71+.41*(y-1.126)],.025)
+ }else{
+  rod(fork,silver,[0,1.24,-.66],[0,1.31,-.84],.031)
+  cylinder(fork,teal,0,1.35,-.84,.133,.18,'z')
+  cylinder(fork,silver,0,1.35,-.944,.128,.04,'z')
+  orb(fork,0xfff5c5,0,1.35,-.965,.097,.097,.044)
  }
- for(let j=0;j<11;j++){
-  const y=.015+j*.032,r=.19+.212*y
-  const pts=Array.from({length:48},(_,i)=>{
-   const a=TAU*i/48,k=r+.014*Math.cos(a*12+j*pi)
-   return V(k*Math.cos(a),y,k*Math.sin(a))
-  })
-  const weave=new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),96,.016,6,true)
-  set(basket,new T.Mesh(weave,paint(j%2?0xc37b40:0xdf9b52)),0,0,0)
- }
- ring(basket,0x9f5429,0,.353,0,.266,.023).rotation.x=pi/2
- ring(basket,0xe9ae62,0,.361,0,.268,.014).rotation.x=pi/2
- for(const y of [1.221,1.387])rod(fork,silver,[0,y,-.829],[0,y,-.71+.41*(y-1.126)],.025)
  // Rear sprocket, chain, front chainring, cranks and independent pedals.
  const crank=group(root,0,hub,bb),pedals=[]
  const chainring=.164,sprocket=.041
