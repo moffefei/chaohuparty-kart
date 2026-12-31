@@ -40,22 +40,9 @@ function tripStatus(){
  $('tripStatus').textContent=!visits.length?'模型资料待补':!ready?'3D 不可用 · '+total:
   '自动收卡 · '+total+' · 打卡 '+souvenirs.size+' / '+visits.length+' 站'
 }
-function bellSound(){
- if(muted)return
- try{
-  ctx??=new AudioContext();ctx.resume()
-  for(const [pitch,vol,lead] of [[1046,.07,0],[1568,.034,0],[2092,.024,.085],[1319,.047,.12]]){
-   const tone=ctx.createOscillator(),amp=ctx.createGain(),t=ctx.currentTime+lead
-   tone.frequency.value=pitch
-   amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(vol,t+.009)
-   amp.gain.exponentialRampToValueAtTime(.0001,t+.85)
-   tone.connect(amp).connect(ctx.destination);tone.start(t);tone.stop(t+.86)
-  }
- }catch{}
-}
 $('ring').onclick=()=>{
  if(tripChoice.ride!==3||logbook.open||!ringBell(journey))return
- bellSound()
+ armAudio();fx('bell')
  if(isAhu())collectStation(3)
  updateCruise()
 }
@@ -73,7 +60,7 @@ const travelPin=lakeSvg.querySelector('#pin')
 travelPin.removeAttribute('id')
 $('lakeMap').append(lakeSvg)
 function tourIdle(){
- stopRadio()
+ silenceEffects();stopRadio()
  resetStopRun();journey=null;held.clear();tripStatus()
  $('onLake').hidden=true;$('departure').hidden=false
  $('game').classList.remove('atStop')
@@ -81,7 +68,7 @@ function tourIdle(){
  if(ready)paintTrip()
 }
 export function resetTour(){
- stopRadio()
+ silenceEffects();stopRadio()
  if(shelf.open)shelf.close()
  onTrip=false;journey=null
  if(logbook.open)logbook.close()
@@ -134,7 +121,7 @@ export function startTrip(from=0){
  $('game').classList.remove('atStop')
  $('departure').hidden=true;$('onLake').hidden=false
  $('backTrip').textContent='重选'
- resetStopRun();playRadio(1)
+ resetStopRun();silenceEffects();armAudio();playRadio(1)
  $('onLake').setAttribute('aria-label','自动巡航')
  $('rideArrival').hidden=true
  $('ring').hidden=tripChoice.ride!==3
@@ -196,16 +183,19 @@ function updateCruise(){
 }
 export function restTrip(){
  if(!journey||logbook.open)return
+ silenceEffects()
  if(journey.finished){
   if(journey.showTime<rideShowSeconds){journey.showPaused=true;updateShowButton()}
   return
  }
- journey.paused=true;updateCruise()
+ journey.paused=true;syncRadio();updateCruise()
 }
 $('rest').onclick=()=>{
  if(!journey)return
  if(journey.finished){startTrip();return}
  journey.paused=!journey.paused
+ if(journey.paused)silenceEffects()
+ syncRadio()
  last=performance.now();updateCruise()
 }
 $('pace').onclick=()=>{
@@ -221,8 +211,9 @@ function updateShowButton(){
 $('lookAround').onclick=()=>{
  if(journey.finished){
   if(reduce)return
-  if(journey.showTime>=rideShowSeconds)journey.showTime=0
+  if(journey.showTime>=rideShowSeconds){journey.showTime=0;silenceEffects();fx('firework')}
   else journey.showPaused=!journey.showPaused
+  if(journey.showPaused)silenceEffects()
   last=performance.now();updateShowButton();paintTrip()
   return
  }
@@ -230,14 +221,16 @@ $('lookAround').onclick=()=>{
 }
 $('express').onclick=()=>{
  if(!journey||journey.finished)return
- journey.paused=false
+ journey.paused=false;syncRadio()
  journey.s=visits[journey.index].d
  tickTrip(.001)
 }
 export function tickTrip(dt){
  if(!journey||logbook.open||book.open||shelf.open||document.hidden)return
  if(journey.finished){
+  const from=journey.showTime
   if(advanceRideShow(journey,dt)){
+   shellSounds(from,journey.showTime)
    if(journey.showTime>=rideShowSeconds)updateShowButton()
    paintTrip()
   }
@@ -246,7 +239,9 @@ export function tickTrip(dt){
  if(journey.paused)return
  // Coast beside the fishing bay. Keep the bell and the tour clock in
  // real seconds. Fast-forward and the reverse view retain their pace.
+ const before=journey.s
  const index=cruisePast(journey,visits,dt,1-.48*touringView(journey))
+ ridePassage(before,journey.s);rideAmbience()
  if(index>=0){
   const key=modelKey(visits[index])
   if(!souvenirs.has(key)){souvenirs.add(key);localSave(modelStore,[...souvenirs])}
@@ -255,7 +250,8 @@ export function tickTrip(dt){
  }
  if(journey.finished){
   if(reduce)journey.showTime=rideShowSeconds
-  stopRadio()
+  stopRadio();silenceEffects();fx('finish')
+  if(!reduce)fx('firework')
   $('ring').hidden=$('pace').hidden=$('express').hidden=true
   $('logButton').focus({preventScroll:true})
  }
@@ -274,7 +270,7 @@ $('newer').onclick=()=>turnRelease(1)
 $('logButton').onclick=()=>journey.finished?openShelf():showJournal(journey.lastStop??journey.index)
 $('browseModels').onclick=()=>showJournal(0)
 function showJournal(i){
- closePlayer()
+ silenceEffects();closePlayer()
  if(!visits.length)return
  if(!logbook.open){
   wasResting=journey?.paused

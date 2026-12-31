@@ -343,3 +343,15 @@ test('a boosted leader and repeated impacts on a braking tail keep a bounded gap
  assert.equal(rear.finish,4)
  assert(rear.clock>winningTime)
 })
+
+test('a single simulation emits seat-specific cues independent of the viewport count',()=>{
+ for(const shared of [false,true]){
+  const r=running(race([2,3,4,5],0,[{d:16.4,x:-4.5,type:'coin'},{d:16.4,x:1.5,type:'shield'}]))
+  const cues=[],inputs=[{},{gas:true},{},{fire:true}]
+  const step=commands=>r.step(tick,commands,shared,null,(c,kind)=>cues.push(c.grid+' '+kind))
+  r.cars[1].coins=6
+  step(inputs)
+  for(let i=0;i<5;i++)step([])
+  assert.deepEqual(cues.sort(),['1 coin','2 boost','3 shield','4 bomb'])
+ }
+})

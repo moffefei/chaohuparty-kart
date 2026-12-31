@@ -11,6 +11,7 @@
    <button id="playSong" aria-label="暂停音乐"><svg viewBox="0 0 24 24"><path id="songGlyph" d="M8 5v14m8-14v14"/></svg></button>
    <button id="nextSong" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
   </div>
-  <label id="mix">音量<input id="radioVolume" type="range" min="0" max="100" step="1" aria-label="音乐音量"><output for="radioVolume" id="mixValue"></output></label>
+  <label id="mix" class="mixerRow">音乐<input id="radioVolume" type="range" min="0" max="100" step="1" aria-label="音乐音量"><output for="radioVolume" id="mixValue"></output></label>
+  <label class="mixerRow">音效<input id="effectsVolume" type="range" min="0" max="100" aria-label="音效音量"><output for="effectsVolume"></output></label>
  </section>
 </aside>

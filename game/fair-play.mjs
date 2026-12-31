@@ -2,7 +2,7 @@
 // the same ramp. The calendar and the lake branch keep their own pickups.
 let fair=fairRun(),festSeed=0
 export function resetFair(passing){
- quietFair()
+ silenceEffects()
  fair=fairRun()
  if(!passing)festSeed=familyMode||fieldCount>1?Math.floor(Math.random()*6):0
  $('partyMsg').textContent=''

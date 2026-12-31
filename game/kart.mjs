@@ -195,7 +195,6 @@ export function vehicle(){
   ring(exhaust,copper,0,0,.36,.185,.023)
   ring(exhaust,paint(0xff7619,false),0,0,.364,.138,.015)
   cylinder(exhaust,0x281815,0,0,.36,.112,.01,'z')
-  flames.push(orb(exhaust,paint(0xffba18,false),0,0,.56,.135,.135,.39))
   round(k,dark,h*.591,1,1.177,.4,.14,.16)
   round(k,paint(0xff3821,false),h*.591,1.02,1.257,.345,.060,.04)
  }

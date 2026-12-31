@@ -865,7 +865,7 @@ main:not(.running) #raceCards,.relaying #fire svg{display:none}
 #lobby .modes #family[aria-pressed=true]{color:#072251;background:#ffce45}
 #tuner{position:absolute;left:var(--pad);bottom:calc(var(--bot) + 110px);z-index:4;color:white;--ink:#062453;--dial:#ffce48;font-size:14px}
 #tuner button{min-width:44px;min-height:44px;box-shadow:none;background:none;padding:0 8px;color:inherit}
-#tuner button:focus-visible,#radioVolume:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 5px #0157cc;outline-offset:0}
+#tuner button:focus-visible,.mixerRow input:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 5px #0157cc;outline-offset:0}
 #tuner #tune,#radioPanel{background:#051e42f5;box-shadow:0 3px 0 #04234894,0 5px 18px #061c4938;border:1px solid #c5eaff61;border-radius:14px}
 #tuner #tune{padding:4px 12px 4px 8px;gap:9px;line-height:1;font-weight:850;white-space:nowrap}
 .disc{width:30px;aspect-ratio:1;display:block;flex:none;border-radius:50%;background:radial-gradient(circle,#073258 6%,var(--dial) 7% 26%,transparent 27%),repeating-radial-gradient(transparent 0 2px,#06254a40 3px 4px),conic-gradient(#008bfe,#133572,#6ae8fc,#026ae9,#162855,#97dbff,#008bfe);border:1px solid #90caf7}
@@ -878,7 +878,7 @@ main:not(.running) #raceCards,.relaying #fire svg{display:none}
 @keyframes beats{to{transform:scaleY(.4)}}
 @media(prefers-reduced-motion:no-preference){.playing .meter i{animation:beats .54s ease-in-out 6 alternate}}
 #radioPanel{width:min(258px,calc(100vw - 2 * var(--pad)));max-height:calc(100dvh - var(--bot) - var(--top) - 88px);overflow:auto;padding:0 14px 4px;touch-action:pan-y}
-#radioPanel header,.trackName,.timeRow,.deckKeys,#mix{display:flex;align-items:center;gap:10px}
+#radioPanel header,.trackName,.timeRow,.deckKeys,.mixerRow{display:flex;align-items:center;gap:10px}
 #radioPanel header{justify-content:space-between;letter-spacing:.09em;color:var(--dial)}
 #tuner #hideTune{font:26px/1 Arial;margin-right:-10px}
 #radioPanel .disc{width:42px}
@@ -890,9 +890,9 @@ main:not(.running) #raceCards,.relaying #fire svg{display:none}
 .deckKeys{justify-content:center;gap:18px}
 #tuner #playSong{background:var(--dial);color:#071d40;border-radius:50%}
 #songGlyph{stroke-width:3.5}
-#mix{font-size:13px;font-weight:700;color:#c7e5ff}
-#mix output{width:36px;text-align:right}
-#radioVolume{min-width:0;flex:1;height:44px;accent-color:var(--dial);cursor:pointer;touch-action:none}
+.mixerRow{font-size:13px;font-weight:700;color:#c7e5ff}
+.mixerRow output{width:40px;font-variant-numeric:tabular-nums;text-align:right}
+.mixerRow input{margin:0;min-width:0;flex:1;height:44px;accent-color:var(--dial);cursor:pointer;touch-action:none}
 @media(pointer:coarse),(max-width:850px){#tuner{bottom:calc(var(--bot) + 141px)}#tune .meter{display:none}}
 .travelling #tuner{bottom:calc(var(--bot) + 68px)}
 .travelling #tuner:has(#radioPanel:not([hidden])){bottom:calc(var(--bot) + 96px)}
@@ -925,7 +925,7 @@ main:not(.running) #raceCards,.relaying #fire svg{display:none}
 }
 @media(max-height:520px){
  #tuner,.travelling #tuner{bottom:calc(var(--bot) + 56px)}
- .travelling #tuner:has(#radioPanel:not([hidden])) #radioPanel{max-height:calc(100dvh - var(--bot) - var(--top) - 96px)}
+ .travelling #tuner:has(#radioPanel:not([hidden])){bottom:calc(var(--bot) + 56px)}
  #radioPanel .timeRow{display:none}
  main.running #tune span:not(.disc){display:none}
  main.running #bottom{bottom:var(--bot);max-width:33vw}
@@ -1456,11 +1456,12 @@ main:not(.running) #fairMark{display:none}
 .pitGrid,.phoneCodes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #pitOptions button,#phoneLink button,#splitTools button,#splitBreak button{font-size:15px;min-height:44px;padding-inline:10px;border-radius:11px;box-shadow:none}
 #pitOptions .difficulty button,#splitBreak .difficulty button{font-size:clamp(13px,2.9vw,15px);padding-inline:1px}
-#pitOptions .pitGrid button,#pitOptions [data-phone],#splitTools [data-phone],#splitBreak [data-phone],.roomActions button{background:#fff;color:#0b3975;border:1px solid #bdd1ee}
-#pitOptions .pitGrid [aria-pressed=true]{color:#05499d;background:#deebff;border-color:#9abff6}
+#splitBreak .pitGrid button,#pitOptions .pitGrid button,#pitOptions [data-phone],#splitTools [data-phone],#splitBreak [data-phone],.roomActions button{background:#fff;color:#0b3975;border:1px solid #bdd1ee}
+#splitBreak .pitGrid [aria-pressed=true],#pitOptions .pitGrid [aria-pressed=true]{color:#05499d;background:#deebff;border-color:#9abff6}
 #pitOptions #pitResume{background:#0062ff;color:#fff;padding-inline:16px}
 #pitOptions [data-phone]{margin-top:10px;width:100%}
 #pitOptions .pitBottom{border-top:1px solid #c4d3eb;margin-top:16px;padding-top:16px}
+#splitBreak .mixerRow{color:#0b3975;--dial:#0062ff;font-size:15px;margin-top:6px}
 #splitBreak .difficulty,#splitSetup .difficulty{margin:10px 0}
 #splitBreak [data-phone]{width:100%;margin-bottom:16px}
 #splitTools{flex-wrap:wrap;gap:5px}
@@ -1584,6 +1585,22 @@ html[data-mobile] #weapons #pedal{display:flex}
  #hud #boxtally{display:none}
 }
 #weapons #pedal.pressed{background:#76ffde;color:#092857;box-shadow:0 3px #006451}
+/* Keep the centre of the rear axle readable between the touch controls. */
+@media(max-width:850px) and (min-height:521px){
+ #game.running:not(.annual) #bottom:not(.carried){inset:auto var(--pad) calc(var(--bot) + 75px) auto;transform:none;max-width:56vw}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #game.running:not(.annual) #bottom:not(.carried){inset:auto var(--pad) calc(var(--bot) + 64px) auto;transform:none;max-width:32vw}
+ #game.running #bottom #msg{max-width:100%}
+}
+@media(orientation:landscape) and (max-height:425px){
+ #splitBreak[open]{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px 12px;width:min(660px,96vw);padding:12px}
+ #splitBreak .pitHead,#splitBreak .difficulty,#splitBreak .pitActions{grid-column:1/-1}
+ #splitBreak .pitHead,#splitBreak .mixerRow,#splitBreak .difficulty,#splitBreak p,#splitBreak [data-phone]{margin:0}
+ #splitBreak p{grid-column:1/-1;font-size:13px;line-height:1.3}
+ #splitBreak [data-phone]{grid-column:1/-1}
+ #splitBreak .pitGrid{gap:6px}
+}
 
 /* The two race controllers share the same stage and controls. The scrollable
    score sheet is separate from the poster and never sits under the buttons. */
@@ -1833,7 +1850,8 @@ html[data-mobile] #weapons #pedal{display:flex}
    <button id="playSong" aria-label="暂停音乐"><svg viewBox="0 0 24 24"><path id="songGlyph" d="M8 5v14m8-14v14"/></svg></button>
    <button id="nextSong" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
   </div>
-  <label id="mix">音量<input id="radioVolume" type="range" min="0" max="100" step="1" aria-label="音乐音量"><output for="radioVolume" id="mixValue"></output></label>
+  <label id="mix" class="mixerRow">音乐<input id="radioVolume" type="range" min="0" max="100" step="1" aria-label="音乐音量"><output for="radioVolume" id="mixValue"></output></label>
+  <label class="mixerRow">音效<input id="effectsVolume" type="range" min="0" max="100" aria-label="音效音量"><output for="effectsVolume"></output></label>
  </section>
 </aside>
 
@@ -1947,7 +1965,9 @@ html[data-mobile] #weapons #pedal{display:flex}
  <button id="splitStart" class="primary" disabled>开始同屏竞速</button>
 </dialog>
 <dialog id="splitBreak" class="pitModal" aria-labelledby="breakTitle">
- <div class="pitHead"><h1 id="breakTitle">全场暂停</h1><button id="switchView"></button><button id="splitMusic" aria-pressed="true">音乐开</button></div><p id="breakInfo" role="status"></p>
+ <div class="pitHead"><h1 id="breakTitle">全场暂停</h1><button id="switchView"></button></div><p id="breakInfo" role="status"></p>
+ <div class="pitGrid"><button id="splitMusic" aria-pressed="true">音乐开</button><button id="splitSound"></button></div>
+ <label class="mixerRow">音效<input id="splitVolume" type="range" min="0" max="100" aria-label="音效音量"><output for="splitVolume"></output></label>
  <div class="difficulty" role="group" aria-label="比赛难度"></div>
  <button data-phone aria-haspopup="dialog">连接手机手柄</button>
  <div class="pitActions"><button id="backToSetup">重新设置</button><button id="splitRestart">重跑</button><button class="primary" id="splitResume" autofocus>继续</button></div>
@@ -1984,7 +2004,7 @@ html[data-mobile] #weapons #pedal{display:flex}
 </details>
 <p><b>家庭接力</b>　2～4 人轮流开一辆车，每人一站，按下一棒再出发。副驾点「助威」或按 F 送出护盾和加速，8 秒后可以再按。辅助开启时松开方向，车会向附近的金币和芯片靠拢。谁来开都能为全家收卡。</p>
 <p><b>连收冲刺</b>　对准一排 5 枚算力币，一枚不漏就能免费加速。蓝芯片和月份卡自动入册，完赛看本局收获。</p>
-<p><b>巢湖之声</b>　点唱片或按 R 展开，换歌和音量不影响引擎、车铃和道具音效。</p>
+<p><b>巢湖之声</b>　点唱片或按 R 展开，分别调整音乐和音效。音效包括引擎、车铃和道具，调到 0 即可静音。</p>
 <p>参赛总数包含自己。选 1 辆跑单车计时，选 2～10 辆可以点名对手。贴近前车可借尾流。左右键或 A / D 转向，下键或 S 刹车。年度进化中轻点方向键也能切道。手机点按切道，按住持续转向。</p>
 <p><b>里程</b>　S601 环巢湖旅游大道全长 156.516 公里，按沿线十个游戏站点的位置折算每段里程。卡丁车约 9 分钟跑一圈。「剩」表示到终点的公路里程，一屏同场显示领跑车辆的进度。</p>
 <p><b>环湖小地图</b>　橙色圆环是你，小青点是对手，白点是站点。所有赛车沿同一条线显示，车距很近时标记会重叠。</p>
@@ -3048,7 +3068,7 @@ const bodyPaint=new T.MeshStandardMaterial({color:blue,metalness:.14,roughness:.
 const metal=new T.MeshStandardMaterial({color:0xabb9cd,metalness:.25,roughness:.36})
 export let logo,mark
 let sun,trees,skyTex,renderer,sky,kart,caseMat
-const wheels=[],flames=[],items=[],chunks=[],flags=[]
+const wheels=[],items=[],chunks=[],flags=[]
 const trackSections=map.gates.map(g=>label(String(g.episode).padStart(2,'0')+'   '+g.name,'#0062ff','#fff',65))
 let seed=302
 function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -3333,7 +3353,7 @@ function draw(){
  renderRaceView(state)
 }
 function renderRaceView(driver,shared=false){
- const {s,x,time,boost,steer}=driver
+ const {s,x,time,steer}=driver
  const cockpit=driver.cockpit&&!driver.drone
  const rear=shared?Math.min(...cars.map(c=>c.s)):s
  paintPads(rear,time,state.running&&!state.done)
@@ -3355,13 +3375,14 @@ function renderRaceView(driver,shared=false){
  kart.userData.arm.rotation.z=reduce?0:.16*Math.sin(time*5)
  kart.userData.pose(steer)
  wheels.forEach(w=>w.rotation.x=-s/.43)
- flames.forEach(v=>{v.visible=boost>0;v.scale.z=.57+.09*Math.sin(time*31)})
+ const plume=jetProfile(driver,time,reduce)
+ const surge=plume?.pull||0
  const ratio=camera.aspect
  const waterView=Math.max(featureMix(lakeRun,s,54),.72*featureMix(metroRun,s,32))
  const liftView=featureMix(parkRun,s,35)
  const offset=ratio<1?Math.min(1.9,(1-ratio)*3):0
  camera.near=.07
- camera.fov=(cockpit?74:55)+(ratio<1?10:0)+(boost>0&&!reduce?5:0)+waterView*9+liftView*6
+ camera.fov=(cockpit?74:55)+(ratio<1?10:0)+surge*5+waterView*9+liftView*6
  camera.updateProjectionMatrix()
  if(shared)framePack()
  else if(cockpit){
@@ -3397,6 +3418,17 @@ function renderRaceView(driver,shared=false){
    camera.lookAt(target)
   }
  }
+ // Keep the tips of long jets on-screen. Ease back along the sightline
+ // as speed builds, with no lateral camera motion or cockpit displacement.
+ if(!shared&&!cockpit&&state.running&&!driver.drone){
+  const short=innerHeight<=520&&ratio>1.3
+  const retreat=surge*(short?1.95:1.62)
+  if(retreat)camera.position.addScaledVector(camera.getWorldDirection(V()),-retreat)
+  if(short||ratio<1||surge){
+   camera.projectionMatrix.elements[9]-=short?.208:ratio<1?.075:.044*surge
+   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  }
+ }
  if(driver.drone&&!shared)frameDrone(driver,dronePose(driver.drone))
  if(!state.running)garageView()
  else if(!splitActive&&time<0&&!cockpit){
@@ -3417,6 +3449,7 @@ function renderRaceView(driver,shared=false){
  driftArt(driver)
  blockadeArt(state.running&&!state.done&&!driver.drone?blockade:null)
  raceArt(rear,time,driver,shared);cityFrame(s)
+ drawJets(driver,time,shared,plume)
  if(!splitActive){fairArt(s,time,state.running);evoArt(evo,s,time)}
  const anchor=shoreAt(path,s+(state.running?13:0))
  sun.target.position.copy(anchor)
@@ -5986,7 +6019,6 @@ export function vehicle(){
   ring(exhaust,copper,0,0,.36,.185,.023)
   ring(exhaust,paint(0xff7619,false),0,0,.364,.138,.015)
   cylinder(exhaust,0x281815,0,0,.36,.112,.01,'z')
-  flames.push(orb(exhaust,paint(0xffba18,false),0,0,.56,.135,.135,.39))
   round(k,dark,h*.591,1,1.177,.4,.14,.16)
   round(k,paint(0xff3821,false),h*.591,1.02,1.257,.345,.060,.04)
  }
@@ -6051,6 +6083,239 @@ export function vehicle(){
   round(k,fin,1.12*j,.589,-1.624,.17,.32,.52,.076)
  }
  k.userData={person,helm,pose,arm,hood,lacquer,wing,decal,nose,frontLogo,wheelLogo,fin};return k
+}
+
+// A jet lives on its own kart. Rendering a second viewport never advances
+// a timer or shares a colour, even when the same car changes detail level.
+export function jetProfile(car,clock,still=false){
+ if(car.finish||car.done||car.hit>0||car.ban>0||car.drone)return
+ const primed=clock<0&&car.launch>0
+ if(!primed&&(clock<0||!(car.boost>0)))return
+ const d=car.drift
+ const style=primed?Number(car.launch>1)*2:d?.jet>0?d.jetLevel:0
+ const thrust=primed?0:Math.min(1,car.boost/.2)*Math.min(1,Math.max(0,(car.speed-26)/15))
+ const power=primed?.32:Math.min(1,car.boost/.14)
+ const reach=primed?.32:still?.81:(.69+thrust*[1.44,1.17,1.68][style])*(.25+.75*power)
+ return {style,primed,reach,width:(.48+.52*power)*(style===2?1.14:1),pull:still?0:thrust}
+}
+
+// Sweep a tight white core, a pleated mantle and two detached curls along
+// the exhaust axis. Rings near the tip move more than those at the mouth.
+function jetSurface(capacity){
+ const pos=[],tri=[],form=[],sides=12,steps=14
+ for(let layer=0;layer<4;layer++){
+  const base=pos.length/3
+  for(let i=0;i<=steps;i++)for(let j=0;j<sides;j++){
+   const a=j*TAU/sides
+   pos.push(Math.cos(a),Math.sin(a),i/steps)
+   form.push(layer,Math.sin(3*a+.7),Math.cos(5*a))
+   if(i===steps)continue
+   const k=base+i*sides+j,l=base+i*sides+(j+1)%sides
+   tri.push(k,l,k+sides,k+sides,l,l+sides)
+  }
+ }
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geometry.setAttribute('form',new T.Float32BufferAttribute(form,3))
+ geometry.setIndex(tri)
+ const params=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4)
+ params.setUsage(T.DynamicDrawUsage)
+ geometry.setAttribute('jetData',params)
+ const material=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:`
+   attribute vec3 form;
+   attribute vec4 jetData;
+   varying vec4 paint;
+   void main(){
+    float layer=form.x, u=position.z, t=jetData.x, signX=jetData.y;
+    float style=jetData.z, flex=jetData.w;
+    bool blue=style==1., gold=style==2.;
+    vec3 rim=blue?vec3(.02,.20,1.):gold?vec3(1.,.36,.015):vec3(1.,.09,.012);
+    vec3 hot=blue?vec3(.06,.96,1.):gold?vec3(1.,.95,.12):vec3(1.,.65,.045);
+    vec3 core=blue?vec3(.91,1.,1.):vec3(1.,1.,.87);
+    float wave=sin(t-10.*u+layer*1.6);
+    float ripple=.11*form.y*wave+.075*form.z*cos(t*.65-15.*u);
+    float lengthScale=1.+flex*(.053*sin(t*.77)+.047*wave+.075*form.y);
+    float r=(.12+.26*sin(u*3.14159))*(1.-u*u);
+    float z=u;
+    vec2 off=vec2(0.);
+    if(layer==0.){
+     float heat=clamp(.05+.92*u+.17*form.y+flex*.15*wave,0.,1.);
+     paint=vec4(mix(hot,rim,heat),.96-.46*u*u);
+    }else if(layer==1.){
+     z*=.76;
+     r*=.62;
+     paint=vec4(mix(core,hot,smoothstep(.36,1.,u)),1.-.34*u*u);
+    }else{
+     float side=layer==2.?-1.:1.;
+     z=.14+u*(.55+.082*side+.085*flex*wave);
+     off=vec2(side*(.09+.245*sin(2.3*u)),.082+.09*u);
+     r*=.31;
+     paint=vec4(mix(hot,rim,u),.94-.52*u);
+    }
+    z*=lengthScale;
+    off+=vec2(signX*.058*sin(5.*z-t*.6),.048*wave)*flex*z;
+    vec3 p=vec3(off+position.xy*r*(1.+ripple),z);
+    gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(p,1.);
+   }`,
+  // Specify the palette in display space, independent of the sun and fog.
+  fragmentShader:`varying vec4 paint;
+   void main(){gl_FragColor=paint;}`
+ })
+ return {geometry,material,params}
+}
+
+let jetPool
+function makeJetPool(){
+ // Two extra nozzles for the annual wing upgrade. Even ten drivers
+ // firing together use three draws, without adding any dynamic lights.
+ const capacity=maxGrid*2+2
+ const root=group(world),scratch=new T.Object3D(),color=new T.Color()
+ function bank(g,m,n,order){
+  const mesh=new T.InstancedMesh(g,m,n)
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  mesh.renderOrder=order
+  mesh.frustumCulled=false
+  root.add(mesh)
+  return mesh
+ }
+ const {geometry,material,params}=jetSurface(capacity)
+ const fire=bank(geometry,material,capacity,3)
+ const halo=texture((c,w,h)=>{
+  const g=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2)
+  for(const [r,a] of [[0,1],[.25,.59],[.58,.19],[1,0]])g.addColorStop(r,'rgba(255,255,255,'+a+')')
+  c.fillStyle=g;c.fillRect(0,0,w,h)
+ },64,64,true)
+ halo.blending=T.AdditiveBlending
+ const light=bank(plane,halo,capacity*2,2)
+ const sparks=bank(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({transparent:true,depthWrite:false}),capacity*9,4)
+ function put(model,obj,x,y,z,w,h,l,rx,ry,tint){
+  scratch.position.set(x,y,z);scratch.scale.set(w,h,l)
+  scratch.rotation.set(rx,ry,0,'YXZ')
+  scratch.updateMatrix()
+  obj.setMatrixAt(obj.count,scratch.matrix.premultiply(model.matrix))
+  if(tint!==undefined)obj.setColorAt(obj.count,color.setHex(tint))
+  obj.count++
+ }
+ function emit(model,c,jet,time,main,near,wing=false){
+  const {style,primed}=jet
+  model.updateMatrix()
+  const size=jet.width*(wing?.76:near?1:.83)
+  const compact=innerHeight<=520&&camera.aspect>1.3
+  const reach=jet.reach*(wing?.79:near?(compact?.79:1):.86)
+  const glow=[0xff5814,0x138aff,0xff9a18][style]
+  const count=reduce||primed||!near?0:wing?3:style===2?9:6
+  const y=wing?1.29:main?.588:.56,z=wing?1.84:main?1.89:1.85
+  for(const side of [-1,1]){
+   const x=side*(wing?1.433:main?.506:.55)
+   const phase=reduce?0:time*16+c.id*1.75+side*1.13
+   const angle=side*(wing?.034:.114)-c.steer*.055
+   params.setXYZW(fire.count,phase,side,style,reduce?0:1)
+   put(model,fire,x,y,z,size,size,reach,-.04,angle)
+   const radius=(primed?.78:1.42)*size
+   put(model,light,x,y,z+.129,radius,radius,1,-.39,0,glow)
+   if(!wing&&!primed&&near&&!c.jumpHeight&&!c.fairLift&&!c.detour?.height)
+    put(model,light,x,.098,z+reach*.44,size*1.72,reach*1.94,1,-pi/2,angle,glow)
+   for(let i=0;i<count;i++){
+    const q=(time*(2.15+.146*(i%4))+i*.618+c.id*.14+side*.16+1)%1
+    const spread=angle+.17*Math.sin(i*4.4+side)
+    const width=size*(.018+.019*(i%3))*(1-q*q)
+    const dist=reach*(.18+q*1.17),arc=.18+.32*(i%3)
+    const height=arc*q*(1-q)*3.2
+    put(model,sparks,x+spread*dist,y+height,z+dist,width,width,width*(2+i%4),
+     (2*q-1)*arc,spread,i%3===1?glow:style===1?0xc7ffff:0xffef9e)
+   }
+  }
+ }
+ return {root,fire,params,emit}
+}
+
+function drawJets(driver,time,shared,profile){
+ if(jetPool)jetPool.root.visible=false
+ if(!state.running||state.done||onTrip)return
+ let active=false
+ for(const c of cars){
+  const main=c===driver,model=main?kart:rivals[c.id]
+  if(!model.visible||main&&driver.cockpit&&!shared)continue
+  if(!main&&!shared&&(c.s-driver.s>76||driver.cockpit&&c.s-driver.s<5))continue
+  const jet=main?profile:jetProfile(c,time,reduce)
+  if(!jet)continue
+  const pool=jetPool??=makeJetPool()
+  if(!active){
+   active=true
+   pool.root.visible=true
+   for(const mesh of pool.root.children)mesh.count=0
+  }
+  pool.emit(model,c,jet,time,main,main||shared)
+  if(main&&evo?.gear[2]&&evo.active>0)pool.emit(model,c,jet,time,true,true,true)
+ }
+ if(!active)return
+ jetPool.params.needsUpdate=true
+ for(const mesh of jetPool.root.children){
+  mesh.visible=mesh.count>0
+  mesh.instanceMatrix.needsUpdate=true
+  if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+ }
+}
+
+// One reusable burst per live projectile. The fuse and the burst never
+// coexist, so they share their instance buffer. Collision stays in race.mjs.
+const impactStamp=new T.Object3D(),impactInk=new T.Color()
+const impactHalo=new T.RingGeometry(.934,1,40)
+function makeImpact(){
+ const root=group(world),bomb=bombModel(root)
+ const bits=new T.InstancedMesh(gem,paint(0xffffff,false),26)
+ bits.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ bits.frustumCulled=false
+ root.add(bits)
+ const wave=new T.Mesh(impactHalo,new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}))
+ wave.rotation.x=-pi/2
+ wave.position.y=-1.36
+ root.add(wave)
+ function stamp(x,y,z,w,h,l,tint,a=0){
+  impactStamp.position.set(x,y,z)
+  impactStamp.rotation.set(0,a,0)
+  impactStamp.scale.set(w,h,l)
+  impactStamp.updateMatrix()
+  bits.setMatrixAt(bits.count,impactStamp.matrix)
+  bits.setColorAt(bits.count++,impactInk.setHex(tint))
+ }
+ function pose(f,boom,blocked,cockpit){
+  bomb.visible=!boom
+  wave.visible=boom
+  bits.count=0
+  if(!boom&&!reduce){
+   for(let i=0;i<7;i++){
+    const q=(f*4.2+i*.618)%1,a=i*2.4,w=.061*(1-q)
+    stamp(.26+.37*q*Math.cos(a),1.06+.54*q,.37*q*Math.sin(a),w,w*1.62,w,i%2?0xff741b:0xffef78)
+   }
+  }
+  if(boom){
+   const reach=(cockpit?.62:1)*(reduce?1.24:.52+2.54*(1-(1-f)**3))
+   const tint=blocked?0x48f2ff:0xff7518
+   wave.material.color.setHex(blocked?0x5ffeff:0xffd556)
+   wave.material.opacity=(1-f)*.86
+   wave.scale.setScalar(reach)
+   if(!reduce)for(let i=0;i<26;i++){
+    const a=i*2.4,arc=i%5*.31
+    const spark=i>=10
+    const r=reach*(spark?.72+.13*(i%4):.42+.05*(i%3))
+    const w=(cockpit?.57:1)*(spark?.092:blocked?.19:.39+.052*(i%3))*(1-f)**1.28
+    const y=4*f*(1-f)*arc-.5+(spark?0:f*.67)
+    const hot=i%3===0?0xfff6ac:i%3===1?0xffbc22:tint
+    const ink=blocked?(i%3?tint:0xe3ffff):!spark&&f>.39?0xe79773:hot
+    stamp(Math.sin(a)*r,y,Math.cos(a)*r,w,w*1.18,w*(spark?4.8:1.35),ink,a)
+   }
+  }
+  bits.visible=bits.count>0
+  if(bits.visible){
+   bits.instanceMatrix.needsUpdate=true
+   bits.instanceColor.needsUpdate=true
+  }
+ }
+ root.userData.pose=pose
+ return root
 }
 
 // Keep steering, lane selection, AI and pickup rules in track coordinates.
@@ -6515,7 +6780,7 @@ export function cancelDrift(car){
  if(!car.drift)return
  endSlide(car.drift);car.drift.slide=0
 }
-export function driftStep(car,steering,braking,dt){
+export function driftStep(car,steering,braking,dt,cue){
  if(!(dt>0))return
  const d=car.drift||resetDrift(car)
  const dir=Math.sign(steering)
@@ -6541,6 +6806,7 @@ export function driftStep(car,steering,braking,dt){
   d.jet=level===2?1.04:.64
   d.cooldown=d.jet+1.15
   d.releases++
+  cue?.(car,level===2?'jetGold':'jetBlue')
   car.boost=d.jet
   return level===2?'金焰漂移 · 强喷射':'蓝焰漂移 · 短喷射'
  }
@@ -6554,7 +6820,9 @@ export function driftStep(car,steering,braking,dt){
  }
  const travel=(car.x-d.startX)*dir
  d.charge=Math.max(0,Math.min(1,(d.hold-.19)/.31,travel/2.25))
+ const oldLevel=d.level
  d.level=d.charge>=.999?2:(d.hold>=.28&&travel>=1.23)?1:0
+ if(d.level>oldLevel)cue?.(car,d.level===2?'chargeGold':'chargeBlue')
  const yaw=dir*Math.min(1,d.charge*2.8)
  d.slide+=(yaw-d.slide)*(1-Math.exp(-dt*19))
 }
@@ -6831,12 +7099,6 @@ export function tokenPickup(root,type){
  mesh(p,plane,shieldSign,0,0,.795,1.29,.4,1)
 }
 const effectPool=[]
-function effect(){
- const p=group(world)
- bombModel(p)
- for(let i=0;i<12;i++)mesh(p,gem,paint(i%2?gold:0xff4017,false),0,0,0,.18,.18,.18)
- return p
-}
 export function raceArt(s,time,driver=state,shared=false){
  const moving=state.running
  for(const car of rivals)car.visible=false
@@ -6862,20 +7124,13 @@ export function raceArt(s,time,driver=state,shared=false){
  let count=0
  for(const b of [...shots,...bursts]){
   if(Math.abs(s-b.s)>104)continue
-  const p=effectPool[count]??(effectPool[count]=effect());count++
+  const p=effectPool[count]??(effectPool[count]=makeImpact());count++
   p.visible=true
   const boom=b.blast!=null
   const f=boom?b.blast/.43:b.t/b.life
   if(driver.cockpit&&b.s-s<1.5){p.visible=false;continue}
   placeShore(p,b.route,b.s,b.x,boom?1.5:1.5+3.1*Math.sin(pi*f)+(b.fromHeight||0)*(1-f))
-  p.children[0].visible=!boom
-  for(let i=1;i<=12;i++){
-   const o=p.children[i];o.visible=boom
-   if(boom){
-    o.position.set(Math.cos(i*2.4)*f*3.3,(i%4-.9)*f*1.9,Math.sin(i*2.4)*f*3.3)
-    o.scale.setScalar((driver.cockpit?.205:.42)*(1-f))
-   }
-  }
+  p.userData.pose(f,boom,b.blocked,driver.cockpit)
  }
  for(let i=count;i<effectPool.length;i++)effectPool[i].visible=false
 }
@@ -10316,15 +10571,7 @@ function makeEvoKit(){
  },512,512,true)
  const scan=group(roadKit)
  mesh(scan,plane,scanMap,0,0,0,roadOffset(11.6),7.8,1).rotation.x=-pi/2
- const wings=group(bodyKit),jets=group(bodyKit)
- const taper=new T.ConeGeometry(1,1,20)
- const plume=texture((c,w,h)=>{
-  const fire=c.createLinearGradient(0,h,0,0)
-  fire.addColorStop(0,'#fff');fire.addColorStop(.23,'#fff996')
-  fire.addColorStop(.48,'#ffc62fee');fire.addColorStop(.8,'#ff620087')
-  fire.addColorStop(1,'#ff620000');c.fillStyle=fire;c.fillRect(0,0,w,h)
- },16,128,true)
- plume.blending=T.AdditiveBlending
+ const wings=group(bodyKit)
  for(const h of [-1,1]){
   box(wings,graphite,h*1.44,1.405,1.35,.69,.154,.38).rotation.z=h*.18
   box(wings,amber,h*1.44,1.46,1.547,.705,.073,.043).rotation.z=h*.18
@@ -10332,17 +10579,14 @@ function makeEvoKit(){
   cylinder(wings,metal,h*1.433,1.29,1.364,.206,.737,'z')
   cylinder(wings,graphite,h*1.433,1.29,1.758,.178,.084,'z')
   cylinder(wings,amber,h*1.433,1.29,1.818,.126,.05,'z')
-  mesh(jets,taper,plume,h*1.433,1.29,.87,.213,1.74,.213).rotation.x=pi/2
-  mesh(jets,taper,plume,h*1.433,1.29,.48,.147,.96,.147).rotation.x=pi/2
-  mesh(jets,plane,halo,h*1.433,1.29,.106,.94,.94,1)
  }
- batch(wings);batch(jets);jets.position.z=1.835
- return {roadKit,bodyKit,portals,drone,trail,radar,scan,wings,jets}
+ batch(wings)
+ return {roadKit,bodyKit,portals,drone,trail,radar,scan,wings}
 }
 export function evoArt(run,s,time){
  if(!run&&!evoKit)return
  evoKit??=makeEvoKit()
- const {roadKit,bodyKit,portals,drone,trail,radar,scan,wings,jets}=evoKit
+ const {roadKit,bodyKit,portals,drone,trail,radar,scan,wings}=evoKit
  roadKit.visible=bodyKit.visible=!!run&&state.running
  if(!roadKit.visible)return
  const t=reduce?0:time
@@ -10374,8 +10618,6 @@ export function evoArt(run,s,time){
  scan.visible=live&&radar.visible
  if(scan.visible)locate(scan,s+(reduce?8:3+13*((t*1.2)%1)),0,.077)
  wings.visible=run.gear[2]
- jets.visible=live&&wings.visible
- jets.scale.z=1+.12*Math.cos(t*24)
 }
 
 // Original shoreline marshal. Each rigid part has its own pivot; the coloured
@@ -10921,7 +11163,7 @@ export function fairScore(run){
 // the same ramp. The calendar and the lake branch keep their own pickups.
 let fair=fairRun(),festSeed=0
 export function resetFair(passing){
- quietFair()
+ silenceEffects()
  fair=fairRun()
  if(!passing)festSeed=familyMode||fieldCount>1?Math.floor(Math.random()*6):0
  $('partyMsg').textContent=''
@@ -11441,14 +11683,11 @@ export function fairToys(events,s,time,active){
  }
 }
 
-// Short, non-musical foley. Bake each mono effect only on its first use so
-// even a whole row of balloons costs just one Web Audio voice per hit.
-const fairBuffers=new Map(),fairVoices=new Set()
-function bakeFairCue(kind){
+// Bake each event into one mono source. Timing is in seconds, independent of
+// the device sample rate and frame rate. The mixer owns stereo and playback.
+export function cueTools(ctx){
  const rate=24000,pcm=new Float32Array(rate*1.5)
  let end=0
- // Layers share a short attack and a curved release. Frequency sweeps use
- // an integrated phase to avoid discontinuities on the rubbery sounds.
  function layer(delay,span,gain,attack,fall,sample){
   const start=Math.round(delay*rate),n=Math.round(span*rate)
   for(let i=0;i<n;i++){
@@ -11457,6 +11696,7 @@ function bakeFairCue(kind){
   }
   end=Math.max(end,start+n)
  }
+ // Integrate pitch rather than multiplying time by a changing frequency.
  function bend(delay,span,gain,frequency,attack=.003,fall=2){
   let phase=0
   layer(delay,span,gain,attack,fall,u=>{
@@ -11464,11 +11704,14 @@ function bakeFairCue(kind){
    return Math.sin(phase)
   })
  }
- // A pair of low passes gives the air a broad, tunable band of noise.
+ // Subtract two low passes for a tunable noise band. Use a separate stream
+ // so baking a new asset never consumes randomness from the playing field.
+ let seed=58237
  function air(delay,span,gain,cut,attack=.003,fall=2){
   let fast=0,slow=0
   layer(delay,span,gain,attack,fall,()=>{
-   const white=Math.random()*2-1
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0
+   const white=seed/2147483648-1
    fast+=cut*(white-fast);slow+=cut*.24*(white-slow)
    return fast-slow
   })
@@ -11477,6 +11720,370 @@ function bakeFairCue(kind){
   bend(delay,.118,.11,u=>pitch*(.3+1.7*Math.exp(-10*u)),.001)
   air(delay,.054,.19,.83,.0008,3)
  }
+ function finish(peak){
+  if(!end)return null
+  if(peak){
+   let loudest=0
+   for(let i=0;i<end;i++)loudest=Math.max(loudest,Math.abs(pcm[i]))
+   if(loudest>0){
+    const scale=peak/loudest
+    for(let i=0;i<end;i++)pcm[i]*=scale
+   }
+  }
+  const buffer=ctx.createBuffer(1,end,rate)
+  buffer.copyToChannel(pcm.subarray(0,end),0)
+  return buffer
+ }
+ return {rate,layer,air,bend,pop,finish}
+}
+
+export function bakeKartCue(ctx,kind){
+ const {air,bend,pop,finish}=cueTools(ctx)
+ // The clapper and two detuned modes die away at different rates. A short
+ // body makes a collectible easy to repeat without a trail of ringing.
+ function metal(t,pitch,span,level=1){
+  air(t,.028,.20*level,.78,.001,3)
+  bend(t,span,.10*level,()=>pitch,.002,3.6)
+  bend(t,span*.84,.05*level,()=>pitch*1.011,.003,4)
+  bend(t,span*.46,.049*level,()=>pitch*2.39,.002,3)
+  bend(t,span*.21,.024*level,()=>pitch*3.23,.001,3)
+ }
+ function knock(t,pitch,level=1){
+  bend(t,.132,.12*level,u=>pitch*(.63+1.23*Math.exp(-18*u)),.0018,3.3)
+  air(t,.06,.17*level,.57,.001,3)
+ }
+ switch(kind){
+  case 'click':
+   knock(0,652)
+   return finish(.123)
+  case 'tick':
+   knock(0,231)
+   bend(0,.143,.13,u=>562-32*u,.005,1.25)
+   return finish(.167)
+  case 'go':
+   knock(0,156)
+   bend(0,.39,.132,u=>1002-206*Math.exp(-27*u),.004,1.5)
+   bend(0,.25,.046,u=>2020-348*Math.exp(-22*u),.007,2)
+   air(.011,.29,.16,.4,.064)
+   return finish(.24)
+  case 'ready':
+   air(0,.14,.32,.32,.052)
+   knock(.054,316)
+   return finish(.157)
+  // Both charge sounds fit in the short gap before the release. The gold
+  // snap has a second spark; the matching jets are broader, falling sounds.
+  case 'chargeBlue':
+  case 'chargeGold':{
+   const gold=kind==='chargeGold'
+   air(0,.109,.24,.52,.035)
+   bend(.008,.128,.069,u=>(gold?684:389)+590*u,.036,1.6)
+   if(gold)metal(.07,1320,.105,.48)
+   return finish(gold?.166:.142)
+  }
+  case 'jetBlue':
+  case 'jetGold':
+  case 'boost':{
+   const gold=kind==='jetGold',turbo=kind==='boost'
+   const span=gold?.64:turbo?.51:.32
+   knock(0,gold?118:192)
+   bend(0,span,.11,u=>(gold?54:89)+233*Math.exp(-8*u),.013,2.3)
+   air(0,span,.57,gold?.18:.34,.032,1.5)
+   air(.046,span*.76,.153,.71,.055,1.55)
+   if(gold){
+    for(const t of [.073,.121,.213,.31])air(t,.07,.132,.85,.002,3)
+    bend(.013,.43,.036,u=>924-658*u,.07,2)
+   }else if(turbo){
+    bend(.021,.36,.05,u=>147+634*u*u,.054)
+   }else bend(.012,.215,.037,u=>765-467*u,.02)
+   return finish(gold?.317:turbo?.267:.219)
+  }
+  case 'coin':
+   metal(0,1313,.165)
+   return finish(.127)
+  case 'streak':
+   metal(0,1313,.25)
+   for(const t of [.047,.097,.155])metal(t,1510+630*t,.2,.59)
+   air(.01,.29,.2,.43,.126)
+   return finish(.179)
+  case 'ring':
+   air(0,.24,.26,.38,.049)
+   metal(.033,915,.333)
+   return finish(.165)
+  case 'parcel':
+   air(0,.145,.29,.61,.011)
+   knock(.012,274)
+   knock(.062,421,.7)
+   return finish(.168)
+  case 'ammo':
+   knock(0,253)
+   air(.011,.106,.2,.74,.057)
+   metal(.075,644,.134,.87)
+   return finish(.17)
+  case 'bomb':
+   pop(0,178)
+   air(.006,.31,.33,.38,.05)
+   bend(.012,.285,.082,u=>264+826*u-198*u*u,.027)
+   return finish(.226)
+  case 'blast':
+   bend(0,.43,.16,u=>59+161*Math.exp(-16*u),.005,2.1)
+   air(.002,.48,.58,.19,.008,2.6)
+   air(.025,.16,.157,.72,.006)
+   knock(.081,142,.47)
+   return finish(.332)
+  case 'hit':
+   knock(0,160)
+   air(.012,.23,.3,.45,.01)
+   bend(.018,.24,.076,u=>320-216*u+25*Math.sin(19*u),.005)
+   return finish(.244)
+  case 'shield':
+   air(0,.33,.23,.49,.14)
+   bend(0,.32,.092,u=>1098-878*Math.exp(-4*u),.011)
+   metal(.155,1284,.249,.56)
+   return finish(.178)
+  case 'block':
+   knock(0,214)
+   metal(.013,728,.36)
+   bend(.008,.185,.066,u=>195+943*u,.013)
+   return finish(.23)
+  case 'hazard':
+   for(const t of [0,.148]){
+    bend(t,.123,.104,u=>648+199*Math.sin(3.1*u),.007,1.12)
+    bend(t,.097,.046,u=>1296+398*Math.sin(3.1*u),.008)
+   }
+   return finish(.191)
+  case 'seal':
+   bend(0,.297,.1,u=>509-437*u,.006,1.4)
+   air(0,.29,.16,.3,.042)
+   knock(.189,124)
+   return finish(.223)
+  case 'clear':
+   pop(0,283)
+   bend(.028,.193,.058,u=>552+598*u,.012)
+   return finish(.173)
+  case 'card':
+   air(0,.107,.35,.67,.023)
+   air(.04,.16,.3,.44,.058)
+   metal(.069,1088,.291,.65)
+   return finish(.15)
+  case 'gate':
+   air(0,.27,.28,.26,.088)
+   bend(.021,.24,.077,u=>332+558*u,.029)
+   metal(.114,851,.317,.64)
+   return finish(.179)
+  case 'hook':
+   knock(0,234)
+   metal(.032,756,.164,.85)
+   bend(.062,.36,.051,u=>117+322*u*u,.059)
+   air(.047,.35,.28,.25,.15)
+   return finish(.209)
+  case 'chute':
+   air(0,.186,.47,.47,.103)
+   knock(.105,92)
+   air(.108,.51,.45,.16,.009,2.8)
+   air(.163,.21,.17,.49,.015)
+   return finish(.222)
+  case 'bell':
+   metal(0,1152,.86)
+   metal(.127,1152,.91,.77)
+   return finish(.162)
+  case 'splash':
+   air(0,.42,.53,.33,.011,2.8)
+   air(.02,.234,.27,.79,.046)
+   for(const [t,f] of [[.012,246],[.103,507],[.142,728],[.248,467],[.346,850]]){
+    bend(t,.082,.079,u=>f*(.72+.61*u),.006,2.5)
+    air(t,.075,.192,.58)
+   }
+   return finish(.18)
+  case 'firework':
+   // Distant bloom, lake reflection, then individually scattered embers.
+   bend(0,.46,.119,u=>55+111*Math.exp(-17*u),.012)
+   air(0,1.03,.76,.11,.021,3.9)
+   air(.097,.74,.35,.18,.072,2.4)
+   for(let i=0;i<29;i++){
+    const t=.074+.72*((i*53)%29)/29+.011*Math.sin(12*i)
+    air(t,.059,.18*(1-t),.64,.001,3)
+   }
+   return finish(.248)
+  default:return null
+ }
+}
+
+// Loop the mechanics, not a recording of one particular race. Each kart
+// sets its own firing rate, intake, tyre scrub, wind and deck joint speed.
+function kartLoop(ctx,kind){
+ const rate=24000,n=2*rate,overlap=1200
+ const buffer=ctx.createBuffer(1,n,rate),data=buffer.getChannelData(0)
+ // Independent noise streams must not consume any gameplay random numbers.
+ let seed=kind.charCodeAt(0)*331,low=0,mid=0,high=0
+ const {PI,sin,cos}=Math
+ for(let i=0;i<n+overlap;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  const white=seed/2147483648-1,t=i/rate,a=2*PI*t
+  low+=(white-low)*.045
+  mid+=(white-mid)*.22
+  high+=(white-high)*.68
+  let y
+  switch(kind){
+   case 'engine':{
+    // Uneven combustion at the two exhausts. The opening of the port
+    // lets out a short puff of turbulent air on alternate strokes.
+    const p=64*a+.34*sin(2.5*a)+.21*sin(5.5*a)+.085*sin(13*a)
+    const port=(1+cos(p))*.5
+    y=(.62*sin(p)+.41*sin(2*p-.35)+.22*sin(3*p)+.1*sin(6*p))*
+      (.85+.21*cos(.5*p)+.11*sin(3*a))+.16*sin(.5*p)+low+port*port*(mid+high*.3)
+    break
+   }
+   case 'air':
+    y=(mid-low+high*.22)*(.91+.08*sin(a)+.06*sin(3.5*a))
+    break
+   case 'road':
+    y=(low+.3*mid)*(.9+.09*sin(9*a)+.12*sin(16.5*a))
+    break
+   case 'timber':{
+    // Every second .68 m panel has a joint. Vary the hollow knock a
+    // little as the two axles pass the pilings at different times.
+    const p=(22*t)%1
+    y=Math.exp(-6*p)*(sin(7*p*PI*2)+.45*sin(19*p*PI*2)+mid)*
+      (.75+.28*sin(5.5*a)+.1*sin(3*a))+.32*low
+    break
+   }
+   case 'rubber':{
+    const p=796*a+3*sin(8*a)+1.7*sin(17.5*a)
+    y=(high-mid+.31*sin(p)+.18*sin(1.37*p))*(.81+.17*sin(15*a)+mid*.31)
+    break
+   }
+   case 'rotor':
+    y=(mid+.33*sin(142*a)+.3*sin(159*a+.42*sin(6*a))+.13*sin(307*a))*
+      (.74+.22*sin(36*a)+.13*sin(41*a))
+    break
+  }
+  if(i<n)data[i]=y
+  else data[i-n]+=(y-data[i-n])*(1-(i-n)/overlap)
+ }
+ // Equal starting loudness for the six layers, with headroom for peaks.
+ let sum=0,peak=0
+ for(const y of data){sum+=y*y;peak=Math.max(peak,Math.abs(y))}
+ const scale=Math.min(.2/Math.sqrt(sum/n),.96/peak)
+ for(let i=0;i<n;i++)data[i]*=scale
+ return buffer
+}
+
+export function makeKartMotor(ctx,output){
+ const loops=new Map(),slots=Array(4).fill(null)
+ function voice(index){
+  const mix=ctx.createGain(),level=ctx.createGain()
+  level.gain.value=0
+  mix.connect(level)
+  const stereo=ctx.createStereoPanner?.()
+  if(stereo)level.connect(stereo).connect(output)
+  else level.connect(output)
+  const sources=new Map()
+  let tunnelReturn
+  // Only schedule changes. A static pause, full throttle or a straight
+  // kilometre of tarmac should not enqueue the same automation every frame.
+  const previous=new WeakMap()
+  function set(param,value,tau){
+   if(previous.get(param)===value)return
+   previous.set(param,value)
+   param.setTargetAtTime(value,ctx.currentTime,tau)
+  }
+  function layer(kind,amp,rate,cut=0){
+   let v=sources.get(kind)
+   if(!amp){
+    // Release situational loops when the tyres leave the planks, the
+    // rotor flies away, or the driver parks, even during a long race.
+    if(v){
+     set(v.gain.gain,0,.017)
+     v.src.stop(ctx.currentTime+.12)
+     sources.delete(kind)
+    }
+    return
+   }
+   if(!v){
+    if(!loops.has(kind))loops.set(kind,kartLoop(ctx,kind))
+    const src=ctx.createBufferSource(),gain=ctx.createGain()
+    src.buffer=loops.get(kind);src.loop=true
+    src.playbackRate.value=rate;gain.gain.value=0
+    let filter
+    if(cut){
+     filter=ctx.createBiquadFilter()
+     filter.type='lowpass';filter.frequency.value=cut;filter.Q.value=-4
+     src.connect(filter).connect(gain)
+    }else src.connect(gain)
+    gain.connect(mix)
+    src.start(ctx.currentTime,index*.413)
+    v={src,gain,filter}
+    sources.set(kind,v)
+   }
+   set(v.gain.gain,amp,.025)
+   set(v.src.playbackRate,rate,.045)
+   if(v.filter)set(v.filter.frequency,cut,.035)
+  }
+  function drive(car,d){
+   const {time,brake,tunnel=0,count=1}=d
+   const speed=Math.min(car.speed/30,1.65),roll=Math.min(1,speed)
+   const flight=car.drone
+   const flying=flight||car.jumpHeight>0||car.detour?.height
+   const grounded=flying?0:roll
+   const boost=flight||car.hit||car.ban||brake?0:Math.min(1,(car.boost||0)*6)
+   const rev=car.launch?.85:(d.throttle||0)*.31
+   const load=car.hit||brake||flight?0:time<0?rev:Math.max(boost,d.throttle??1)
+   const drift=Math.abs(car.drift?.slide||0)
+   const scrub=grounded*Math.max(drift,brake?.84:0)
+   const pitch=1+index*.031+((car.id??2)%5-2)*.012
+   const wood=car.detour?.height===0
+   const rpm=.46+(flight?.04:.78*speed)+load*(.36-.18*roll)+.085*boost+.072*drift
+   layer('engine',(.136+.117*load+.069*roll)*(flight?.32:1),rpm*pitch,390+speed*240+load*765)
+   layer('road',grounded*(wood?.043:.11),.56+speed*.47)
+   layer('timber',wood?grounded*.15:0,Math.max(.24,speed))
+   layer('rubber',.235*scrub,(.82+.19*roll+.055*(car.drift?.level||0))*pitch,3650)
+   const jet=car.drift?.jet>0?car.drift.jetLevel:0
+   // The short blue burst whistles; the stronger gold jet roars lower.
+   const hiss=jet===1?1.25:jet===2?.79:1
+   layer('air',.074*speed+.17*boost+.038*(car.slip||0)+(flying?.065:0),
+    (.74+.22*speed+.13*boost)*hiss,820+820*speed+1800*boost*hiss)
+   const lift=flight?Math.max(0,Math.min(1,(.74-flight.age/flight.duration)*6)):0
+   layer('rotor',.243*lift,(1.02+.12*lift)*pitch)
+
+   // One short, dark reflection. No feedback path or tail after pause.
+   if(tunnel&&!tunnelReturn){
+    const wall=ctx.createDelay(.1),damp=ctx.createBiquadFilter()
+    wall.delayTime.value=.073
+    damp.type='lowpass';damp.frequency.value=1300
+    tunnelReturn=ctx.createGain();tunnelReturn.gain.value=0
+    mix.connect(wall).connect(damp).connect(tunnelReturn).connect(level)
+   }
+   if(tunnelReturn)set(tunnelReturn.gain,.32*tunnel,.06)
+   if(stereo)set(stereo.pan,d.reduce?0:Math.max(-1,Math.min(1,d.pan||0)),.045)
+   set(level.gain,(stereo?1:Math.SQRT1_2)/Math.pow(count,.55),.012)
+  }
+  function stop(){
+   const now=ctx.currentTime
+   level.gain.setTargetAtTime(0,now,.004)
+   sources.get('engine').src.onended=()=>(stereo||level).disconnect()
+   for(const {src} of sources.values())src.stop(now+.03)
+  }
+  return {drive,stop}
+ }
+ function release(i){
+  if(slots[i]){slots[i].stop();slots[i]=null}
+ }
+ function update(index,car,drive){
+  if(index<0||index>=slots.length)return
+  if(car.finish||car.done){release(index);return}
+  const motor=slots[index]??=voice(index)
+  motor.drive(car,drive)
+ }
+ function silence(from=0){
+  for(let i=from;i<slots.length;i++)release(i)
+ }
+ return {update,silence}
+}
+
+// Short, non-musical foley. Bake each mono effect only on its first use so
+// even a whole row of balloons costs just one Web Audio voice per hit.
+function bakeFairCue(kind){
+ const {rate,layer,air,bend,pop,finish}=cueTools(ctx)
  switch(kind){
   case 'pop':
    pop(0,460)
@@ -11558,41 +12165,220 @@ function bakeFairCue(kind){
    break
   default:return null
  }
- const buffer=ctx.createBuffer(1,end,rate)
- buffer.copyToChannel(pcm.subarray(0,end),0)
- return buffer
+ return finish()
 }
 
-function fadeFairVoice(voice){
- const {gain,source}=voice,t=source.context.currentTime
- gain.gain.setTargetAtTime(0,t,.003)
- source.stop(t+.018)
- fairVoices.delete(voice)
+// The radio and the game share only a final peak guard. Muting or pausing
+// a kart never changes a song's volume preference or playback position.
+const effectKey='beiyoo.chaohu.kart.effects.v1'
+let effectLevel=80,effectsBus,peakGuard,kartMotor
+const cueCache=new Map(),voices=new Set(),recentCues=new Map()
+const priorityCues=new Set(['go','tick','hazard','seal','block','hit','finish','chute','hook','jetGold'])
+const lightCues=new Set(['coin','click','pop','ring','splash','firework'])
+function gameOutput(){
+ if(!ctx.createDynamicsCompressor)return ctx.destination
+ if(!peakGuard){
+  const guard=ctx.createDynamicsCompressor()
+  guard.threshold.value=-9
+  guard.knee.value=5
+  guard.ratio.value=9
+  guard.attack.value=.003
+  guard.release.value=.16
+  guard.connect(ctx.destination)
+  peakGuard=guard
+ }
+ return peakGuard
+}
+function effectOutput(){
+ if(!effectsBus){
+  effectsBus=ctx.createGain()
+  effectsBus.gain.value=muted?0:effectLevel/100
+  effectsBus.connect(gameOutput())
+ }
+ return effectsBus
+}
+function armAudio(){
+ try{
+  ctx??=new AudioContext()
+  if(ctx.state!=='running')ctx.resume().catch(()=>{})
+ }catch{} // Keep driving in browsers without Web Audio.
+}
+function resumeOnGesture(){
+ if(ctx&&ctx.state!=='running')armAudio()
 }
 
-export function quietFair(){
- for(const voice of fairVoices)fadeFairVoice(voice)
+function stopVoice(v){
+ if(!voices.delete(v))return
+ const t=ctx.currentTime
+ v.gain.gain.setTargetAtTime(0,t,.003)
+ v.source.stop(t+.018)
+}
+function silenceEffects(){
+ quietLake()
+ kartMotor?.silence()
+ for(const v of voices)stopVoice(v)
+ recentCues.clear()
+}
+function soundAllowed(){
+ return ctx?.state==='running'&&!muted&&!document.hidden&&!book.open&&!pitOptions.open&&
+  !splitBreak.open&&!logbook.open&&!shelf.open
 }
 
-export function fairSound(kind,pan=0){
- if(!ctx||muted||book.open||document.hidden||ctx.state!=='running')return
- const buffer=fairBuffers.get(kind)??bakeFairCue(kind)
- if(!buffer)return
- fairBuffers.set(kind,buffer)
- if(fairVoices.size>=5)fadeFairVoice(fairVoices.values().next().value)
+// Prioritise gameplay warnings. A dense row of pickups must not steal
+// a start signal, a shield impact or the unfolding canopy.
+export function cueSlot(active,priority,limit=8){
+ if(active.size<limit)return null
+ let oldest
+ for(const voice of active)if(!oldest||voice.priority<oldest.priority)oldest=voice
+ return oldest.priority<=priority?oldest:false
+}
+function fx(kind,pan=0,pitch=1,level=1){
+ if(!soundAllowed()||onTrip&&(journey?.finished?journey.showPaused:journey?.paused))return
+ const priority=priorityCues.has(kind)?2:lightCues.has(kind)?0:1
+ const now=ctx.currentTime
+ const lane=pan<-.18?-1:pan>.18?1:0
+ const key=kind+':'+lane
+ if(now-(recentCues.get(key)??-1)<(kind==='firework'?.18:priority===0?.062:.04))return
+ const oldest=cueSlot(voices,priority)
+ if(oldest===false)return
+ let buffer=cueCache.get(kind)
+ if(!buffer){
+  buffer=bakeKartCue(ctx,kind)??bakeFairCue(kind)
+  if(!buffer)return
+  cueCache.set(kind,buffer)
+ }
+ if(oldest)stopVoice(oldest)
+ recentCues.set(key,now)
  const source=ctx.createBufferSource(),gain=ctx.createGain()
  source.buffer=buffer
- source.playbackRate.value=.95+Math.random()*.1
+ source.playbackRate.value=pitch
  source.connect(gain)
- if(!reduce&&pan&&ctx.createStereoPanner){
-  const stereo=ctx.createStereoPanner()
-  stereo.pan.value=Math.max(-.68,Math.min(.68,pan))
-  gain.connect(stereo).connect(ctx.destination)
- }else gain.connect(ctx.destination)
- const voice={source,gain}
- fairVoices.add(voice)
- source.onended=()=>{fairVoices.delete(voice);source.disconnect();gain.disconnect()}
+ const stereo=ctx.createStereoPanner?.()
+ gain.gain.value=level*(stereo?1:Math.SQRT1_2)
+ if(stereo){
+  stereo.pan.value=reduce?0:clamp(pan,-.75,.75)
+  gain.connect(stereo).connect(effectOutput())
+ }else gain.connect(effectOutput())
+ const v={source,gain,priority}
+ voices.add(v)
+ source.onended=()=>{
+  voices.delete(v);source.disconnect();gain.disconnect();stereo?.disconnect()
+ }
  source.start()
+}
+function fairSound(kind,pan=0){
+ fx(kind,pan,kind==='finish'?1:.98+(state.time%1)*.04)
+}
+function seatPan(c){
+ if(sharedView)return clamp(c.x/7,-.62,.62)
+ // Side by side in a wide two-seat race, otherwise use a softer spread.
+ if(cars.length===2&&innerWidth<innerHeight*1.22)return c.grid===1?-.23:.23
+ return c.grid%2?-.55:.55
+}
+function seatCue(c,kind){
+ fx(kind,seatPan(c),kind==='coin'?1+c.chainSize*.036:1+(c.grid-2)*.022,
+  1/Math.pow(cars.length,.31))
+}
+function motor(on,inputs){
+ if(!on||!soundAllowed()){kartMotor?.silence();return}
+ kartMotor??=makeKartMotor(ctx,effectOutput())
+ const count=inputs?cars.length:1
+ for(let i=0;i<count;i++){
+  const c=inputs?cars[i]:state,input=inputs?.[i]
+  const tunnel=Math.max(featureMix(metroRun,c.s,35),featureMix(lakeRun,c.s,35),featureMix(ridgeRun,c.s,35))
+  const throttle=input?input.throttle:driveManual()?(keyboardPedal()?1:padInput.throttle):undefined
+  const brake=input?input.brake:held.has('0')||padInput.brake
+  kartMotor.update(i,c,{time:c.time,count,reduce,pan:input?seatPan(c):0,tunnel,throttle,brake})
+ }
+ kartMotor.silence(count)
+}
+
+function showEffects(){
+ const level=muted?0:effectLevel
+ for(const id of ['effectsVolume','splitVolume']){
+  $(id).value=level
+  $(id).nextElementSibling.textContent=level+'%'
+ }
+ for(const id of ['pitSound','splitSound']){
+  $(id).setAttribute('aria-pressed',String(!muted))
+  $(id).textContent='音效　'+(muted?'关':'开')
+ }
+ $('wave').setAttribute('d',muted?'M16 9l6 6m-6 0 6-6':'M16 8q4 4 0 8M19 5q6 7 0 14')
+ $('sound').setAttribute('aria-label',muted?'开启音效':'关闭音效')
+}
+function changeEffects(value){
+ muted=!value
+ if(muted)silenceEffects()
+ else{effectLevel=value;armAudio()}
+ if(effectsBus)effectsBus.gain.setTargetAtTime(value/100,ctx.currentTime,.009)
+ showEffects()
+}
+function saveEffects(){localSave(effectKey,{muted,level:effectLevel})}
+function initEffects(){
+ document.addEventListener('pointerdown',resumeOnGesture,true)
+ document.addEventListener('keydown',resumeOnGesture,true)
+ try{
+  const pref=JSON.parse(localGet(effectKey))
+  if(pref?.level>0&&Number.isFinite(pref.level))effectLevel=Math.min(100,pref.level)
+  muted=pref?.muted===true
+ }catch{}
+ showEffects()
+ for(const id of ['effectsVolume','splitVolume']){
+  const slider=$(id)
+  slider.oninput=()=>changeEffects(Number(slider.value))
+  slider.onchange=()=>{saveEffects();fx('click')}
+ }
+ $('sound').onclick=$('splitSound').onclick=()=>{
+  changeEffects(muted?effectLevel:0)
+  saveEffects()
+  if(!muted)fx('click')
+ }
+}
+
+// Turn the same travel clock into audible landmarks. Crossing a cue is
+// independent of camera direction, frame rate and how many frames are drawn.
+function ridePassage(from,to){
+ for(const {start} of meetings)if(from<start&&to>=start)fx('bell',-.44,1.17,.48)
+ if(reduce)return
+ const route=routeArts.find(a=>a.garden&&from>=a.f.start&&to<=a.f.end)
+ if(!route)return
+ const gap=route.garden.d
+ const a=fishingPhase(gap-from,true),b=fishingPhase(gap-to,true)
+ if(a<.456&&b>=.456)fx('splash',.48,1.15,.66)
+ if(a<.707&&b>=.707)fx('splash',.61,.82,1.12)
+}
+function shellSounds(from,to){
+ if(reduce||!rideNight)return
+ for(const shell of rideNight.shells){
+  if(shell.at<=from||shell.at>to)continue
+  fx('firework',shell.x/rideNight.w*1.4-.7,shell.willow?.83:1.04,shell.heart?1.3:.78)
+ }
+}
+let lakeWash,lakeLoop
+function quietLake(){
+ if(!lakeLoop)return
+ const t=ctx.currentTime
+ lakeLoop.gain.gain.setTargetAtTime(0,t,.008)
+ lakeLoop.src.stop(t+.05)
+ lakeLoop=null
+}
+function rideAmbience(){
+ if(!soundAllowed()||journey.paused||journey.finished){quietLake();return}
+ if(!lakeLoop){
+  lakeWash??=kartLoop(ctx,'air')
+  const src=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter()
+  src.buffer=lakeWash;src.loop=true;gain.gain.value=0
+  filter.frequency.value=1130;filter.Q.value=-5
+  src.connect(filter).connect(gain).connect(effectOutput())
+  src.onended=()=>gain.disconnect()
+  src.start()
+  lakeLoop={src,gain}
+ }
+ const gust=journey.wind>0
+ if(lakeLoop.gust===gust)return
+ lakeLoop.gust=gust
+ lakeLoop.src.playbackRate.setTargetAtTime(gust?.87:.53,ctx.currentTime,.28)
+ lakeLoop.gain.gain.setTargetAtTime(gust?.18:.086,ctx.currentTime,.24)
 }
 
 // Local-space paper streamers use a single draw call and follow simulation time.
@@ -11904,19 +12690,8 @@ const gate=i=>map.gates[i], cost=()=>evo?.coupon||(state.stage===9&&state.power)
 const state={...raceGrid(0,0,1)[0],stage:0,time:0,s:0,x:0,parcels:0,total:0,power:false,cockpit:false,done:false,running:false}
 let chosen=0,tour=false,grid,goal=0,startAt=0,finishCount=0,ready=false,last=0
 let current=0,toastEnd=0,toastText,ctx,muted=false,cars=[],shots=[],aiRand=1
-let engine,engineGain,blockade=null
-function motor(on){
- if(!ctx)return
- if(!engine){
-  engine=ctx.createOscillator()
-  engine.type='triangle'
-  engineGain=ctx.createGain();engineGain.gain.value=0
-  engine.connect(engineGain).connect(ctx.destination);engine.start()
- }
- const now=ctx.currentTime
- engine.frequency.setTargetAtTime(46+state.speed*2.6+Math.sin(state.time*25)*2.2,now,.036)
- engineGain.gain.setTargetAtTime(on&&!muted&&state.time>=0?.026:0,now,.032)
-}
+let blockade=null
+const driverCue=(_,kind)=>fx(kind)
 const say=t=>{toastText=t;$('msg').textContent=t;toastEnd=state.time+1.85}
 const pos=x=>x>1?'右侧':x< -1?'左侧':'中间'
 const chance=()=>((aiRand=(Math.imul(aiRand,1664525)+1013904223)>>>0)/4294967296)
@@ -11925,15 +12700,9 @@ for(const g of map.gates){
  const c=document.createElementNS('http://www.w3.org/2000/svg','circle')
  c.setAttribute('cx',g.xz[0]);c.setAttribute('cy',g.xz[1]);c.setAttribute('r',36);c.setAttribute('fill','#fff');$('dots').insertBefore(c,$('mapRivals'))
 }
-function fx(note,pan=0){
- if(!ctx||muted||book.open)return
- const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner(),t=ctx.currentTime
- p.pan.value=pan;o.frequency.value=note;o.frequency.exponentialRampToValueAtTime(note*1.32,t+.09)
- g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22)
- o.connect(g).connect(p).connect(ctx.destination);o.start(t);o.stop(t+.23)
-}
 function selectTeam(id){
- if(id!==chosen){
+ const changed=id!==chosen
+ if(changed){
   // If the new player was an opponent, put the former driver in that slot.
   bench=bench.map(i=>i===id?chosen:i)
   chosen=id;storeLineup();updateLineup()
@@ -11946,7 +12715,13 @@ function selectTeam(id){
  $('stats').innerHTML=stats.map((n,i)=>'<div>'+['极速','加速','操控'][i]+Array.from({length:5},(_,j)=>j<n?'<i class="on"></i>':'<i></i>').join('')+'</div>').join('')
  $('stats').setAttribute('aria-label','极速 '+stats[0]+' 加速 '+stats[1]+' 操控 '+stats[2]+'，满分五')
  Array.from($('teams').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===id))
- if(ready&&!state.running){chooseLivery();draw();fx(500+id*20)}
+ if(ready&&!state.running){
+  chooseLivery();draw()
+  if(changed){
+   armAudio()
+   fx('click',0,.93+id*.012)
+  }
+ }
 }
 function mode(v){
  familyMode=v==='family';annual=v==='season';tour=v===true;showDifficulty()
@@ -12054,7 +12829,7 @@ function updateHud(){
   const guide=Math.abs(direction)<1.6?'保持车道':direction>0?'向右 →':'← 向左'
   $('msg').textContent=(next.type==='soft'?'软包':'硬箱')+' · '+pos(next.x)+'　'+(state.stage===7&&!state.power?'刹车验收':guide)
   $('msg').hidden=false
-  if(state.power&&state.stage===2&&!next.warned){fx(620,clamp(direction/3.55,-1,1));next.warned=true}
+  if(state.power&&state.stage===2&&!next.warned){fx('hazard',clamp(direction/3.55,-1,1));next.warned=true}
  }
 }
 function chooseCamera(){
@@ -12065,11 +12840,11 @@ function chooseCamera(){
 }
 function pause(monthIndex){
  if(splitActive){pauseSplit();return}
- quietFair()
+ silenceEffects()
  closePlayer()
  const readingMonth=Number.isInteger(monthIndex)
  if(book.open||manual.open||(result.open&&!readingMonth&&!shelf.open))return
- held.clear();clearPad();cancelDrift(state);motor(false)
+ held.clear();clearPad();cancelDrift(state)
  if(readingMonth||evo)monthCard(readingMonth?monthIndex:Math.max(0,evo.index-1))
  else news(state.stage)
  $('resume').textContent=pitOptions.open?'返回选项':shelf.open?'返回卡册':result.open?'返回成绩':state.running?'继续驾驶':ready?'返回选车':'返回'
@@ -12088,7 +12863,7 @@ function garage(){
  closeOptions()
  clearRaceMap()
  if(splitActive)exitSplit()
- quietFair();fairArt(0,0,false)
+ silenceEffects();fairArt(0,0,false)
  $('bottom').classList.remove('carried')
  stopRadio();$('raceCards').hidden=true
  blockade=null;blockadeArt(null);blockadeHud(null,state,false)
@@ -12098,7 +12873,7 @@ function garage(){
  Object.assign(state,raceGrid(chosen,0,1)[0],{s:0,x:0,time:0,detour:null,running:false,done:false,stage:0,cockpit:false,power:false})
  held.clear();cars=[];shots=[];bursts.length=0
  if(grid)grid.visible=false
- motor(false);$('game').classList.add('garage');$('game').classList.remove('running')
+ $('game').classList.add('garage');$('game').classList.remove('running')
  $('startLight').hidden=$('warning').hidden=$('count').hidden=$('hint').hidden=true
  $('start').focus({preventScroll:true});selectTeam(chosen)
 }
@@ -12109,7 +12884,7 @@ function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
  if(shelf.open)shelf.close()
  if(book.open)book.close()
  if(result.open)result.close()
- try{ctx??=new AudioContext();ctx.resume()}catch{}
+ armAudio()
  if(!passing){legs.length=0;resetStopRun()}
  $('fire').title='投掷 Token 炸弹 F'
  $('raceCards').hidden=false
@@ -12142,10 +12917,10 @@ function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
  $('steer').hidden=$('power').hidden=$('hint').hidden=false
  document.activeElement.blur()
  prepare();stageInfo();say(familyMode?'第 '+(i+1)+' 棒 · 副驾可按助威':supply?'起跑 · '+supply:padInput.id.startsWith('手机')?'冲刺加速 · 投弹攻击':padInput.used?padLabels().fire+' 投弹 · '+padLabels().left+' 切视角':evo?'撞牌收卡 · 按住转向，松手喷射':matchMedia('(pointer:coarse)').matches?'点 Token 投弹 · 左右切道':'F 投 Token 炸弹 · 空格加速')
- toastEnd=!supply&&driveManual()?0:2.6;last=performance.now();fx(400);updateHud();draw()
+ toastEnd=!supply&&driveManual()?0:2.6;last=performance.now();fx('tick');updateHud();draw()
 }
 function finish(){
- state.done=true;held.clear();motor(false);stopRadio()
+ state.done=true;held.clear();silenceEffects();stopRadio()
  const order=orderNow()
  $('awardMode').textContent=familyMode?'家庭接力':cars.length===1?'单车计时':evo?'年度进化':tour?'环湖十站':'单站冲刺'
  $('awardTime').textContent=familyMode?(legs.length+1)+' / '+playerCount+' 棒':state.clock.toFixed(2)+' 秒'
@@ -12178,7 +12953,7 @@ function nearMonster(aim){
 function throwToken(){
  if(familyMode){
   if(fairAct())return
-  if(!book.open&&cheerFor(state)){fair.cheers++;say('助威成功！护盾 + 冲刺');fx(1200)}
+  if(!book.open&&cheerFor(state)){fair.cheers++;say('助威成功！护盾 + 冲刺');fx('win')}
   return
  }
  if(!ready||!state.running||state.done||state.time<0||book.open)return
@@ -12189,17 +12964,17 @@ function throwToken(){
   if(monster){
    b.aim=null;b.end=monster.d;b.toX=monster.x
   }
-  fx(200);say(b.aim?'锁定 '+teams[b.aim.id][1]:monster?'瞄准幻觉怪':'Token 炸弹已投出')
+  fx('bomb');say(b.aim?'锁定 '+teams[b.aim.id][1]:monster?'瞄准幻觉怪':'Token 炸弹已投出')
  }
 }
 function boost(){
  if(fairAct())return
  if(state.time<0&&state.running&&!book.open){
-  if(primeLaunch(state))fx(state.launch>1?1120:780)
+  if(primeLaunch(state))fx('ready',0,state.launch>1?1.16:1)
   return
  }
  if(state.drone||state.ban>0||!state.running||state.done||book.open||state.time<0||state.hit||state.coins<cost()||state.boost>0)return
- state.coins-=cost();state.boost=2.5;fx(320)
+ state.coins-=cost();state.boost=2.5;fx('boost')
  if(evo)evo.coupon=false
 }
 export function dismissCard(){
@@ -12225,12 +13000,6 @@ $('resume').onclick=()=>dismissCard()
 $('start').onclick=()=>start();$('fire').onclick=throwToken;$('power').onclick=boost
 for(const id of ['wallet','stage','hint'])$(id).onclick=pause
 $('cam').onclick=chooseCamera
-$('sound').onclick=()=>{
- muted=!muted
- if(muted)quietFair()
- $('wave').setAttribute('d',muted?'M16 9l6 6m-6 0 6-6':'M16 8q4 4 0 8M19 5q6 7 0 14')
- $('sound').setAttribute('aria-label',muted?'开启音效':'关闭音效')
-}
 for(const b of document.querySelectorAll('[data-go]')){
  const k=b.dataset.go
  let downAt,touchX
@@ -12246,7 +13015,7 @@ const controls={KeyW:'w',ArrowUp:'up',ArrowLeft:'-1',KeyA:'-1',ArrowRight:'1',Ke
 document.addEventListener('keydown',e=>{
  if(phoneLink.open)return
  if(splitActive){splitKey(e);return}
- if(sprintDialog.open||$('splitSetup').open||onTrip||shelf.open||roster.open||e.target===sizeControl||e.target===radioVolume)return
+ if(sprintDialog.open||$('splitSetup').open||onTrip||shelf.open||roster.open||e.target.type==='range'||e.target===sizeControl)return
  if(e.metaKey||e.ctrlKey||e.altKey||manual.open||result.open)return
  if(e.code==='KeyP'&&!e.repeat){
   if(book.open){if($('longread').hidden)dismissCard()}
@@ -12286,7 +13055,7 @@ document.addEventListener('keyup',e=>{
  }
  held.delete(dir)
 })
-function freeze(){held.clear();if(splitActive){pauseSplit();return}if(onTrip){restTrip();return}if(state.running&&!book.open&&!state.done)openOptions()}
+function freeze(){silenceEffects();held.clear();if(splitActive){pauseSplit();return}if(onTrip){restTrip();return}if(state.running&&!book.open&&!state.done)openOptions()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)freeze()})
 window.addEventListener('blur',freeze)
 function grab(a){
@@ -12311,18 +13080,18 @@ function grab(a){
  if(!caught){if(pkg)say('漏掉一件 · 还有机会');return}
  if(a.type==='coin'){
   fairCoins(fairPower(fair,'double',state.time)?2:1)
-  if(coinStreak(state,a)){say('连收 5 币 · 免费冲刺！');fx(1318)}
-  else fx(780+state.chainSize*36)
+  if(coinStreak(state,a)){say('连收 5 币 · 免费冲刺！');fx('streak')}
+  else fx('coin',0,1+state.chainSize*.036)
   return
  }
  if(a.type==='chip'){
-  state.power=true;stageInfo();fx(1160)
+  state.power=true;stageInfo();fx('card')
   const picked=!evo&&!visitedStops.has(i)
   if(picked){visitedStops.add(i);say('收下 '+cardLabel(collectStation(i+1)))}
   if(!picked)say('已装备 · '+stageNotes[i].chip)
   return
  }
- state.parcels++;state.total++;fx(1380);say((arm?'自动接单':'成功接住')+' · '+state.parcels+' / 3')
+ state.parcels++;state.total++;fx('parcel');say((arm?'自动接单':'成功接住')+' · '+state.parcels+' / 3')
 }
 function encounter(c,a){
  if(a.type==='drone'){
@@ -12331,7 +13100,7 @@ function encounter(c,a){
    cancelDrift(c)
    if(c===state){
     $('partyMsg').textContent='六轴无人机起飞，可以左右调整落点'
-    fairSound('jump')
+    fx('hook')
    }
   }
   return
@@ -12341,15 +13110,15 @@ function encounter(c,a){
  if((a.used&&a.type!=='coin')||(gap>1.68&&!reach))return
  if(a.type==='bomb'){
   c.bomb=Math.min(3,c.bomb+1)
-  if(c===state){fx(727);say(reach&&gap>1.68?'机械臂 · 邻道补弹':'Token 炸弹补给')}
+  if(c===state){fx('ammo');say(reach&&gap>1.68?'机械臂 · 邻道补弹':'Token 炸弹补给')}
  }else if(a.type==='shield'){
   c.shield=12
-  if(c===state){fx(1040);say('已装备防护盾')}
+  if(c===state){fx('shield');say('已装备防护盾')}
  }else if(a.type==='monster'||a.type==='block'){
   if(c===state&&state.stage===8&&state.power){state.power=false;stageInfo();c.shield=1}
   const r=impact(c,.85)
-  if(c===state&&r!=='miss'){fx(120);say(r==='block'?'护盾已拦截':a.type==='monster'?'幻觉怪 · 减速':'碰到路障 · 减速')}
-  bursts.push({s:a.d,x:a.x,blast:0})
+  if(c===state&&r!=='miss'){fx(r==='block'?'block':'hit');say(r==='block'?'护盾已拦截':a.type==='monster'?'幻觉怪 · 减速':'碰到路障 · 减速')}
+  bursts.push({s:a.d,x:a.x,blocked:r==='block',blast:0})
  }else if(c!==state){
   if(a.type==='coin')c.coins++
   return
@@ -12357,10 +13126,11 @@ function encounter(c,a){
  a.used=true
 }
 function report(b,c,hit){
+ if(hit==='block')b.blocked=true
  if(b.owner===state||c===state){
   const name=teams[(c===state?b.owner:c).id][1]
   say(hit==='block'?(c===state?'护盾拦截成功':name+' 挡住了炸弹'):c===state?name+' 命中你':'命中 '+name)
-  fx(hit==='block'?700:110)
+  fx(hit==='block'?'block':'hit')
  }
 }
 function step(dt){
@@ -12369,21 +13139,21 @@ function step(dt){
  a.time+=dt
  if(previous<0){
   if(a.time>=0&&startJet(a))say(a.launch>1?'完美起步！':'起步喷射')
-  if(Math.ceil(-previous)!==Math.ceil(-a.time))fx(a.time>=0?960:450)
+  if(Math.ceil(-previous)!==Math.ceil(-a.time))fx(a.time>=0?'go':'tick')
   return
  }
  if(evo){
   evo.active=Math.max(0,evo.active-dt)
   sweepHazards(evo,a,a.detour?[]:items,shots,(s,x)=>{
-   bursts.push({s,x,route:a.detour,blast:0});fx(940);say('核验雷达 · 已拦截')
+   bursts.push({s,x,route:a.detour,blocked:true,blast:0});fx('block');say('核验雷达 · 已拦截')
   })
  }
  fairTick()
  let turn=Number(held.has('1'))-Number(held.has('-1'))
  if(!turn)turn=padInput.x
  const brake=held.has('0')||padInput.brake
- const burst=!a.drone&&!a.detour?.height&&driftStep(a,Math.abs(turn)>.5?turn:0,brake,dt)
- if(burst){say(burst);fx(a.drift.jetLevel===2?820:580)}
+ const burst=!a.drone&&!a.detour?.height&&driftStep(a,Math.abs(turn)>.5?turn:0,brake,dt,driverCue)
+ if(burst)say(burst)
  if(turn||Math.abs(a.nudge-a.x)<.12)a.nudge=undefined
  if(a.nudge!==undefined)turn=clamp((a.nudge-a.x)*.95,-1,1)
  if(familyMode&&assisted&&!a.drone)turn=fairAim(a,turn)
@@ -12417,9 +13187,9 @@ function step(dt){
   moveCar(c,dir,braking,dt,onFork?.height?pace+4:coursePace(c.s,pace),slip,c===a&&driveManual()?(keyboardPedal()?1:padInput.throttle):undefined)
   const result=passJunction(c,before,branch)
   if(c===a&&result){
-   if(result==='fork'){cancelDrift(a);fx(660,.65)}
-   if(result==='gold')fx(910+70*c.rings)
-   if(result==='jet'){say('穿环成功 · 并道喷射！');fx(1210)}
+   if(result==='fork'){cancelDrift(a);fx('gate',.65)}
+   if(result==='gold')fx('ring',0,.93+.05*c.rings)
+   if(result==='jet'){say('穿环成功 · 并道喷射！');fx('boost')}
    if(result==='merge')say('回到主路 · 穿过 '+a.rings+' 环')
   }
   if(onFork||c.detour){
@@ -12431,7 +13201,7 @@ function step(dt){
   if(air){
    if(c===a&&air.age-dt<air.duration*.605&&air.age>=air.duration*.605){
     $('partyMsg').textContent='降落伞打开'
-    fairSound('trick')
+    fx('chute')
    }
    if(c===a&&!c.drone){
     $('partyMsg').textContent='平稳着陆'
@@ -12439,7 +13209,7 @@ function step(dt){
    }
   }else{
    crossFair(c,before)
-   if(crossPad(c,before,braking)&&c===a){say('算力加速带 · 免费喷射');fx(840)}
+   if(crossPad(c,before,braking)&&c===a){say('算力加速带 · 免费喷射');fx('boost')}
    for(const obj of items){
     if(obj.d<=before||obj.d>c.s||(obj.used&&obj.type!=='coin'))continue
     if(c===a&&['chip','soft','box','coin'].includes(obj.type))grab(obj)
@@ -12464,11 +13234,12 @@ function step(dt){
  for(let i=shots.length-1;i>=0;i--){
   const b=shots[i]
   if(!fly(b,dt,cars.filter(c=>c.detour===b.route),report))continue
+  if(!b.blocked&&(b.owner===a||Math.abs(b.s-a.s)<24&&b.route===a.detour))fx('blast',(b.x-a.x)/8,1,.72)
   if(!b.route)for(const o of items)if(!o.used&&o.type==='monster'&&Math.abs(o.d-b.s)<6&&Math.abs(o.x-b.x)<2.9){
    o.used=true
    if(b.owner===a){say('清除幻觉怪 · +2 币');a.coins+=2}
   }
-  bursts.push({s:b.s,x:b.x,route:b.route,blast:0});shots.splice(i,1)
+  bursts.push({s:b.s,x:b.x,route:b.route,blocked:b.blocked,blast:0});shots.splice(i,1)
  }
  const radar=!!(evo?.gear[1]&&evo.active>0)
  const signal=stepBlockade(blockade,a,cars,dt,radar)
@@ -12476,16 +13247,16 @@ function step(dt){
   if(signal==='warn'&&camera.aspect<1&&blockade.active.x){
    blockade.active.side=Math.sign(blockade.active.x)
   }
-  if(signal==='warn'||signal==='throw')fx(signal==='warn'?373:553,blockade.active.side*.95)
+  if(signal==='warn'||signal==='throw')fx(signal==='warn'?'hazard':'bomb',blockade.active.side*.95)
   else{
    if(signal==='radar')evo.saved++
-   fx(signal==='sealed'?102:896)
+   fx(signal==='sealed'?'seal':'clear')
   }
  }
  if(evo)passMonth()
  if(a.finish){finish();return}
  if(a.s>=stops[a.stage+1]){
-  a.stage++;a.power=false;a.parcels=0;prepare();stageInfo();say('第 '+num(a.stage)+' 站 · '+gate(a.stage).area);fx(945)
+  a.stage++;a.power=false;a.parcels=0;prepare();stageInfo();say('第 '+num(a.stage)+' 站 · '+gate(a.stage).area);fx('gate')
  }
 }
 function tick(now){
@@ -12514,7 +13285,7 @@ function fallback(err){
  if(book.open)book.close()
  resetSeason(null)
  if(result.open)result.close()
- motor(false);console.warn(err);ready=false;state.running=false
+ silenceEffects();console.warn(err);ready=false;state.running=false
  $('game').className='reading'
  mobileOnlyRoom()
  $('lobby').hidden=true
@@ -12935,7 +13706,7 @@ export function seasonHud(){
  preview.hidden=!evo.gates[3].taken||evo.index>=11
  if(!preview.hidden)preview.textContent='后续 '+evo.gates.slice(evo.index+1,evo.index+3).map(o=>o.month+'月'+(o.x<0?'←':o.x>0?'→':'↑')).join(' ')
  if(g&&evo.gates[9].taken&&!g.beeped&&g.d-state.s<48){
-  g.beeped=true;fx(620+side*100,side*.94)
+  g.beeped=true;fx('gate',side*.94,1+side*.15)
  }
  $('boxtally').textContent=(state.shield?'护盾 '+Math.ceil(state.shield)+'s':evo.chain+' 连收')+' · '+Math.max(0,state.time).toFixed(1)+'s'
  const label=evo.level>1?evo.level+' 重联动':modules2026[evo.gear.indexOf(true)]
@@ -12951,7 +13722,7 @@ export function seasonHud(){
 }
 function useGear(){
  if(!state.running||state.done||book.open||!deploy(evo,state))return
- fx(980)
+ fx(evo.gear[2]?'boost':'clear')
  say(['跨道拾币','拦截威胁','加速'].filter((_,i)=>evo.gear[i]).join(' + '))
 }
 buttonE.onclick=useGear
@@ -12962,7 +13733,7 @@ export function passMonth(){
  if(!g)return
  if(!g.taken){say('错过 '+g.month+' 月卡 · 赛后可读');return}
  const id=collectMonth(g.month)
- fx(700+g.month*37)
+ fx('card',0,.94+.012*g.month)
  const gear=modules2026[pitMonths.indexOf(g.month)]
  const notice=[cardLabel(id)]
  if(gear){
@@ -13124,6 +13895,7 @@ function drawShelf(keepScroll=false){
 }
 function openShelf(){
  if(state.running&&!state.done)return
+ silenceEffects()
  runView=!!(result.open||$('splitResult').open||onTrip&&journey?.finished)
  clearSearch();drawShelf()
  $('closeShelf').textContent=onTrip?'返回湖边':result.open||$('splitResult').open?'返回成绩':ready?'返回车库':'返回'
@@ -13248,8 +14020,6 @@ export function throttleHint(){
 function drawOptions(){
  $('pitMusic').setAttribute('aria-pressed',musicEnabled)
  $('pitMusic').textContent='音乐　'+(musicEnabled?'开':'关')
- $('pitSound').setAttribute('aria-pressed',!muted)
- $('pitSound').textContent='音效　'+(muted?'关':'开')
  $('pitHint').textContent=(familyMode?'家庭接力自动给油，副驾可助威。':driveManual()?mobilePlay?'按住右下角油门行驶，松开滑行。左手控制方向和刹车，右手加速、投弹。':'按住 W / ↑、手柄 RT / ZR 或手机油门行驶。松开滑行，空格或 A 冲刺。':'自动给油，按正常速度巡航。按刹车、↓ / S 或左扳机减速。')+
   (mixedRun&&cars.length===1&&!familyMode?' 本局已换难度，不计入个人纪录。':'')
 }
@@ -13277,7 +14047,7 @@ for(const group of document.querySelectorAll('.difficulty')){
 function openOptions(){
  if(splitActive)return pauseSplit()
  if(!state.running||state.done||book.open||manual.open||pitOptions.open||phoneLink.open)return
- quietFair();closePlayer();held.clear();clearPad();cancelDrift(state);motor(false)
+ silenceEffects();closePlayer();held.clear();clearPad();cancelDrift(state)
  lanePress=undefined;state.nudge=undefined
  $('pitRace').textContent=(familyMode?'家庭接力':annual?'年度进化':tour?'环湖十站':'单站冲刺')+'　'+num(state.stage)+' / 10 · '+gate(state.stage).name+'　'+Math.max(0,state.time).toFixed(1)+' 秒'
  drawOptions()
@@ -13291,7 +14061,7 @@ $('pause').onclick=openOptions
 $('pitResume').onclick=()=>pitOptions.close()
 $('pitExit').onclick=garage
 $('pitRestart').onclick=()=>$('reset').click()
-$('pitMusic').onclick=()=>{$('playSong').click();drawOptions()}
+$('pitMusic').onclick=()=>{toggleMusic();drawOptions()}
 $('pitSound').onclick=()=>{$('sound').click();drawOptions()}
 $('pitHelp').onclick=()=>manual.showModal()
 $('pitBook').onclick=()=>pause()
@@ -16084,13 +16854,14 @@ function makeExcursion(){
  return {depot,rides,drivers,signs,frame,medal,icon,hoop,friends}
 }
 export function activateTripArt(){
- fairArt(0,0,false);quietFair()
+ fairArt(0,0,false);silenceEffects()
  paintPads(0,0,false)
  blockadeArt(null)
  if(!excursionKit)excursionKit=makeExcursion()
  excursionKit.depot.visible=excursionKit.frame.visible=true
  trees.side=T.DoubleSide;trees.needsUpdate=true
  kart.visible=false
+ if(jetPool)jetPool.root.visible=false
  for(const a of adSigns)a.p.visible=false
  for(const g of flags)g.visible=false
  finishLine.visible=false
@@ -16303,22 +17074,9 @@ function tripStatus(){
  $('tripStatus').textContent=!visits.length?'模型资料待补':!ready?'3D 不可用 · '+total:
   '自动收卡 · '+total+' · 打卡 '+souvenirs.size+' / '+visits.length+' 站'
 }
-function bellSound(){
- if(muted)return
- try{
-  ctx??=new AudioContext();ctx.resume()
-  for(const [pitch,vol,lead] of [[1046,.07,0],[1568,.034,0],[2092,.024,.085],[1319,.047,.12]]){
-   const tone=ctx.createOscillator(),amp=ctx.createGain(),t=ctx.currentTime+lead
-   tone.frequency.value=pitch
-   amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(vol,t+.009)
-   amp.gain.exponentialRampToValueAtTime(.0001,t+.85)
-   tone.connect(amp).connect(ctx.destination);tone.start(t);tone.stop(t+.86)
-  }
- }catch{}
-}
 $('ring').onclick=()=>{
  if(tripChoice.ride!==3||logbook.open||!ringBell(journey))return
- bellSound()
+ armAudio();fx('bell')
  if(isAhu())collectStation(3)
  updateCruise()
 }
@@ -16336,7 +17094,7 @@ const travelPin=lakeSvg.querySelector('#pin')
 travelPin.removeAttribute('id')
 $('lakeMap').append(lakeSvg)
 function tourIdle(){
- stopRadio()
+ silenceEffects();stopRadio()
  resetStopRun();journey=null;held.clear();tripStatus()
  $('onLake').hidden=true;$('departure').hidden=false
  $('game').classList.remove('atStop')
@@ -16344,7 +17102,7 @@ function tourIdle(){
  if(ready)paintTrip()
 }
 export function resetTour(){
- stopRadio()
+ silenceEffects();stopRadio()
  if(shelf.open)shelf.close()
  onTrip=false;journey=null
  if(logbook.open)logbook.close()
@@ -16397,7 +17155,7 @@ export function startTrip(from=0){
  $('game').classList.remove('atStop')
  $('departure').hidden=true;$('onLake').hidden=false
  $('backTrip').textContent='重选'
- resetStopRun();playRadio(1)
+ resetStopRun();silenceEffects();armAudio();playRadio(1)
  $('onLake').setAttribute('aria-label','自动巡航')
  $('rideArrival').hidden=true
  $('ring').hidden=tripChoice.ride!==3
@@ -16459,16 +17217,19 @@ function updateCruise(){
 }
 export function restTrip(){
  if(!journey||logbook.open)return
+ silenceEffects()
  if(journey.finished){
   if(journey.showTime<rideShowSeconds){journey.showPaused=true;updateShowButton()}
   return
  }
- journey.paused=true;updateCruise()
+ journey.paused=true;syncRadio();updateCruise()
 }
 $('rest').onclick=()=>{
  if(!journey)return
  if(journey.finished){startTrip();return}
  journey.paused=!journey.paused
+ if(journey.paused)silenceEffects()
+ syncRadio()
  last=performance.now();updateCruise()
 }
 $('pace').onclick=()=>{
@@ -16484,8 +17245,9 @@ function updateShowButton(){
 $('lookAround').onclick=()=>{
  if(journey.finished){
   if(reduce)return
-  if(journey.showTime>=rideShowSeconds)journey.showTime=0
+  if(journey.showTime>=rideShowSeconds){journey.showTime=0;silenceEffects();fx('firework')}
   else journey.showPaused=!journey.showPaused
+  if(journey.showPaused)silenceEffects()
   last=performance.now();updateShowButton();paintTrip()
   return
  }
@@ -16493,14 +17255,16 @@ $('lookAround').onclick=()=>{
 }
 $('express').onclick=()=>{
  if(!journey||journey.finished)return
- journey.paused=false
+ journey.paused=false;syncRadio()
  journey.s=visits[journey.index].d
  tickTrip(.001)
 }
 export function tickTrip(dt){
  if(!journey||logbook.open||book.open||shelf.open||document.hidden)return
  if(journey.finished){
+  const from=journey.showTime
   if(advanceRideShow(journey,dt)){
+   shellSounds(from,journey.showTime)
    if(journey.showTime>=rideShowSeconds)updateShowButton()
    paintTrip()
   }
@@ -16509,7 +17273,9 @@ export function tickTrip(dt){
  if(journey.paused)return
  // Coast beside the fishing bay. Keep the bell and the tour clock in
  // real seconds. Fast-forward and the reverse view retain their pace.
+ const before=journey.s
  const index=cruisePast(journey,visits,dt,1-.48*touringView(journey))
+ ridePassage(before,journey.s);rideAmbience()
  if(index>=0){
   const key=modelKey(visits[index])
   if(!souvenirs.has(key)){souvenirs.add(key);localSave(modelStore,[...souvenirs])}
@@ -16518,7 +17284,8 @@ export function tickTrip(dt){
  }
  if(journey.finished){
   if(reduce)journey.showTime=rideShowSeconds
-  stopRadio()
+  stopRadio();silenceEffects();fx('finish')
+  if(!reduce)fx('firework')
   $('ring').hidden=$('pace').hidden=$('express').hidden=true
   $('logButton').focus({preventScroll:true})
  }
@@ -16537,7 +17304,7 @@ $('newer').onclick=()=>turnRelease(1)
 $('logButton').onclick=()=>journey.finished?openShelf():showJournal(journey.lastStop??journey.index)
 $('browseModels').onclick=()=>showJournal(0)
 function showJournal(i){
- closePlayer()
+ silenceEffects();closePlayer()
  if(!visits.length)return
  if(!logbook.open){
   wasResting=journey?.paused
@@ -16621,6 +17388,7 @@ try{
  if(typeof pref?.enabled==='boolean')musicEnabled=pref.enabled
  if(Number.isFinite(pref?.volume))musicLevel=bound(pref.volume,0,100)
 }catch{}
+initEffects()
 function saveMix(){localSave(radioKey,{enabled:musicEnabled,volume:musicLevel})}
 function songClock(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 function currentSongTime(){return sourceNode?(ctx.currentTime-sourceAt)%sourceNode.buffer.duration:seekAt}
@@ -16635,7 +17403,7 @@ function drawRadio(){
  const live=!!sourceNode
  tuner.classList.toggle('playing',live&&musicLevel>0)
  $('trackTitle').textContent=tracks[track][0]
- $('tuneState').textContent=musicError?'音乐未能播放，点播放重试':pendingMusic?'准备中…':!musicEnabled?'已暂停':musicLevel===0?'静音':tracks[track][1]+' · 原创配乐'
+ $('tuneState').textContent=musicError?'音乐未能播放，点播放重试':pendingMusic?'准备中…':!musicEnabled?'已暂停':onTrip&&journey?.paused?'骑行暂停，继续后播放':musicLevel===0?'静音':tracks[track][1]+' · 原创配乐'
  $('playSong').setAttribute('aria-label',musicError?'重试播放':musicEnabled?'暂停音乐':'播放音乐')
  $('songGlyph').setAttribute('d',musicEnabled&&!musicError?'M8 5v14m8-14v14':'M6 4l13 8-13 8Z')
  radioVolume.value=musicLevel;$('mixValue').textContent=musicLevel+'%'
@@ -16647,7 +17415,7 @@ function stopNode(){
  sourceNode.stop();sourceNode.disconnect();sourceNode=null
 }
 function radioActive(){
- return !tuner.hidden&&!document.hidden&&musicEnabled&&!book.open&&!logbook.open&&!pitOptions.open
+ return !tuner.hidden&&!document.hidden&&!(onTrip&&journey?.paused)&&musicEnabled&&!book.open&&!logbook.open&&!pitOptions.open&&!shelf.open
 }
 async function syncRadio(){
  if(!radioActive()){stopNode();drawRadio();return}
@@ -16657,7 +17425,7 @@ async function syncRadio(){
  try{
   ctx??=new AudioContext()
   if(ctx.state!=='running')await ctx.resume()
-  if(!musicGain){musicGain=ctx.createGain();musicGain.connect(ctx.destination)}
+  if(!musicGain){musicGain=ctx.createGain();musicGain.connect(gameOutput())}
   if(!buffers[index]){
    const bytes=atob(assets.music[index].split(',')[1])
    buffers[index]=await ctx.decodeAudioData(Uint8Array.from(bytes,ch=>ch.charCodeAt(0)).buffer)
@@ -16697,8 +17465,9 @@ function openPlayer(){
 }
 $('tune').onclick=openPlayer
 $('hideTune').onclick=()=>closePlayer(true)
-$('playSong').onclick=()=>{
- musicEnabled=musicError||!musicEnabled;musicError=false
+$('playSong').onclick=()=>toggleMusic(musicError)
+function toggleMusic(retry=false){
+ musicEnabled=retry||!musicEnabled;musicError=false
  saveMix();syncRadio()
 }
 function skipSong(delta){
@@ -16722,7 +17491,7 @@ document.addEventListener('keydown',e=>{
  }
 },true)
 document.addEventListener('visibilitychange',syncRadio)
-for(const d of [book,logbook,pitOptions])new MutationObserver(syncRadio).observe(d,{attributes:true,attributeFilter:['open']})
+for(const d of [book,logbook,pitOptions,shelf])new MutationObserver(syncRadio).observe(d,{attributes:true,attributeFilter:['open']})
 setInterval(()=>{if(!tuner.hidden&&!panelRadio.hidden&&sourceNode)timeRadio()},250)
 
 // The browser's standard Gamepad map is by physical position: bottom,
@@ -16822,7 +17591,11 @@ function padNavigate(root,dir){
  const el=document.activeElement
  const horizontal=dir==='right'||dir==='left',sign=dir==='right'||dir==='down'?1:-1
  if(el.tagName==='SELECT'&&horizontal){cycleSelect(el,sign);return}
- const list=[...root.querySelectorAll('button:enabled,a[href],select:enabled,summary')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden')
+ if(el===$('splitVolume')&&horizontal){
+  el.value=Number(el.value)+5*sign
+  el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));return
+ }
+ const list=[...root.querySelectorAll('button:enabled,a[href],select:enabled,summary,#splitVolume')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden')
  if(!list.includes(el)){padFocus(root.querySelector('button[aria-pressed=true]')||list[0]);return}
  // Use visual neighbours so the same code works on the stacked phone layout.
  // Treat the pinned actions as the row after the *whole* score sheet,
@@ -17010,7 +17783,7 @@ function splitNotice(c,text){
  c.notice=text;c.until=c.time+1.2
 }
 
-function splitSteer(c,input,dt){
+function splitSteer(c,input,dt,cue){
  const dx=input.dx||0
  if(c.heldLane&&c.heldLane.dir!==dx){
   const {time,x,dir}=c.heldLane
@@ -17021,7 +17794,7 @@ function splitSteer(c,input,dt){
  const turn=bound(dx||input.x||0,-1,1)
  if(turn||Math.abs(c.nudge-c.x)<.12)c.nudge=undefined
  if(!c.detour?.height&&!c.drone){
-  const jet=driftStep(c,Math.abs(turn)>.5?turn:0,input.brake,dt)
+  const jet=driftStep(c,Math.abs(turn)>.5?turn:0,input.brake,dt,cue)
   if(jet)splitNotice(c,jet)
  }
  return c.nudge===undefined?turn:bound((c.nudge-c.x)*.95,-1,1)
@@ -17029,38 +17802,42 @@ function splitSteer(c,input,dt){
 
 // Course supplies are independent per driver, including when two players
 // cross in the same tick or a rear-end impact pushes a car back over a coin.
-function splitPickup(c,a,onChip){
+function splitPickup(c,a,onChip,cue){
  if(c.picked.has(a)||Math.abs(c.x-a.x)>1.64)return
  c.picked.add(a)
  if(a.type==='drone'){
-  if(catchDrone(c,a))cancelDrift(c)
+  if(catchDrone(c,a)){cancelDrift(c);cue?.(c,'hook')}
  }else if(a.type==='coin'){
   c.coins++;c.collectedCoins++
-  if(coinStreak(c,a))splitNotice(c,'连收 5 币 · 冲刺')
+  if(coinStreak(c,a)){splitNotice(c,'连收 5 币 · 冲刺');cue?.(c,'streak')}
+  else cue?.(c,'coin')
  }else if(a.type==='shield'){
-  c.shield=12;splitNotice(c,'护盾 12 秒')
+  cue?.(c,'shield');c.shield=12;splitNotice(c,'护盾 12 秒')
  }else if(a.type==='bomb'){
-  c.bomb=Math.min(3,c.bomb+1);splitNotice(c,'补弹 · ×'+c.bomb)
+  cue?.(c,'ammo');c.bomb=Math.min(3,c.bomb+1);splitNotice(c,'补弹 · ×'+c.bomb)
  }else if(a.type==='monster'||a.type==='block'){
   const result=impact(c,.85)
   if(result!=='miss'){
+   cue?.(c,result)
    splitNotice(c,result==='block'?'护盾拦截':'碰撞减速')
-   bursts.push({s:a.d,x:a.x,blast:0})
+   bursts.push({s:a.d,x:a.x,blocked:result==='block',blast:0})
   }
  }else if(a.type==='chip'){
-  c.coins+=5;c.collectedCoins+=5
+  cue?.(c,'card');c.coins+=5;c.collectedCoins+=5
   splitNotice(c,onChip?.()?'收卡 · +5 币':'芯片 · +5 币')
  }else if(a.type==='box'||a.type==='soft'){
-  c.parcels++;c.total++;splitNotice(c,'包裹 '+c.parcels+'/3')
+  cue?.(c,'parcel');c.parcels++;c.total++;splitNotice(c,'包裹 '+c.parcels+'/3')
  }
 }
 
-function splitShots(dt){
+function splitShots(dt,cue){
  for(let i=bursts.length-1;i>=0;i--)if((bursts[i].blast+=dt)>.43)bursts.splice(i,1)
  for(let i=shots.length-1;i>=0;i--){
   const b=shots[i]
   const field=cars.filter(c=>c.detour===b.route)
   if(!fly(b,dt,field,(_,victim,result)=>{
+   if(result==='block')b.blocked=true
+   cue?.(victim,result)
    splitNotice(victim,result==='block'?'护盾拦截':'中弹减速')
    if(result==='hit')splitNotice(b.owner,'命中 P'+victim.grid)
   }))continue
@@ -17073,7 +17850,8 @@ function splitShots(dt){
     splitNotice(b.owner,'清除幻觉怪 · +2 币')
    }
   }
-  bursts.push({s:b.s,x:b.x,route:b.route,blast:0})
+  if(!b.blocked)cue?.(b.owner,'blast')
+  bursts.push({s:b.s,x:b.x,route:b.route,blocked:b.blocked,blast:0})
   shots.splice(i,1)
  }
 }
@@ -17098,7 +17876,7 @@ function aidPack(leader,dt){
 
 // The controller layer supplies held axes and one-shot gas/fire edges.
 // Use one shared clock, but freeze each driver's result at their own crossing.
-export function splitStep(dt,inputs,shared=false,onChip){
+export function splitStep(dt,inputs,shared=false,onChip,cue){
  const beforeTime=cars[0].time
  const now=beforeTime+dt
  let leader
@@ -17106,7 +17884,7 @@ export function splitStep(dt,inputs,shared=false,onChip){
   c.catching=false
   if(shared&&!c.finish&&(!leader||c.s>leader.s))leader=c
   if(!c.finish&&beforeTime<0){
-   if(inputs[i]?.gas&&primeLaunch(c))splitNotice(c,c.launch>1?'完美起步':'起步喷射')
+   if(inputs[i]?.gas&&primeLaunch(c)){cue?.(c,'ready');splitNotice(c,c.launch>1?'完美起步':'起步喷射')}
    if(now>=0)startJet(c)
   }
   c.time=now
@@ -17122,12 +17900,13 @@ export function splitStep(dt,inputs,shared=false,onChip){
   const field=sameRoad(c,cars)
   const input=inputs[i]
   if(beforeTime>=0&&input?.gas&&!c.drone&&!c.hit&&!c.ban&&!c.boost){
-   if(c.coins>=5){c.coins-=5;c.boost=2.5;splitNotice(c,'加速！')}
+   if(c.coins>=5){cue?.(c,'boost');c.coins-=5;c.boost=2.5;splitNotice(c,'加速！')}
    else splitNotice(c,'加速需 5 币')
   }
   if(beforeTime>=0&&input?.fire){
    const b=shoot(c,field,shots)
    if(b){
+    cue?.(c,'bomb')
     b.route=c.detour
     splitNotice(c,b.aim?'锁定 P'+b.aim.grid:'向前投弹')
    }
@@ -17141,19 +17920,20 @@ export function splitStep(dt,inputs,shared=false,onChip){
   if(c.finish){finished++;continue}
   const input=inputs[i]||{},from=c.s,path=c.detour
   const air=c.drone
-  const turn=splitSteer(c,input,dt)
+  const turn=splitSteer(c,input,dt,cue)
   moveCar(c,turn,input.brake,dt,path?.height?34:coursePace(from,30),slips[i],input.throttle)
   const route=path||junctions.find(f=>from<f.start&&c.s>=f.start)
   const event=passJunction(c,from,route)
-  if(event==='fork'){cancelDrift(c);splitNotice(c,route.name)}
-  if(event==='gold')splitNotice(c,'金环 · +2 币')
-  if(event==='jet')splitNotice(c,'并道喷射')
-  if(air&&!c.drone)splitNotice(c,'平稳着陆')
+  if(event==='fork'){cancelDrift(c);cue?.(c,'gate');splitNotice(c,route.name)}
+  if(event==='gold'){cue?.(c,'ring');splitNotice(c,'金环 · +2 币')}
+  if(event==='jet'){cue?.(c,'boost');splitNotice(c,'并道喷射')}
+  if(air&&air.age-dt<air.duration*.605&&air.age>=air.duration*.605)cue?.(c,'chute')
+  if(air&&!c.drone){cue?.(c,'land');splitNotice(c,'平稳着陆')}
   if(!air&&!path&&!c.detour){
-   if(crossPad(c,from,input.brake))splitNotice(c,'算力加速带')
+   if(crossPad(c,from,input.brake)){cue?.(c,'boost');splitNotice(c,'算力加速带')}
    for(const a of items){
     if(a.d>c.s)break
-    if(!a.used&&a.d>from&&!c.drone)splitPickup(c,a,onChip)
+    if(!a.used&&a.d>from&&!c.drone)splitPickup(c,a,onChip,cue)
    }
   }
   if(c.s>=goal){
@@ -17164,11 +17944,11 @@ export function splitStep(dt,inputs,shared=false,onChip){
  }
  // When several drivers arrive in one frame, interpolate their crossing
  // times before ranking. Already finished drivers cannot be hit or moved.
- for(const c of arrivals.sort((a,b)=>a.clock-b.clock))c.finish=++finished
+ for(const c of arrivals.sort((a,b)=>a.clock-b.clock)){c.finish=++finished;cue?.(c,'win')}
  if(cars.some(c=>c.detour)){
   for(const path of new Set(cars.map(c=>c.detour)))separate(cars.filter(c=>c.detour===path))
  }else separate(cars)
- splitShots(dt)
+ splitShots(dt,cue)
  return finished===cars.length
 }
 
@@ -17625,6 +18405,7 @@ function splitMenu(dialog,p,hit,now,dt,s){
  if(hit('ok')){
   const el=document.activeElement
   if(dialog.contains(el)&&el.matches('button:enabled'))el.click()
+  else if(el===$('splitVolume'))$('splitSound').click()
   else if(dialog.contains(el)&&el.tagName==='SELECT')cycleSelect(el,el.selectedIndex+1===el.options.length?-el.options.length:1)
   else padFocus(dialog.querySelector('button:enabled'))
  }
@@ -17726,7 +18507,7 @@ function launchSplit(){
  $('splitHud').hidden=false
  document.activeElement.blur()
  prepare();mountSplitHud()
- try{ctx??=new AudioContext();ctx.resume()}catch{}
+ silenceEffects();armAudio();fx('tick')
  playRadio(0)
  draw();last=performance.now()
 }
@@ -17735,8 +18516,7 @@ function showSplitMusic(){
  $('splitMusic').textContent=musicEnabled?'音乐开':'音乐关'
 }
 $('splitMusic').onclick=()=>{
- musicEnabled=!musicEnabled
- saveMix();showSplitMusic()
+ toggleMusic();showSplitMusic()
 }
 function updateSwitch(){
  const spread=Math.max(...cars.map(c=>c.s))-Math.min(...cars.map(c=>c.s))
@@ -17753,7 +18533,7 @@ $('switchView').onclick=()=>{
 }
 function pauseSplit(){
  if(!splitActive||state.done||splitBreak.open)return
- clearSeats();stopRadio();showSplitMusic();updateSwitch()
+ clearSeats();silenceEffects();stopRadio();showSplitMusic();updateSwitch()
  splitBreak.showModal();setupReason='';pollSeats()
 }
 function resumeSplit(){
@@ -17766,7 +18546,7 @@ export function exitSplit(){
  splitActive=false;restoreShared()
  for(const dialog of [sprintDialog,splitSetup,splitBreak,splitResult])if(dialog.open)dialog.close()
  if(!wasActive)return
- clearSeats();stopRadio()
+ clearSeats();silenceEffects();stopRadio()
  $('splitHud').hidden=true
  $('splitHud').classList.remove('shared')
  $('splitCells').replaceChildren()
@@ -17798,16 +18578,17 @@ export function splitTick(dt){
  const old=state.time
  while(dt>0&&!state.done){
   const slice=Math.min(dt,1/60)
-  state.done=splitStep(slice,inputs,sharedView,claimSplitCard)
+  state.done=splitStep(slice,inputs,sharedView,claimSplitCard,seatCue)
   dt-=slice
   for(const k of inputs){k.gas=false;k.fire=false}
  }
- if(old<0&&Math.ceil(-old)!==Math.ceil(-state.time))fx(state.time>=0?960:450)
+ if(old<0&&Math.ceil(-old)!==Math.ceil(-state.time))fx(state.time>=0?'go':'tick')
+ motor(!state.done,inputs)
  followPack();draw();updateSplitHud()
  if(state.done)finishSplit()
 }
 function finishSplit(){
- stopRadio();clearSeats()
+ stopRadio();silenceEffects();clearSeats()
  const order=orderNow()
  $('splitField').textContent=order.length+' 人完赛'
  $('splitCards').textContent=splitCard?'卡牌 '+cardLabel(splitCard):'本局未收卡 · 看卡册'

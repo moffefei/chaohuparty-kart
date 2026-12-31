@@ -178,15 +178,7 @@ function makeEvoKit(){
  },512,512,true)
  const scan=group(roadKit)
  mesh(scan,plane,scanMap,0,0,0,roadOffset(11.6),7.8,1).rotation.x=-pi/2
- const wings=group(bodyKit),jets=group(bodyKit)
- const taper=new T.ConeGeometry(1,1,20)
- const plume=texture((c,w,h)=>{
-  const fire=c.createLinearGradient(0,h,0,0)
-  fire.addColorStop(0,'#fff');fire.addColorStop(.23,'#fff996')
-  fire.addColorStop(.48,'#ffc62fee');fire.addColorStop(.8,'#ff620087')
-  fire.addColorStop(1,'#ff620000');c.fillStyle=fire;c.fillRect(0,0,w,h)
- },16,128,true)
- plume.blending=T.AdditiveBlending
+ const wings=group(bodyKit)
  for(const h of [-1,1]){
   box(wings,graphite,h*1.44,1.405,1.35,.69,.154,.38).rotation.z=h*.18
   box(wings,amber,h*1.44,1.46,1.547,.705,.073,.043).rotation.z=h*.18
@@ -194,17 +186,14 @@ function makeEvoKit(){
   cylinder(wings,metal,h*1.433,1.29,1.364,.206,.737,'z')
   cylinder(wings,graphite,h*1.433,1.29,1.758,.178,.084,'z')
   cylinder(wings,amber,h*1.433,1.29,1.818,.126,.05,'z')
-  mesh(jets,taper,plume,h*1.433,1.29,.87,.213,1.74,.213).rotation.x=pi/2
-  mesh(jets,taper,plume,h*1.433,1.29,.48,.147,.96,.147).rotation.x=pi/2
-  mesh(jets,plane,halo,h*1.433,1.29,.106,.94,.94,1)
  }
- batch(wings);batch(jets);jets.position.z=1.835
- return {roadKit,bodyKit,portals,drone,trail,radar,scan,wings,jets}
+ batch(wings)
+ return {roadKit,bodyKit,portals,drone,trail,radar,scan,wings}
 }
 export function evoArt(run,s,time){
  if(!run&&!evoKit)return
  evoKit??=makeEvoKit()
- const {roadKit,bodyKit,portals,drone,trail,radar,scan,wings,jets}=evoKit
+ const {roadKit,bodyKit,portals,drone,trail,radar,scan,wings}=evoKit
  roadKit.visible=bodyKit.visible=!!run&&state.running
  if(!roadKit.visible)return
  const t=reduce?0:time
@@ -236,6 +225,4 @@ export function evoArt(run,s,time){
  scan.visible=live&&radar.visible
  if(scan.visible)locate(scan,s+(reduce?8:3+13*((t*1.2)%1)),0,.077)
  wings.visible=run.gear[2]
- jets.visible=live&&wings.visible
- jets.scale.z=1+.12*Math.cos(t*24)
 }

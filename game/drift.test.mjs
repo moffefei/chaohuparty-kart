@@ -116,3 +116,15 @@ test('Different physics substeps produce the same release tier, paused time adds
   assert.equal(car.drift.jet,0)
  }
 })
+
+test('charge sounds play on threshold crossings and match each released jet once',()=>{
+ for(const [frames,expected] of [[10,[]],[20,['chargeBlue','jetBlue']],[33,['chargeBlue','chargeGold','jetGold']]]){
+  const events=[],car=driver(),dt=1/60
+  for(let i=0;i<frames+10;i++){
+   const dir=i<frames?1:0
+   driftStep(car,dir,false,dt,(c,event)=>{assert.equal(c,car);events.push(event)})
+   moveCar(car,dir,false,dt,30,false)
+  }
+  assert.deepEqual(events,expected)
+ }
+})

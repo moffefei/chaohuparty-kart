@@ -130,6 +130,7 @@ function drawShelf(keepScroll=false){
 }
 function openShelf(){
  if(state.running&&!state.done)return
+ silenceEffects()
  runView=!!(result.open||$('splitResult').open||onTrip&&journey?.finished)
  clearSearch();drawShelf()
  $('closeShelf').textContent=onTrip?'返回湖边':result.open||$('splitResult').open?'返回成绩':ready?'返回车库':'返回'

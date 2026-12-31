@@ -248,7 +248,9 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
  <button id="splitStart" class="primary" disabled>开始同屏竞速</button>
 </dialog>
 <dialog id="splitBreak" class="pitModal" aria-labelledby="breakTitle">
- <div class="pitHead"><h1 id="breakTitle">全场暂停</h1><button id="switchView"></button><button id="splitMusic" aria-pressed="true">音乐开</button></div><p id="breakInfo" role="status"></p>
+ <div class="pitHead"><h1 id="breakTitle">全场暂停</h1><button id="switchView"></button></div><p id="breakInfo" role="status"></p>
+ <div class="pitGrid"><button id="splitMusic" aria-pressed="true">音乐开</button><button id="splitSound"></button></div>
+ <label class="mixerRow">音效<input id="splitVolume" type="range" min="0" max="100" aria-label="音效音量"><output for="splitVolume"></output></label>
  <div class="difficulty" role="group" aria-label="比赛难度"></div>
  <button data-phone aria-haspopup="dialog">连接手机手柄</button>
  <div class="pitActions"><button id="backToSetup">重新设置</button><button id="splitRestart">重跑</button><button class="primary" id="splitResume" autofocus>继续</button></div>
@@ -285,7 +287,7 @@ main.reading #view, main.reading #hud, main.reading #msg{display:none}
 </details>
 <p><b>家庭接力</b>　2～4 人轮流开一辆车，每人一站，按下一棒再出发。副驾点「助威」或按 F 送出护盾和加速，8 秒后可以再按。辅助开启时松开方向，车会向附近的金币和芯片靠拢。谁来开都能为全家收卡。</p>
 <p><b>连收冲刺</b>　对准一排 5 枚算力币，一枚不漏就能免费加速。蓝芯片和月份卡自动入册，完赛看本局收获。</p>
-<p><b>巢湖之声</b>　点唱片或按 R 展开，换歌和音量不影响引擎、车铃和道具音效。</p>
+<p><b>巢湖之声</b>　点唱片或按 R 展开，分别调整音乐和音效。音效包括引擎、车铃和道具，调到 0 即可静音。</p>
 <p>参赛总数包含自己。选 1 辆跑单车计时，选 2～10 辆可以点名对手。贴近前车可借尾流。左右键或 A / D 转向，下键或 S 刹车。年度进化中轻点方向键也能切道。手机点按切道，按住持续转向。</p>
 <p><b>里程</b>　S601 环巢湖旅游大道全长 156.516 公里，按沿线十个游戏站点的位置折算每段里程。卡丁车约 9 分钟跑一圈。「剩」表示到终点的公路里程，一屏同场显示领跑车辆的进度。</p>
 <p><b>环湖小地图</b>　橙色圆环是你，小青点是对手，白点是站点。所有赛车沿同一条线显示，车距很近时标记会重叠。</p>

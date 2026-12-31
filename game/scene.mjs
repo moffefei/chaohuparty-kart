@@ -59,7 +59,7 @@ const bodyPaint=new T.MeshStandardMaterial({color:blue,metalness:.14,roughness:.
 const metal=new T.MeshStandardMaterial({color:0xabb9cd,metalness:.25,roughness:.36})
 export let logo,mark
 let sun,trees,skyTex,renderer,sky,kart,caseMat
-const wheels=[],flames=[],items=[],chunks=[],flags=[]
+const wheels=[],items=[],chunks=[],flags=[]
 const trackSections=map.gates.map(g=>label(String(g.episode).padStart(2,'0')+'   '+g.name,'#0062ff','#fff',65))
 let seed=302
 function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -344,7 +344,7 @@ function draw(){
  renderRaceView(state)
 }
 function renderRaceView(driver,shared=false){
- const {s,x,time,boost,steer}=driver
+ const {s,x,time,steer}=driver
  const cockpit=driver.cockpit&&!driver.drone
  const rear=shared?Math.min(...cars.map(c=>c.s)):s
  paintPads(rear,time,state.running&&!state.done)
@@ -366,13 +366,14 @@ function renderRaceView(driver,shared=false){
  kart.userData.arm.rotation.z=reduce?0:.16*Math.sin(time*5)
  kart.userData.pose(steer)
  wheels.forEach(w=>w.rotation.x=-s/.43)
- flames.forEach(v=>{v.visible=boost>0;v.scale.z=.57+.09*Math.sin(time*31)})
+ const plume=jetProfile(driver,time,reduce)
+ const surge=plume?.pull||0
  const ratio=camera.aspect
  const waterView=Math.max(featureMix(lakeRun,s,54),.72*featureMix(metroRun,s,32))
  const liftView=featureMix(parkRun,s,35)
  const offset=ratio<1?Math.min(1.9,(1-ratio)*3):0
  camera.near=.07
- camera.fov=(cockpit?74:55)+(ratio<1?10:0)+(boost>0&&!reduce?5:0)+waterView*9+liftView*6
+ camera.fov=(cockpit?74:55)+(ratio<1?10:0)+surge*5+waterView*9+liftView*6
  camera.updateProjectionMatrix()
  if(shared)framePack()
  else if(cockpit){
@@ -408,6 +409,17 @@ function renderRaceView(driver,shared=false){
    camera.lookAt(target)
   }
  }
+ // Keep the tips of long jets on-screen. Ease back along the sightline
+ // as speed builds, with no lateral camera motion or cockpit displacement.
+ if(!shared&&!cockpit&&state.running&&!driver.drone){
+  const short=innerHeight<=520&&ratio>1.3
+  const retreat=surge*(short?1.95:1.62)
+  if(retreat)camera.position.addScaledVector(camera.getWorldDirection(V()),-retreat)
+  if(short||ratio<1||surge){
+   camera.projectionMatrix.elements[9]-=short?.208:ratio<1?.075:.044*surge
+   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+  }
+ }
  if(driver.drone&&!shared)frameDrone(driver,dronePose(driver.drone))
  if(!state.running)garageView()
  else if(!splitActive&&time<0&&!cockpit){
@@ -428,6 +440,7 @@ function renderRaceView(driver,shared=false){
  driftArt(driver)
  blockadeArt(state.running&&!state.done&&!driver.drone?blockade:null)
  raceArt(rear,time,driver,shared);cityFrame(s)
+ drawJets(driver,time,shared,plume)
  if(!splitActive){fairArt(s,time,state.running);evoArt(evo,s,time)}
  const anchor=shoreAt(path,s+(state.running?13:0))
  sun.target.position.copy(anchor)

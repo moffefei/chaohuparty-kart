@@ -42,7 +42,7 @@ main:not(.running) #raceCards,.relaying #fire svg{display:none}
 #lobby .modes #family[aria-pressed=true]{color:#072251;background:#ffce45}
 #tuner{position:absolute;left:var(--pad);bottom:calc(var(--bot) + 110px);z-index:4;color:white;--ink:#062453;--dial:#ffce48;font-size:14px}
 #tuner button{min-width:44px;min-height:44px;box-shadow:none;background:none;padding:0 8px;color:inherit}
-#tuner button:focus-visible,#radioVolume:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 5px #0157cc;outline-offset:0}
+#tuner button:focus-visible,.mixerRow input:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 5px #0157cc;outline-offset:0}
 #tuner #tune,#radioPanel{background:#051e42f5;box-shadow:0 3px 0 #04234894,0 5px 18px #061c4938;border:1px solid #c5eaff61;border-radius:14px}
 #tuner #tune{padding:4px 12px 4px 8px;gap:9px;line-height:1;font-weight:850;white-space:nowrap}
 .disc{width:30px;aspect-ratio:1;display:block;flex:none;border-radius:50%;background:radial-gradient(circle,#073258 6%,var(--dial) 7% 26%,transparent 27%),repeating-radial-gradient(transparent 0 2px,#06254a40 3px 4px),conic-gradient(#008bfe,#133572,#6ae8fc,#026ae9,#162855,#97dbff,#008bfe);border:1px solid #90caf7}
@@ -55,7 +55,7 @@ main:not(.running) #raceCards,.relaying #fire svg{display:none}
 @keyframes beats{to{transform:scaleY(.4)}}
 @media(prefers-reduced-motion:no-preference){.playing .meter i{animation:beats .54s ease-in-out 6 alternate}}
 #radioPanel{width:min(258px,calc(100vw - 2 * var(--pad)));max-height:calc(100dvh - var(--bot) - var(--top) - 88px);overflow:auto;padding:0 14px 4px;touch-action:pan-y}
-#radioPanel header,.trackName,.timeRow,.deckKeys,#mix{display:flex;align-items:center;gap:10px}
+#radioPanel header,.trackName,.timeRow,.deckKeys,.mixerRow{display:flex;align-items:center;gap:10px}
 #radioPanel header{justify-content:space-between;letter-spacing:.09em;color:var(--dial)}
 #tuner #hideTune{font:26px/1 Arial;margin-right:-10px}
 #radioPanel .disc{width:42px}
@@ -67,9 +67,9 @@ main:not(.running) #raceCards,.relaying #fire svg{display:none}
 .deckKeys{justify-content:center;gap:18px}
 #tuner #playSong{background:var(--dial);color:#071d40;border-radius:50%}
 #songGlyph{stroke-width:3.5}
-#mix{font-size:13px;font-weight:700;color:#c7e5ff}
-#mix output{width:36px;text-align:right}
-#radioVolume{min-width:0;flex:1;height:44px;accent-color:var(--dial);cursor:pointer;touch-action:none}
+.mixerRow{font-size:13px;font-weight:700;color:#c7e5ff}
+.mixerRow output{width:40px;font-variant-numeric:tabular-nums;text-align:right}
+.mixerRow input{margin:0;min-width:0;flex:1;height:44px;accent-color:var(--dial);cursor:pointer;touch-action:none}
 @media(pointer:coarse),(max-width:850px){#tuner{bottom:calc(var(--bot) + 141px)}#tune .meter{display:none}}
 .travelling #tuner{bottom:calc(var(--bot) + 68px)}
 .travelling #tuner:has(#radioPanel:not([hidden])){bottom:calc(var(--bot) + 96px)}
@@ -102,7 +102,7 @@ main:not(.running) #raceCards,.relaying #fire svg{display:none}
 }
 @media(max-height:520px){
  #tuner,.travelling #tuner{bottom:calc(var(--bot) + 56px)}
- .travelling #tuner:has(#radioPanel:not([hidden])) #radioPanel{max-height:calc(100dvh - var(--bot) - var(--top) - 96px)}
+ .travelling #tuner:has(#radioPanel:not([hidden])){bottom:calc(var(--bot) + 56px)}
  #radioPanel .timeRow{display:none}
  main.running #tune span:not(.disc){display:none}
  main.running #bottom{bottom:var(--bot);max-width:33vw}

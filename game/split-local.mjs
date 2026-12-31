@@ -163,6 +163,7 @@ function splitMenu(dialog,p,hit,now,dt,s){
  if(hit('ok')){
   const el=document.activeElement
   if(dialog.contains(el)&&el.matches('button:enabled'))el.click()
+  else if(el===$('splitVolume'))$('splitSound').click()
   else if(dialog.contains(el)&&el.tagName==='SELECT')cycleSelect(el,el.selectedIndex+1===el.options.length?-el.options.length:1)
   else padFocus(dialog.querySelector('button:enabled'))
  }
@@ -264,7 +265,7 @@ function launchSplit(){
  $('splitHud').hidden=false
  document.activeElement.blur()
  prepare();mountSplitHud()
- try{ctx??=new AudioContext();ctx.resume()}catch{}
+ silenceEffects();armAudio();fx('tick')
  playRadio(0)
  draw();last=performance.now()
 }
@@ -273,8 +274,7 @@ function showSplitMusic(){
  $('splitMusic').textContent=musicEnabled?'音乐开':'音乐关'
 }
 $('splitMusic').onclick=()=>{
- musicEnabled=!musicEnabled
- saveMix();showSplitMusic()
+ toggleMusic();showSplitMusic()
 }
 function updateSwitch(){
  const spread=Math.max(...cars.map(c=>c.s))-Math.min(...cars.map(c=>c.s))
@@ -291,7 +291,7 @@ $('switchView').onclick=()=>{
 }
 function pauseSplit(){
  if(!splitActive||state.done||splitBreak.open)return
- clearSeats();stopRadio();showSplitMusic();updateSwitch()
+ clearSeats();silenceEffects();stopRadio();showSplitMusic();updateSwitch()
  splitBreak.showModal();setupReason='';pollSeats()
 }
 function resumeSplit(){
@@ -304,7 +304,7 @@ export function exitSplit(){
  splitActive=false;restoreShared()
  for(const dialog of [sprintDialog,splitSetup,splitBreak,splitResult])if(dialog.open)dialog.close()
  if(!wasActive)return
- clearSeats();stopRadio()
+ clearSeats();silenceEffects();stopRadio()
  $('splitHud').hidden=true
  $('splitHud').classList.remove('shared')
  $('splitCells').replaceChildren()
@@ -336,16 +336,17 @@ export function splitTick(dt){
  const old=state.time
  while(dt>0&&!state.done){
   const slice=Math.min(dt,1/60)
-  state.done=splitStep(slice,inputs,sharedView,claimSplitCard)
+  state.done=splitStep(slice,inputs,sharedView,claimSplitCard,seatCue)
   dt-=slice
   for(const k of inputs){k.gas=false;k.fire=false}
  }
- if(old<0&&Math.ceil(-old)!==Math.ceil(-state.time))fx(state.time>=0?960:450)
+ if(old<0&&Math.ceil(-old)!==Math.ceil(-state.time))fx(state.time>=0?'go':'tick')
+ motor(!state.done,inputs)
  followPack();draw();updateSplitHud()
  if(state.done)finishSplit()
 }
 function finishSplit(){
- stopRadio();clearSeats()
+ stopRadio();silenceEffects();clearSeats()
  const order=orderNow()
  $('splitField').textContent=order.length+' 人完赛'
  $('splitCards').textContent=splitCard?'卡牌 '+cardLabel(splitCard):'本局未收卡 · 看卡册'

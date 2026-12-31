@@ -11,7 +11,7 @@ export function cancelDrift(car){
  if(!car.drift)return
  endSlide(car.drift);car.drift.slide=0
 }
-export function driftStep(car,steering,braking,dt){
+export function driftStep(car,steering,braking,dt,cue){
  if(!(dt>0))return
  const d=car.drift||resetDrift(car)
  const dir=Math.sign(steering)
@@ -37,6 +37,7 @@ export function driftStep(car,steering,braking,dt){
   d.jet=level===2?1.04:.64
   d.cooldown=d.jet+1.15
   d.releases++
+  cue?.(car,level===2?'jetGold':'jetBlue')
   car.boost=d.jet
   return level===2?'金焰漂移 · 强喷射':'蓝焰漂移 · 短喷射'
  }
@@ -50,7 +51,9 @@ export function driftStep(car,steering,braking,dt){
  }
  const travel=(car.x-d.startX)*dir
  d.charge=Math.max(0,Math.min(1,(d.hold-.19)/.31,travel/2.25))
+ const oldLevel=d.level
  d.level=d.charge>=.999?2:(d.hold>=.28&&travel>=1.23)?1:0
+ if(d.level>oldLevel)cue?.(car,d.level===2?'chargeGold':'chargeBlue')
  const yaw=dir*Math.min(1,d.charge*2.8)
  d.slide+=(yaw-d.slide)*(1-Math.exp(-dt*19))
 }

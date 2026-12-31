@@ -6,19 +6,8 @@ const gate=i=>map.gates[i], cost=()=>evo?.coupon||(state.stage===9&&state.power)
 const state={...raceGrid(0,0,1)[0],stage:0,time:0,s:0,x:0,parcels:0,total:0,power:false,cockpit:false,done:false,running:false}
 let chosen=0,tour=false,grid,goal=0,startAt=0,finishCount=0,ready=false,last=0
 let current=0,toastEnd=0,toastText,ctx,muted=false,cars=[],shots=[],aiRand=1
-let engine,engineGain,blockade=null
-function motor(on){
- if(!ctx)return
- if(!engine){
-  engine=ctx.createOscillator()
-  engine.type='triangle'
-  engineGain=ctx.createGain();engineGain.gain.value=0
-  engine.connect(engineGain).connect(ctx.destination);engine.start()
- }
- const now=ctx.currentTime
- engine.frequency.setTargetAtTime(46+state.speed*2.6+Math.sin(state.time*25)*2.2,now,.036)
- engineGain.gain.setTargetAtTime(on&&!muted&&state.time>=0?.026:0,now,.032)
-}
+let blockade=null
+const driverCue=(_,kind)=>fx(kind)
 const say=t=>{toastText=t;$('msg').textContent=t;toastEnd=state.time+1.85}
 const pos=x=>x>1?'右侧':x< -1?'左侧':'中间'
 const chance=()=>((aiRand=(Math.imul(aiRand,1664525)+1013904223)>>>0)/4294967296)
@@ -27,15 +16,9 @@ for(const g of map.gates){
  const c=document.createElementNS('http://www.w3.org/2000/svg','circle')
  c.setAttribute('cx',g.xz[0]);c.setAttribute('cy',g.xz[1]);c.setAttribute('r',36);c.setAttribute('fill','#fff');$('dots').insertBefore(c,$('mapRivals'))
 }
-function fx(note,pan=0){
- if(!ctx||muted||book.open)return
- const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner(),t=ctx.currentTime
- p.pan.value=pan;o.frequency.value=note;o.frequency.exponentialRampToValueAtTime(note*1.32,t+.09)
- g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22)
- o.connect(g).connect(p).connect(ctx.destination);o.start(t);o.stop(t+.23)
-}
 function selectTeam(id){
- if(id!==chosen){
+ const changed=id!==chosen
+ if(changed){
   // If the new player was an opponent, put the former driver in that slot.
   bench=bench.map(i=>i===id?chosen:i)
   chosen=id;storeLineup();updateLineup()
@@ -48,7 +31,13 @@ function selectTeam(id){
  $('stats').innerHTML=stats.map((n,i)=>'<div>'+['极速','加速','操控'][i]+Array.from({length:5},(_,j)=>j<n?'<i class="on"></i>':'<i></i>').join('')+'</div>').join('')
  $('stats').setAttribute('aria-label','极速 '+stats[0]+' 加速 '+stats[1]+' 操控 '+stats[2]+'，满分五')
  Array.from($('teams').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===id))
- if(ready&&!state.running){chooseLivery();draw();fx(500+id*20)}
+ if(ready&&!state.running){
+  chooseLivery();draw()
+  if(changed){
+   armAudio()
+   fx('click',0,.93+id*.012)
+  }
+ }
 }
 function mode(v){
  familyMode=v==='family';annual=v==='season';tour=v===true;showDifficulty()
@@ -156,7 +145,7 @@ function updateHud(){
   const guide=Math.abs(direction)<1.6?'保持车道':direction>0?'向右 →':'← 向左'
   $('msg').textContent=(next.type==='soft'?'软包':'硬箱')+' · '+pos(next.x)+'　'+(state.stage===7&&!state.power?'刹车验收':guide)
   $('msg').hidden=false
-  if(state.power&&state.stage===2&&!next.warned){fx(620,clamp(direction/3.55,-1,1));next.warned=true}
+  if(state.power&&state.stage===2&&!next.warned){fx('hazard',clamp(direction/3.55,-1,1));next.warned=true}
  }
 }
 function chooseCamera(){
@@ -167,11 +156,11 @@ function chooseCamera(){
 }
 function pause(monthIndex){
  if(splitActive){pauseSplit();return}
- quietFair()
+ silenceEffects()
  closePlayer()
  const readingMonth=Number.isInteger(monthIndex)
  if(book.open||manual.open||(result.open&&!readingMonth&&!shelf.open))return
- held.clear();clearPad();cancelDrift(state);motor(false)
+ held.clear();clearPad();cancelDrift(state)
  if(readingMonth||evo)monthCard(readingMonth?monthIndex:Math.max(0,evo.index-1))
  else news(state.stage)
  $('resume').textContent=pitOptions.open?'返回选项':shelf.open?'返回卡册':result.open?'返回成绩':state.running?'继续驾驶':ready?'返回选车':'返回'
@@ -190,7 +179,7 @@ function garage(){
  closeOptions()
  clearRaceMap()
  if(splitActive)exitSplit()
- quietFair();fairArt(0,0,false)
+ silenceEffects();fairArt(0,0,false)
  $('bottom').classList.remove('carried')
  stopRadio();$('raceCards').hidden=true
  blockade=null;blockadeArt(null);blockadeHud(null,state,false)
@@ -200,7 +189,7 @@ function garage(){
  Object.assign(state,raceGrid(chosen,0,1)[0],{s:0,x:0,time:0,detour:null,running:false,done:false,stage:0,cockpit:false,power:false})
  held.clear();cars=[];shots=[];bursts.length=0
  if(grid)grid.visible=false
- motor(false);$('game').classList.add('garage');$('game').classList.remove('running')
+ $('game').classList.add('garage');$('game').classList.remove('running')
  $('startLight').hidden=$('warning').hidden=$('count').hidden=$('hint').hidden=true
  $('start').focus({preventScroll:true});selectTeam(chosen)
 }
@@ -211,7 +200,7 @@ function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
  if(shelf.open)shelf.close()
  if(book.open)book.close()
  if(result.open)result.close()
- try{ctx??=new AudioContext();ctx.resume()}catch{}
+ armAudio()
  if(!passing){legs.length=0;resetStopRun()}
  $('fire').title='投掷 Token 炸弹 F'
  $('raceCards').hidden=false
@@ -244,10 +233,10 @@ function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
  $('steer').hidden=$('power').hidden=$('hint').hidden=false
  document.activeElement.blur()
  prepare();stageInfo();say(familyMode?'第 '+(i+1)+' 棒 · 副驾可按助威':supply?'起跑 · '+supply:padInput.id.startsWith('手机')?'冲刺加速 · 投弹攻击':padInput.used?padLabels().fire+' 投弹 · '+padLabels().left+' 切视角':evo?'撞牌收卡 · 按住转向，松手喷射':matchMedia('(pointer:coarse)').matches?'点 Token 投弹 · 左右切道':'F 投 Token 炸弹 · 空格加速')
- toastEnd=!supply&&driveManual()?0:2.6;last=performance.now();fx(400);updateHud();draw()
+ toastEnd=!supply&&driveManual()?0:2.6;last=performance.now();fx('tick');updateHud();draw()
 }
 function finish(){
- state.done=true;held.clear();motor(false);stopRadio()
+ state.done=true;held.clear();silenceEffects();stopRadio()
  const order=orderNow()
  $('awardMode').textContent=familyMode?'家庭接力':cars.length===1?'单车计时':evo?'年度进化':tour?'环湖十站':'单站冲刺'
  $('awardTime').textContent=familyMode?(legs.length+1)+' / '+playerCount+' 棒':state.clock.toFixed(2)+' 秒'
@@ -280,7 +269,7 @@ function nearMonster(aim){
 function throwToken(){
  if(familyMode){
   if(fairAct())return
-  if(!book.open&&cheerFor(state)){fair.cheers++;say('助威成功！护盾 + 冲刺');fx(1200)}
+  if(!book.open&&cheerFor(state)){fair.cheers++;say('助威成功！护盾 + 冲刺');fx('win')}
   return
  }
  if(!ready||!state.running||state.done||state.time<0||book.open)return
@@ -291,17 +280,17 @@ function throwToken(){
   if(monster){
    b.aim=null;b.end=monster.d;b.toX=monster.x
   }
-  fx(200);say(b.aim?'锁定 '+teams[b.aim.id][1]:monster?'瞄准幻觉怪':'Token 炸弹已投出')
+  fx('bomb');say(b.aim?'锁定 '+teams[b.aim.id][1]:monster?'瞄准幻觉怪':'Token 炸弹已投出')
  }
 }
 function boost(){
  if(fairAct())return
  if(state.time<0&&state.running&&!book.open){
-  if(primeLaunch(state))fx(state.launch>1?1120:780)
+  if(primeLaunch(state))fx('ready',0,state.launch>1?1.16:1)
   return
  }
  if(state.drone||state.ban>0||!state.running||state.done||book.open||state.time<0||state.hit||state.coins<cost()||state.boost>0)return
- state.coins-=cost();state.boost=2.5;fx(320)
+ state.coins-=cost();state.boost=2.5;fx('boost')
  if(evo)evo.coupon=false
 }
 export function dismissCard(){
@@ -327,12 +316,6 @@ $('resume').onclick=()=>dismissCard()
 $('start').onclick=()=>start();$('fire').onclick=throwToken;$('power').onclick=boost
 for(const id of ['wallet','stage','hint'])$(id).onclick=pause
 $('cam').onclick=chooseCamera
-$('sound').onclick=()=>{
- muted=!muted
- if(muted)quietFair()
- $('wave').setAttribute('d',muted?'M16 9l6 6m-6 0 6-6':'M16 8q4 4 0 8M19 5q6 7 0 14')
- $('sound').setAttribute('aria-label',muted?'开启音效':'关闭音效')
-}
 for(const b of document.querySelectorAll('[data-go]')){
  const k=b.dataset.go
  let downAt,touchX
@@ -348,7 +331,7 @@ const controls={KeyW:'w',ArrowUp:'up',ArrowLeft:'-1',KeyA:'-1',ArrowRight:'1',Ke
 document.addEventListener('keydown',e=>{
  if(phoneLink.open)return
  if(splitActive){splitKey(e);return}
- if(sprintDialog.open||$('splitSetup').open||onTrip||shelf.open||roster.open||e.target===sizeControl||e.target===radioVolume)return
+ if(sprintDialog.open||$('splitSetup').open||onTrip||shelf.open||roster.open||e.target.type==='range'||e.target===sizeControl)return
  if(e.metaKey||e.ctrlKey||e.altKey||manual.open||result.open)return
  if(e.code==='KeyP'&&!e.repeat){
   if(book.open){if($('longread').hidden)dismissCard()}
@@ -388,7 +371,7 @@ document.addEventListener('keyup',e=>{
  }
  held.delete(dir)
 })
-function freeze(){held.clear();if(splitActive){pauseSplit();return}if(onTrip){restTrip();return}if(state.running&&!book.open&&!state.done)openOptions()}
+function freeze(){silenceEffects();held.clear();if(splitActive){pauseSplit();return}if(onTrip){restTrip();return}if(state.running&&!book.open&&!state.done)openOptions()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)freeze()})
 window.addEventListener('blur',freeze)
 function grab(a){
@@ -413,18 +396,18 @@ function grab(a){
  if(!caught){if(pkg)say('漏掉一件 · 还有机会');return}
  if(a.type==='coin'){
   fairCoins(fairPower(fair,'double',state.time)?2:1)
-  if(coinStreak(state,a)){say('连收 5 币 · 免费冲刺！');fx(1318)}
-  else fx(780+state.chainSize*36)
+  if(coinStreak(state,a)){say('连收 5 币 · 免费冲刺！');fx('streak')}
+  else fx('coin',0,1+state.chainSize*.036)
   return
  }
  if(a.type==='chip'){
-  state.power=true;stageInfo();fx(1160)
+  state.power=true;stageInfo();fx('card')
   const picked=!evo&&!visitedStops.has(i)
   if(picked){visitedStops.add(i);say('收下 '+cardLabel(collectStation(i+1)))}
   if(!picked)say('已装备 · '+stageNotes[i].chip)
   return
  }
- state.parcels++;state.total++;fx(1380);say((arm?'自动接单':'成功接住')+' · '+state.parcels+' / 3')
+ state.parcels++;state.total++;fx('parcel');say((arm?'自动接单':'成功接住')+' · '+state.parcels+' / 3')
 }
 function encounter(c,a){
  if(a.type==='drone'){
@@ -433,7 +416,7 @@ function encounter(c,a){
    cancelDrift(c)
    if(c===state){
     $('partyMsg').textContent='六轴无人机起飞，可以左右调整落点'
-    fairSound('jump')
+    fx('hook')
    }
   }
   return
@@ -443,15 +426,15 @@ function encounter(c,a){
  if((a.used&&a.type!=='coin')||(gap>1.68&&!reach))return
  if(a.type==='bomb'){
   c.bomb=Math.min(3,c.bomb+1)
-  if(c===state){fx(727);say(reach&&gap>1.68?'机械臂 · 邻道补弹':'Token 炸弹补给')}
+  if(c===state){fx('ammo');say(reach&&gap>1.68?'机械臂 · 邻道补弹':'Token 炸弹补给')}
  }else if(a.type==='shield'){
   c.shield=12
-  if(c===state){fx(1040);say('已装备防护盾')}
+  if(c===state){fx('shield');say('已装备防护盾')}
  }else if(a.type==='monster'||a.type==='block'){
   if(c===state&&state.stage===8&&state.power){state.power=false;stageInfo();c.shield=1}
   const r=impact(c,.85)
-  if(c===state&&r!=='miss'){fx(120);say(r==='block'?'护盾已拦截':a.type==='monster'?'幻觉怪 · 减速':'碰到路障 · 减速')}
-  bursts.push({s:a.d,x:a.x,blast:0})
+  if(c===state&&r!=='miss'){fx(r==='block'?'block':'hit');say(r==='block'?'护盾已拦截':a.type==='monster'?'幻觉怪 · 减速':'碰到路障 · 减速')}
+  bursts.push({s:a.d,x:a.x,blocked:r==='block',blast:0})
  }else if(c!==state){
   if(a.type==='coin')c.coins++
   return
@@ -459,10 +442,11 @@ function encounter(c,a){
  a.used=true
 }
 function report(b,c,hit){
+ if(hit==='block')b.blocked=true
  if(b.owner===state||c===state){
   const name=teams[(c===state?b.owner:c).id][1]
   say(hit==='block'?(c===state?'护盾拦截成功':name+' 挡住了炸弹'):c===state?name+' 命中你':'命中 '+name)
-  fx(hit==='block'?700:110)
+  fx(hit==='block'?'block':'hit')
  }
 }
 function step(dt){
@@ -471,21 +455,21 @@ function step(dt){
  a.time+=dt
  if(previous<0){
   if(a.time>=0&&startJet(a))say(a.launch>1?'完美起步！':'起步喷射')
-  if(Math.ceil(-previous)!==Math.ceil(-a.time))fx(a.time>=0?960:450)
+  if(Math.ceil(-previous)!==Math.ceil(-a.time))fx(a.time>=0?'go':'tick')
   return
  }
  if(evo){
   evo.active=Math.max(0,evo.active-dt)
   sweepHazards(evo,a,a.detour?[]:items,shots,(s,x)=>{
-   bursts.push({s,x,route:a.detour,blast:0});fx(940);say('核验雷达 · 已拦截')
+   bursts.push({s,x,route:a.detour,blocked:true,blast:0});fx('block');say('核验雷达 · 已拦截')
   })
  }
  fairTick()
  let turn=Number(held.has('1'))-Number(held.has('-1'))
  if(!turn)turn=padInput.x
  const brake=held.has('0')||padInput.brake
- const burst=!a.drone&&!a.detour?.height&&driftStep(a,Math.abs(turn)>.5?turn:0,brake,dt)
- if(burst){say(burst);fx(a.drift.jetLevel===2?820:580)}
+ const burst=!a.drone&&!a.detour?.height&&driftStep(a,Math.abs(turn)>.5?turn:0,brake,dt,driverCue)
+ if(burst)say(burst)
  if(turn||Math.abs(a.nudge-a.x)<.12)a.nudge=undefined
  if(a.nudge!==undefined)turn=clamp((a.nudge-a.x)*.95,-1,1)
  if(familyMode&&assisted&&!a.drone)turn=fairAim(a,turn)
@@ -519,9 +503,9 @@ function step(dt){
   moveCar(c,dir,braking,dt,onFork?.height?pace+4:coursePace(c.s,pace),slip,c===a&&driveManual()?(keyboardPedal()?1:padInput.throttle):undefined)
   const result=passJunction(c,before,branch)
   if(c===a&&result){
-   if(result==='fork'){cancelDrift(a);fx(660,.65)}
-   if(result==='gold')fx(910+70*c.rings)
-   if(result==='jet'){say('穿环成功 · 并道喷射！');fx(1210)}
+   if(result==='fork'){cancelDrift(a);fx('gate',.65)}
+   if(result==='gold')fx('ring',0,.93+.05*c.rings)
+   if(result==='jet'){say('穿环成功 · 并道喷射！');fx('boost')}
    if(result==='merge')say('回到主路 · 穿过 '+a.rings+' 环')
   }
   if(onFork||c.detour){
@@ -533,7 +517,7 @@ function step(dt){
   if(air){
    if(c===a&&air.age-dt<air.duration*.605&&air.age>=air.duration*.605){
     $('partyMsg').textContent='降落伞打开'
-    fairSound('trick')
+    fx('chute')
    }
    if(c===a&&!c.drone){
     $('partyMsg').textContent='平稳着陆'
@@ -541,7 +525,7 @@ function step(dt){
    }
   }else{
    crossFair(c,before)
-   if(crossPad(c,before,braking)&&c===a){say('算力加速带 · 免费喷射');fx(840)}
+   if(crossPad(c,before,braking)&&c===a){say('算力加速带 · 免费喷射');fx('boost')}
    for(const obj of items){
     if(obj.d<=before||obj.d>c.s||(obj.used&&obj.type!=='coin'))continue
     if(c===a&&['chip','soft','box','coin'].includes(obj.type))grab(obj)
@@ -566,11 +550,12 @@ function step(dt){
  for(let i=shots.length-1;i>=0;i--){
   const b=shots[i]
   if(!fly(b,dt,cars.filter(c=>c.detour===b.route),report))continue
+  if(!b.blocked&&(b.owner===a||Math.abs(b.s-a.s)<24&&b.route===a.detour))fx('blast',(b.x-a.x)/8,1,.72)
   if(!b.route)for(const o of items)if(!o.used&&o.type==='monster'&&Math.abs(o.d-b.s)<6&&Math.abs(o.x-b.x)<2.9){
    o.used=true
    if(b.owner===a){say('清除幻觉怪 · +2 币');a.coins+=2}
   }
-  bursts.push({s:b.s,x:b.x,route:b.route,blast:0});shots.splice(i,1)
+  bursts.push({s:b.s,x:b.x,route:b.route,blocked:b.blocked,blast:0});shots.splice(i,1)
  }
  const radar=!!(evo?.gear[1]&&evo.active>0)
  const signal=stepBlockade(blockade,a,cars,dt,radar)
@@ -578,16 +563,16 @@ function step(dt){
   if(signal==='warn'&&camera.aspect<1&&blockade.active.x){
    blockade.active.side=Math.sign(blockade.active.x)
   }
-  if(signal==='warn'||signal==='throw')fx(signal==='warn'?373:553,blockade.active.side*.95)
+  if(signal==='warn'||signal==='throw')fx(signal==='warn'?'hazard':'bomb',blockade.active.side*.95)
   else{
    if(signal==='radar')evo.saved++
-   fx(signal==='sealed'?102:896)
+   fx(signal==='sealed'?'seal':'clear')
   }
  }
  if(evo)passMonth()
  if(a.finish){finish();return}
  if(a.s>=stops[a.stage+1]){
-  a.stage++;a.power=false;a.parcels=0;prepare();stageInfo();say('第 '+num(a.stage)+' 站 · '+gate(a.stage).area);fx(945)
+  a.stage++;a.power=false;a.parcels=0;prepare();stageInfo();say('第 '+num(a.stage)+' 站 · '+gate(a.stage).area);fx('gate')
  }
 }
 function tick(now){
@@ -616,7 +601,7 @@ function fallback(err){
  if(book.open)book.close()
  resetSeason(null)
  if(result.open)result.close()
- motor(false);console.warn(err);ready=false;state.running=false
+ silenceEffects();console.warn(err);ready=false;state.running=false
  $('game').className='reading'
  mobileOnlyRoom()
  $('lobby').hidden=true

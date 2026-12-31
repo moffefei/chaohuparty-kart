@@ -89,13 +89,14 @@ function makeExcursion(){
  return {depot,rides,drivers,signs,frame,medal,icon,hoop,friends}
 }
 export function activateTripArt(){
- fairArt(0,0,false);quietFair()
+ fairArt(0,0,false);silenceEffects()
  paintPads(0,0,false)
  blockadeArt(null)
  if(!excursionKit)excursionKit=makeExcursion()
  excursionKit.depot.visible=excursionKit.frame.visible=true
  trees.side=T.DoubleSide;trees.needsUpdate=true
  kart.visible=false
+ if(jetPool)jetPool.root.visible=false
  for(const a of adSigns)a.p.visible=false
  for(const g of flags)g.visible=false
  finishLine.visible=false

@@ -60,7 +60,11 @@ function padNavigate(root,dir){
  const el=document.activeElement
  const horizontal=dir==='right'||dir==='left',sign=dir==='right'||dir==='down'?1:-1
  if(el.tagName==='SELECT'&&horizontal){cycleSelect(el,sign);return}
- const list=[...root.querySelectorAll('button:enabled,a[href],select:enabled,summary')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden')
+ if(el===$('splitVolume')&&horizontal){
+  el.value=Number(el.value)+5*sign
+  el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));return
+ }
+ const list=[...root.querySelectorAll('button:enabled,a[href],select:enabled,summary,#splitVolume')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden')
  if(!list.includes(el)){padFocus(root.querySelector('button[aria-pressed=true]')||list[0]);return}
  // Use visual neighbours so the same code works on the stacked phone layout.
  // Treat the pinned actions as the row after the *whole* score sheet,

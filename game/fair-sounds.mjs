@@ -1,39 +1,7 @@
 // Short, non-musical foley. Bake each mono effect only on its first use so
 // even a whole row of balloons costs just one Web Audio voice per hit.
-const fairBuffers=new Map(),fairVoices=new Set()
 function bakeFairCue(kind){
- const rate=24000,pcm=new Float32Array(rate*1.5)
- let end=0
- // Layers share a short attack and a curved release. Frequency sweeps use
- // an integrated phase to avoid discontinuities on the rubbery sounds.
- function layer(delay,span,gain,attack,fall,sample){
-  const start=Math.round(delay*rate),n=Math.round(span*rate)
-  for(let i=0;i<n;i++){
-   const u=i/n
-   pcm[start+i]+=gain*Math.min(1,i/(rate*attack))*Math.pow(1-u,fall)*sample(u)
-  }
-  end=Math.max(end,start+n)
- }
- function bend(delay,span,gain,frequency,attack=.003,fall=2){
-  let phase=0
-  layer(delay,span,gain,attack,fall,u=>{
-   phase+=2*Math.PI*frequency(u)/rate
-   return Math.sin(phase)
-  })
- }
- // A pair of low passes gives the air a broad, tunable band of noise.
- function air(delay,span,gain,cut,attack=.003,fall=2){
-  let fast=0,slow=0
-  layer(delay,span,gain,attack,fall,()=>{
-   const white=Math.random()*2-1
-   fast+=cut*(white-fast);slow+=cut*.24*(white-slow)
-   return fast-slow
-  })
- }
- function pop(delay,pitch){
-  bend(delay,.118,.11,u=>pitch*(.3+1.7*Math.exp(-10*u)),.001)
-  air(delay,.054,.19,.83,.0008,3)
- }
+ const {rate,layer,air,bend,pop,finish}=cueTools(ctx)
  switch(kind){
   case 'pop':
    pop(0,460)
@@ -115,39 +83,5 @@ function bakeFairCue(kind){
    break
   default:return null
  }
- const buffer=ctx.createBuffer(1,end,rate)
- buffer.copyToChannel(pcm.subarray(0,end),0)
- return buffer
-}
-
-function fadeFairVoice(voice){
- const {gain,source}=voice,t=source.context.currentTime
- gain.gain.setTargetAtTime(0,t,.003)
- source.stop(t+.018)
- fairVoices.delete(voice)
-}
-
-export function quietFair(){
- for(const voice of fairVoices)fadeFairVoice(voice)
-}
-
-export function fairSound(kind,pan=0){
- if(!ctx||muted||book.open||document.hidden||ctx.state!=='running')return
- const buffer=fairBuffers.get(kind)??bakeFairCue(kind)
- if(!buffer)return
- fairBuffers.set(kind,buffer)
- if(fairVoices.size>=5)fadeFairVoice(fairVoices.values().next().value)
- const source=ctx.createBufferSource(),gain=ctx.createGain()
- source.buffer=buffer
- source.playbackRate.value=.95+Math.random()*.1
- source.connect(gain)
- if(!reduce&&pan&&ctx.createStereoPanner){
-  const stereo=ctx.createStereoPanner()
-  stereo.pan.value=Math.max(-.68,Math.min(.68,pan))
-  gain.connect(stereo).connect(ctx.destination)
- }else gain.connect(ctx.destination)
- const voice={source,gain}
- fairVoices.add(voice)
- source.onended=()=>{fairVoices.delete(voice);source.disconnect();gain.disconnect()}
- source.start()
+ return finish()
 }

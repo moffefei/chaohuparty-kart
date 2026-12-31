@@ -169,12 +169,6 @@ export function tokenPickup(root,type){
  mesh(p,plane,shieldSign,0,0,.795,1.29,.4,1)
 }
 const effectPool=[]
-function effect(){
- const p=group(world)
- bombModel(p)
- for(let i=0;i<12;i++)mesh(p,gem,paint(i%2?gold:0xff4017,false),0,0,0,.18,.18,.18)
- return p
-}
 export function raceArt(s,time,driver=state,shared=false){
  const moving=state.running
  for(const car of rivals)car.visible=false
@@ -200,20 +194,13 @@ export function raceArt(s,time,driver=state,shared=false){
  let count=0
  for(const b of [...shots,...bursts]){
   if(Math.abs(s-b.s)>104)continue
-  const p=effectPool[count]??(effectPool[count]=effect());count++
+  const p=effectPool[count]??(effectPool[count]=makeImpact());count++
   p.visible=true
   const boom=b.blast!=null
   const f=boom?b.blast/.43:b.t/b.life
   if(driver.cockpit&&b.s-s<1.5){p.visible=false;continue}
   placeShore(p,b.route,b.s,b.x,boom?1.5:1.5+3.1*Math.sin(pi*f)+(b.fromHeight||0)*(1-f))
-  p.children[0].visible=!boom
-  for(let i=1;i<=12;i++){
-   const o=p.children[i];o.visible=boom
-   if(boom){
-    o.position.set(Math.cos(i*2.4)*f*3.3,(i%4-.9)*f*1.9,Math.sin(i*2.4)*f*3.3)
-    o.scale.setScalar((driver.cockpit?.205:.42)*(1-f))
-   }
-  }
+  p.userData.pose(f,boom,b.blocked,driver.cockpit)
  }
  for(let i=count;i<effectPool.length;i++)effectPool[i].visible=false
 }

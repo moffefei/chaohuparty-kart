@@ -23,7 +23,7 @@ export function seasonHud(){
  preview.hidden=!evo.gates[3].taken||evo.index>=11
  if(!preview.hidden)preview.textContent='后续 '+evo.gates.slice(evo.index+1,evo.index+3).map(o=>o.month+'月'+(o.x<0?'←':o.x>0?'→':'↑')).join(' ')
  if(g&&evo.gates[9].taken&&!g.beeped&&g.d-state.s<48){
-  g.beeped=true;fx(620+side*100,side*.94)
+  g.beeped=true;fx('gate',side*.94,1+side*.15)
  }
  $('boxtally').textContent=(state.shield?'护盾 '+Math.ceil(state.shield)+'s':evo.chain+' 连收')+' · '+Math.max(0,state.time).toFixed(1)+'s'
  const label=evo.level>1?evo.level+' 重联动':modules2026[evo.gear.indexOf(true)]
@@ -39,7 +39,7 @@ export function seasonHud(){
 }
 function useGear(){
  if(!state.running||state.done||book.open||!deploy(evo,state))return
- fx(980)
+ fx(evo.gear[2]?'boost':'clear')
  say(['跨道拾币','拦截威胁','加速'].filter((_,i)=>evo.gear[i]).join(' + '))
 }
 buttonE.onclick=useGear
@@ -50,7 +50,7 @@ export function passMonth(){
  if(!g)return
  if(!g.taken){say('错过 '+g.month+' 月卡 · 赛后可读');return}
  const id=collectMonth(g.month)
- fx(700+g.month*37)
+ fx('card',0,.94+.012*g.month)
  const gear=modules2026[pitMonths.indexOf(g.month)]
  const notice=[cardLabel(id)]
  if(gear){

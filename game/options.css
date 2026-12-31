@@ -15,11 +15,12 @@
 .pitGrid,.phoneCodes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #pitOptions button,#phoneLink button,#splitTools button,#splitBreak button{font-size:15px;min-height:44px;padding-inline:10px;border-radius:11px;box-shadow:none}
 #pitOptions .difficulty button,#splitBreak .difficulty button{font-size:clamp(13px,2.9vw,15px);padding-inline:1px}
-#pitOptions .pitGrid button,#pitOptions [data-phone],#splitTools [data-phone],#splitBreak [data-phone],.roomActions button{background:#fff;color:#0b3975;border:1px solid #bdd1ee}
-#pitOptions .pitGrid [aria-pressed=true]{color:#05499d;background:#deebff;border-color:#9abff6}
+#splitBreak .pitGrid button,#pitOptions .pitGrid button,#pitOptions [data-phone],#splitTools [data-phone],#splitBreak [data-phone],.roomActions button{background:#fff;color:#0b3975;border:1px solid #bdd1ee}
+#splitBreak .pitGrid [aria-pressed=true],#pitOptions .pitGrid [aria-pressed=true]{color:#05499d;background:#deebff;border-color:#9abff6}
 #pitOptions #pitResume{background:#0062ff;color:#fff;padding-inline:16px}
 #pitOptions [data-phone]{margin-top:10px;width:100%}
 #pitOptions .pitBottom{border-top:1px solid #c4d3eb;margin-top:16px;padding-top:16px}
+#splitBreak .mixerRow{color:#0b3975;--dial:#0062ff;font-size:15px;margin-top:6px}
 #splitBreak .difficulty,#splitSetup .difficulty{margin:10px 0}
 #splitBreak [data-phone]{width:100%;margin-bottom:16px}
 #splitTools{flex-wrap:wrap;gap:5px}
@@ -143,3 +144,19 @@ html[data-mobile] #weapons #pedal{display:flex}
  #hud #boxtally{display:none}
 }
 #weapons #pedal.pressed{background:#76ffde;color:#092857;box-shadow:0 3px #006451}
+/* Keep the centre of the rear axle readable between the touch controls. */
+@media(max-width:850px) and (min-height:521px){
+ #game.running:not(.annual) #bottom:not(.carried){inset:auto var(--pad) calc(var(--bot) + 75px) auto;transform:none;max-width:56vw}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #game.running:not(.annual) #bottom:not(.carried){inset:auto var(--pad) calc(var(--bot) + 64px) auto;transform:none;max-width:32vw}
+ #game.running #bottom #msg{max-width:100%}
+}
+@media(orientation:landscape) and (max-height:425px){
+ #splitBreak[open]{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px 12px;width:min(660px,96vw);padding:12px}
+ #splitBreak .pitHead,#splitBreak .difficulty,#splitBreak .pitActions{grid-column:1/-1}
+ #splitBreak .pitHead,#splitBreak .mixerRow,#splitBreak .difficulty,#splitBreak p,#splitBreak [data-phone]{margin:0}
+ #splitBreak p{grid-column:1/-1;font-size:13px;line-height:1.3}
+ #splitBreak [data-phone]{grid-column:1/-1}
+ #splitBreak .pitGrid{gap:6px}
+}

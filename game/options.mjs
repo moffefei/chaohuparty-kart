@@ -11,8 +11,6 @@ export function throttleHint(){
 function drawOptions(){
  $('pitMusic').setAttribute('aria-pressed',musicEnabled)
  $('pitMusic').textContent='音乐　'+(musicEnabled?'开':'关')
- $('pitSound').setAttribute('aria-pressed',!muted)
- $('pitSound').textContent='音效　'+(muted?'关':'开')
  $('pitHint').textContent=(familyMode?'家庭接力自动给油，副驾可助威。':driveManual()?mobilePlay?'按住右下角油门行驶，松开滑行。左手控制方向和刹车，右手加速、投弹。':'按住 W / ↑、手柄 RT / ZR 或手机油门行驶。松开滑行，空格或 A 冲刺。':'自动给油，按正常速度巡航。按刹车、↓ / S 或左扳机减速。')+
   (mixedRun&&cars.length===1&&!familyMode?' 本局已换难度，不计入个人纪录。':'')
 }
@@ -40,7 +38,7 @@ for(const group of document.querySelectorAll('.difficulty')){
 function openOptions(){
  if(splitActive)return pauseSplit()
  if(!state.running||state.done||book.open||manual.open||pitOptions.open||phoneLink.open)return
- quietFair();closePlayer();held.clear();clearPad();cancelDrift(state);motor(false)
+ silenceEffects();closePlayer();held.clear();clearPad();cancelDrift(state)
  lanePress=undefined;state.nudge=undefined
  $('pitRace').textContent=(familyMode?'家庭接力':annual?'年度进化':tour?'环湖十站':'单站冲刺')+'　'+num(state.stage)+' / 10 · '+gate(state.stage).name+'　'+Math.max(0,state.time).toFixed(1)+' 秒'
  drawOptions()
@@ -54,7 +52,7 @@ $('pause').onclick=openOptions
 $('pitResume').onclick=()=>pitOptions.close()
 $('pitExit').onclick=garage
 $('pitRestart').onclick=()=>$('reset').click()
-$('pitMusic').onclick=()=>{$('playSong').click();drawOptions()}
+$('pitMusic').onclick=()=>{toggleMusic();drawOptions()}
 $('pitSound').onclick=()=>{$('sound').click();drawOptions()}
 $('pitHelp').onclick=()=>manual.showModal()
 $('pitBook').onclick=()=>pause()
