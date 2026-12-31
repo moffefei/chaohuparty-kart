@@ -1511,6 +1511,12 @@ main:not(.running) #fairMark{display:none}
 html[data-mobile]:not(.roomHost) [data-phone]{display:none}
 html[data-mobile] main.running:not(.splitting):not(.travelling) #steer{display:flex}
 html[data-mobile] #weapons #pedal{display:flex}
+/* A tablet can report a fine pointer while still showing the touch controls. */
+@media(min-width:851px) and (min-height:521px){
+ html[data-mobile] main.running #hud{bottom:calc(var(--bot) + 68px)}
+ html[data-mobile] main.running #velocity{font-size:38px}
+ html[data-mobile] main.running #tuner{bottom:calc(var(--bot) + 146px)}
+}
 @media(orientation:landscape) and (max-height:420px){
  #lobby .panel{position:static;gap:4px}
  #lobby .panel:before,#lobby .panel:after{right:calc(100% - var(--board) - 18px)}
@@ -11296,7 +11302,7 @@ export function fairHud(){
  const target=fair.events.find(e=>e.d>state.s&&!e.used)
  const dist=target?target.d-state.s:Infinity
  let text=''
- if(flip)text=padInput.used?'按 A 空中转体':matchMedia('(pointer:coarse)').matches?'点「转体！」':'空格！空中转体'
+ if(flip)text=padInput.used?'按 A 空中转体':mobilePlay?'点「转体！」':'空格！空中转体'
  else if(dist<40&&target.kind==='ramp')text='跳台 '+pos(target.x)+' · 飞起按加速'
  else if(t<fair.until&&!(target?.kind==='balloon'&&dist<25))text=fair.notice
  else if(dist<66){
@@ -12918,7 +12924,7 @@ function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
  $('game').classList.remove('garage');$('game').classList.add('running')
  $('steer').hidden=$('power').hidden=$('hint').hidden=false
  document.activeElement.blur()
- prepare();stageInfo();say(familyMode?'第 '+(i+1)+' 棒 · 副驾可按助威':supply?'起跑 · '+supply:padInput.id.startsWith('手机')?'冲刺加速 · 投弹攻击':padInput.used?padLabels().fire+' 投弹 · '+padLabels().left+' 切视角':evo?'撞牌收卡 · 按住转向，松手喷射':matchMedia('(pointer:coarse)').matches?'点 Token 投弹 · 左右切道':'F 投 Token 炸弹 · 空格加速')
+ prepare();stageInfo();say(familyMode?'第 '+(i+1)+' 棒 · 副驾可按助威':supply?'起跑 · '+supply:padInput.id.startsWith('手机')?'冲刺加速 · 投弹攻击':padInput.used?padLabels().fire+' 投弹 · '+padLabels().left+' 切视角':evo?'撞牌收卡 · 按住转向，松手喷射':mobilePlay?'点 Token 投弹 · 左右切道':'F 投 Token 炸弹 · 空格加速')
  toastEnd=!supply&&driveManual()?0:2.6;last=performance.now();fx('tick');updateHud();draw()
 }
 function finish(){
@@ -13740,7 +13746,7 @@ export function passMonth(){
  const notice=[cardLabel(id)]
  if(gear){
   notice.push('已装配'+gear)
-  if(canDeploy(evo,state))notice.push(matchMedia('(pointer:coarse)').matches?'点技能释放':'按 E 释放')
+  if(canDeploy(evo,state))notice.push(mobilePlay?'点技能释放':'按 E 释放')
  }else{
   notice.push(seasonPerks[g.month]||(evo.charge>charge?'能量 +1':'能量已满'))
   if(state.bomb>ammo)notice.push('连收补弹')

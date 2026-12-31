@@ -232,7 +232,7 @@ function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
  $('game').classList.remove('garage');$('game').classList.add('running')
  $('steer').hidden=$('power').hidden=$('hint').hidden=false
  document.activeElement.blur()
- prepare();stageInfo();say(familyMode?'第 '+(i+1)+' 棒 · 副驾可按助威':supply?'起跑 · '+supply:padInput.id.startsWith('手机')?'冲刺加速 · 投弹攻击':padInput.used?padLabels().fire+' 投弹 · '+padLabels().left+' 切视角':evo?'撞牌收卡 · 按住转向，松手喷射':matchMedia('(pointer:coarse)').matches?'点 Token 投弹 · 左右切道':'F 投 Token 炸弹 · 空格加速')
+ prepare();stageInfo();say(familyMode?'第 '+(i+1)+' 棒 · 副驾可按助威':supply?'起跑 · '+supply:padInput.id.startsWith('手机')?'冲刺加速 · 投弹攻击':padInput.used?padLabels().fire+' 投弹 · '+padLabels().left+' 切视角':evo?'撞牌收卡 · 按住转向，松手喷射':mobilePlay?'点 Token 投弹 · 左右切道':'F 投 Token 炸弹 · 空格加速')
  toastEnd=!supply&&driveManual()?0:2.6;last=performance.now();fx('tick');updateHud();draw()
 }
 function finish(){

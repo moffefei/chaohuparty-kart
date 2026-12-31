@@ -70,6 +70,12 @@
 html[data-mobile]:not(.roomHost) [data-phone]{display:none}
 html[data-mobile] main.running:not(.splitting):not(.travelling) #steer{display:flex}
 html[data-mobile] #weapons #pedal{display:flex}
+/* A tablet can report a fine pointer while still showing the touch controls. */
+@media(min-width:851px) and (min-height:521px){
+ html[data-mobile] main.running #hud{bottom:calc(var(--bot) + 68px)}
+ html[data-mobile] main.running #velocity{font-size:38px}
+ html[data-mobile] main.running #tuner{bottom:calc(var(--bot) + 146px)}
+}
 @media(orientation:landscape) and (max-height:420px){
  #lobby .panel{position:static;gap:4px}
  #lobby .panel:before,#lobby .panel:after{right:calc(100% - var(--board) - 18px)}

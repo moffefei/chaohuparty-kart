@@ -30,7 +30,7 @@ def content(name):
         text = body.decode('utf-8')
         for src, dst in DESTINATIONS.items():
             text = text.replace('(' + src + ')', '(' + dst + ')')
-        body = text.replace('(game/geo/)', '(https://gitee.com/moffe/chaohuparty/tree/master/game/geo)').encode('utf-8')
+        body = text.replace('(game/geo/)', '(https://gitee.com/moffe/chaohuparty/tree/kart/game/geo)').encode('utf-8')
     if name.endswith('PHOTO-CREDITS.md'):
         # The standalone game embeds all 15 photos, no adjacent images directory.
         body = re.sub(r'\[([^\]]+)\]\(photos/\d+\.jpg\)', r'\1', body.decode('utf-8')).encode('utf-8')
@@ -56,18 +56,21 @@ def package(stem, files, folder=''):
     print(archive.name, archive.stat().st_size, checksum)
 
 
+def mobile_page(html):
+    # Keep the mode when the single file is renamed or hosted as index.html.
+    root = b'<html lang="zh-CN">'
+    if html.count(root) != 1:
+        raise ValueError('Unexpected drive.html root element')
+    return html.replace(root, b'<html lang="zh-CN" data-mobile="1">', 1)
+
+
 def main():
     version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
     if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
         raise ValueError(version)
     desktop = {name: content(name) for name in DESKTOP}
     credits = {DESTINATIONS.get(name, name): content(name) for name in CREDITS}
-    # Keep the mode when the single file is renamed or hosted as index.html.
-    html = desktop['drive.html']
-    root = b'<html lang="zh-CN">'
-    if html.count(root) != 1:
-        raise ValueError('Unexpected drive.html root element')
-    mobile = html.replace(root, b'<html lang="zh-CN" data-mobile="1">', 1)
+    mobile = mobile_page(desktop['drive.html'])
 
     OUTPUT.mkdir(exist_ok=True)
     stem = 'ChaohuParty-' + version

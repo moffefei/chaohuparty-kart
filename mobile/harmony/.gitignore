@@ -1,0 +1,11 @@
+.idea/
+.hvigor/
+.ohpm/
+.preview/
+oh_modules/
+build/
+local.properties
+oh-package-lock.json5
+entry/src/main/resources/rawfile/
+AppScope/resources/base/media/
+/build-profile.json5

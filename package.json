@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node game/build.mjs",
+    "build:mobile": "npm run build && python3 -B mobile/prepare.py",
     "test": "node --test",
     "pack:game": "node game/build.mjs && python3 tools/package.py"
   },

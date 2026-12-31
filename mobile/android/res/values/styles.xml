@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Kart" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#09182E</item>
+        <item name="android:statusBarColor">#09182E</item>
+        <item name="android:navigationBarColor">#09182E</item>
+        <item name="android:colorAccent">#FFDA89</item>
+    </style>
+</resources>

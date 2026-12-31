@@ -135,7 +135,7 @@ export function fairHud(){
  const target=fair.events.find(e=>e.d>state.s&&!e.used)
  const dist=target?target.d-state.s:Infinity
  let text=''
- if(flip)text=padInput.used?'按 A 空中转体':matchMedia('(pointer:coarse)').matches?'点「转体！」':'空格！空中转体'
+ if(flip)text=padInput.used?'按 A 空中转体':mobilePlay?'点「转体！」':'空格！空中转体'
  else if(dist<40&&target.kind==='ramp')text='跳台 '+pos(target.x)+' · 飞起按加速'
  else if(t<fair.until&&!(target?.kind==='balloon'&&dist<25))text=fair.notice
  else if(dist<66){

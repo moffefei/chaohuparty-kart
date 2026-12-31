@@ -1,5 +1,19 @@
 # 飞驰巢湖 · 经典卡丁车版
 
+## 手机 App · 1.0.0
+
+从手机桌面打开「飞驰巢湖」即可离线比赛、骑行和看卡。三端共用本分支的触控版和调低后的引擎声，应用版本独立计数。安装无需应用商店，系统签名要求见下表。
+
+| 平台 | 安装方式 |
+| --- | --- |
+| [Android 8 及以上](mobile/android/README.md) | 将签名 APK 传到手机，打开文件并按系统提示安装。支持 APK 的鸿蒙设备也可用此包。 |
+| [iPhone 和 iPad](mobile/ios/README.md) | iOS / iPadOS 16.4 起。Mac 解压工程，用自己的 Xcode 账户签名后装到已配对设备。 |
+| [原生鸿蒙](mobile/harmony/README.md) | HarmonyOS 5.0 起。打开 DevEco Studio 工程，连接设备，自动签名并运行。未签名 HAP 不能直接安装。 |
+
+App 内的进度与浏览器、其他设备各自保存。玩电脑版的手机手柄仍用电脑的联机二维码。请保留同一签名进行覆盖更新，以免丢失存档。
+
+开发者在仓库根目录运行 `npm ci` 和 `npm run build:mobile`，将最新游戏和署名写入 `mobile/content`，再按各平台文档构建。运行 `python3 -B mobile/pack_ios.py` 可导出自包含 Xcode 工程。安装了 Playwright 和 Chrome 时，运行 `python3 -B mobile/check.py` 检查离线启动、转屏、暂停与返回、存档和图形降级。命令后可追加 APK、HAP 路径检查内置资源与源码构建是否一致。
+
 ## kart 分支试玩
 
 经典卡丁车版在 [Gitee](https://gitee.com/moffe/chaohuparty/tree/kart) 和 [GitHub](https://github.com/moffefei/chaohuparty-kart/tree/kart) 同步维护，两个仓库均使用 `kart` 分支。

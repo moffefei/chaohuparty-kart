@@ -55,7 +55,7 @@ export function passMonth(){
  const notice=[cardLabel(id)]
  if(gear){
   notice.push('已装配'+gear)
-  if(canDeploy(evo,state))notice.push(matchMedia('(pointer:coarse)').matches?'点技能释放':'按 E 释放')
+  if(canDeploy(evo,state))notice.push(mobilePlay?'点技能释放':'按 E 释放')
  }else{
   notice.push(seasonPerks[g.month]||(evo.charge>charge?'能量 +1':'能量已满'))
   if(state.bomb>ammo)notice.push('连收补弹')
