@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飞驰巢湖 · 扫码分享海报</title>
+<!-- Serve the repository root locally. Export the poster at 405 × 780, DPR 3.
+     This artwork stays outside the game's offline download. -->
+<link rel="stylesheet" href="style.css">
+<style>
+  body { display:grid; grid-template-rows:1fr; place-items:center; padding:0; background:#030c1b }
+  .sheet { inline-size:min(100%, 405px); container-type:inline-size }
+  section {
+    position:relative; isolation:isolate; display:grid; grid-template-rows:auto 1fr auto;
+    aspect-ratio:405/780; background:#09182e; padding:8cqw 6cqw 9cqw;
+  }
+  picture { height:100%; z-index:-1 }
+  picture img { object-position:50% 57% }
+  picture::after { background:linear-gradient(180deg,#05295866,transparent 18%,transparent 42%,#09182ef2 60%,#09182e 83%) }
+  header { height:auto }
+  header img { width:31cqw; margin-left:-2.6cqw }
+  section main { grid-row:3; width:100%; margin:0; text-align:center }
+  section .edition { font-size:3.7cqw; justify-content:center }
+  section main h1 { font-size:18cqw; margin:.12em auto .23em }
+  section .pitch { display:block; font-size:4cqw }
+  footer { display:flex; align-items:center; justify-content:center; gap:5cqw; margin-top:7cqw; text-align:left }
+  footer img { display:block; width:30cqw; aspect-ratio:1; border-radius:3cqw }
+  footer div { display:flex; flex-direction:column; gap:1cqw; line-height:1.4; font-weight:650 }
+  footer strong { font-size:5.8cqw; color:#ffda89; letter-spacing:.04em; line-height:1.12 }
+  footer b { font-size:4.5cqw; font-weight:750 }
+  footer p { margin:0; color:#d4e6ff; font-size:3.8cqw; line-height:1.55 }
+  footer span { font-size:3.8cqw; color:#ffda89; letter-spacing:.04em }
+</style>
+<div class="sheet">
+  <section>
+    <picture><img src="portrait.webp" alt="卡丁车队在巢湖大桥上竞速"></picture>
+    <header><img src="../brand/beiyoo-ai.svg" alt="BEIYOO AI"></header>
+    <main>
+      <div class="edition">经典卡丁车版</div>
+      <h1>飞驰<span>巢湖</span></h1>
+      <p class="pitch">环湖十站，和家人一起冲线！</p>
+      <footer>
+        <img alt="扫码进入飞驰巢湖">
+        <div>
+          <strong>扫码一起玩</strong>
+          <b>鸿蒙 · 安卓 · iPhone</b>
+          <p>建议用手机浏览器全屏游玩<br>也可添加到手机桌面</p>
+          <span>kart.beiyoo.cn</span>
+        </div>
+      </footer>
+    </main>
+  </section>
+</div>
+<script type="module">
+  import {phoneQr} from '../game/phone-qr.mjs'
+  const host = document.querySelector('footer span').textContent
+  document.querySelector('footer img').src = phoneQr('https://' + host + '/')
+</script>
