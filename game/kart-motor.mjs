@@ -60,6 +60,8 @@ function kartLoop(ctx,kind){
 
 export function makeKartMotor(ctx,output){
  const loops=new Map(),slots=Array(4).fill(null)
+ // Keep sustained revs behind the track sounds and item cues in every seat.
+ const engineTrim=10**(-10/20) // -10 dB before the tunnel reflection
  function voice(index){
   const mix=ctx.createGain(),level=ctx.createGain()
   level.gain.value=0
@@ -123,7 +125,7 @@ export function makeKartMotor(ctx,output){
    const pitch=1+index*.031+((car.id??2)%5-2)*.012
    const wood=car.detour?.height===0
    const rpm=.46+(flight?.04:.78*speed)+load*(.36-.18*roll)+.085*boost+.072*drift
-   layer('engine',(.136+.117*load+.069*roll)*(flight?.32:1),rpm*pitch,390+speed*240+load*765)
+   layer('engine',engineTrim*(.136+.117*load+.069*roll)*(flight?.32:1),rpm*pitch,390+speed*240+load*765)
    layer('road',grounded*(wood?.043:.11),.56+speed*.47)
    layer('timber',wood?grounded*.15:0,Math.max(.24,speed))
    layer('rubber',.235*scrub,(.82+.19*roll+.055*(car.drift?.level||0))*pitch,3650)
