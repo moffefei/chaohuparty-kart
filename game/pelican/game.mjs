@@ -3,6 +3,13 @@ const stampCount=()=>journal.stamps.toString(2).split('1').length-1
 let renderer,scene,view,stage,elements,simulation,index=0,phase='loading'
 let message='',until=0,launch=0,clock=0,last=0,lag=0,frame=0,viewY=0
 const actions={walk:['跳跃','冲刺'],fight:['跳跃','声波'],swim:['上浮','下潜'],kayak:['划桨','刹船'],plane:['升高','降低'],ship:['升高','降低']}
+const altAction={lantern:'点灯',flock:'呼唤',circuit:'旋转'}
+function actionNames(a,b){
+ text($('act'),a);text($('alt'),b)
+ $('alt').hidden=!b
+ text($('keys'),b?'方向键 / WASD 移动　 空格 '+a+'　 E '+b+'　 Esc 暂停':'空格 弹射　 Esc 暂停')
+ text($('padKeys'),b?'左摇杆移动　 下键 '+a+'　 右键 '+b+'　 Start 暂停':'下键 弹射　 Start 暂停')
+}
 function loadLevel(i){
  if(scene)clearScene(scene)
  index=i
@@ -33,10 +40,12 @@ function begin(i){
  $('playing').hidden=false
  text($('number'),number(i));text($('name'),c.name)
  const [a,b]=actions[c.mode]
- text($('act'),a);text($('alt'),b)
- text($('keys'),'方向键 / WASD 移动　 空格 '+a+'　 E '+b+'　 Esc 暂停')
+ actionNames(a,altAction[c.quest]||b)
  $('oxygen').hidden=i!==2
+ $('raceClock').hidden=i!==4
  message=c.tip;until=4.8
+ text($('announce'),c.name+'。'+message)
+ hud()
  resume()
  resize()
 }
@@ -48,9 +57,14 @@ function resume(){
 function event(kind,obj,caption){
  fx(kind)
  elements.effect(kind,obj)
- if(caption){message=caption;until=simulation.time+1.7}
+ if(caption){
+  message=caption;until=simulation.time+1.7
+  text($('announce'),caption+(kind==='get'?'。'+simulation.taken+' / '+simulation.gems.length:''))
+ }
  if(kind==='bonus'){journal.stamps|=1<<index;save()}
  if(kind==='win'){
+  if(simulation.gold)journal.gold|=1<<index
+  if(index===4)journal.best=Math.min(journal.best||Infinity,simulation.elapsed)
   if(index!==8)journal.won=Math.max(journal.won,index+1)
   save();phase='win';clock=0
   $('playing').hidden=true;resetInput()
@@ -59,13 +73,51 @@ function event(kind,obj,caption){
 function hud(){
  const s=simulation,p=s.hero,g=s.target()
  const dx=g.x-p.x,dz=g.z-p.z,dy=g.y-p.y
- const hint=s.flying&&Math.abs(dy)>1.25?(dy>0?index===2?'上浮':'升高':index===2?'下潜':'降低'):''
- let cue=s.ready?s.level.next:'收集金羽'
- if(index===6&&!s.ready)cue='靠近回声怪，按住声波'
- if(planar(p,s.gate)<3&&!s.ready)cue='还差 '+(3-s.taken)+' 枚金羽，跟着箭头找找'
- const align=hint&&planar(g,p)<1.5
- text($('tip'),align?'停止移动，按住'+hint:s.time<until?message:cue)
- text($('count'),'金羽 '+s.taken+'/3')
+ const air=s.bubbles.includes(g),dist=planar(g,p)
+ const hint=s.flying&&!air&&!s.orbit&&Math.abs(dy)>1.2?(dy>0?index===2?'上浮':'升高':index===2?'下潜':'降低'):''
+ let cue=s.level.tip,verb='',urgent=''
+ if(s.ready)cue=s.level.next+' · 前往终点环'
+ else switch(s.level.quest){
+  case 'bloom':
+   if(dist<1.85&&p.ground){verb='跳跃';urgent='跳起来，落在金色花台上'}
+   break
+  case 'kite':
+   verb=p.ground?'起跳':'滑翔'
+   break
+  case 'rescue':
+   cue=air?'游进气泡柱，带走一颗气泡':'带着气泡靠近小鱼龙'
+   verb=air?'气泡':'救援'
+   if(s.oxygen<.24)urgent='氧气不足，快去气泡柱补氧'
+   break
+  case 'lantern':
+   cue='下一盏 · '+['四层','续三层','七层'][s.taken]
+   if(dist<2&&Math.abs(dy)<1.65){verb='点灯';urgent=cue+'，按点灯'}
+   break
+  case 'slalom':
+   cue='穿过 '+(s.taken+1)+' 号旗门 · 按住划桨加速'
+   break
+  case 'hoist':
+   if(dist<1.94&&!hint){verb='悬停';urgent=g.charge?'正在吊起礼物，保持悬停':'松开摇杆和升降，保持悬停'}
+   break
+  case 'echo':
+   if(dist<4.35)verb='声波'
+   if(s.wave&&!s.wave.passed&&s.wave.warning<=.43)urgent='跳起来，躲开红色冲击波！'
+   break
+  case 'flock':
+   if(dist<3.2&&Math.abs(dy)<4){verb='呼唤';urgent='现在按呼唤，带幼鹭一起飞'}
+   break
+  case 'circuit':
+   if(dist<1.88&&p.ground&&Math.abs(dy)<.36){verb='旋转';urgent='再点 '+(4-g.turn)+' 次旋转，让箭头朝前'}
+   break
+  case 'orbit':
+   if(s.orbit)urgent=s.orbitTime<.64?'已入轨，松开升高键，等引力蓄满':'引力已蓄满！按弹射飞出去'
+   break
+ }
+ if(index===9)actionNames(s.orbit?'弹射':'升高',s.orbit?'':'降低')
+ if(index===4)text($('raceClock'),seconds(s.elapsed))
+ const align=hint&&dist<1.9
+ text($('tip'),align?'松开方向，按住'+hint:urgent||(s.time<until?message:cue))
+ text($('count'),s.level.unit+' '+s.taken+'/'+s.gems.length)
  text($('lives'),'♥'.repeat(s.lives)+'♡'.repeat(3-s.lives))
  if(index===2)$('oxygen').lastElementChild.value=s.oxygen
  const a=align?(dy>0?0:Math.PI):Math.atan2(dx,-dz),pointer=$('compass')
@@ -73,7 +125,8 @@ function hud(){
  pointer.style.left=(innerWidth*.5+Math.sin(a)*r)+'px'
  pointer.style.top=(innerHeight*.57-Math.cos(a)*r*.93)+'px'
  pointer.firstElementChild.style.transform='rotate('+a+'rad)'
- text(pointer.lastElementChild,hint||(s.ready?'终点':index===6&&planar(g,p)<4.3?'声波':''))
+ pointer.hidden=!!s.orbit||g.charge>0||verb==='旋转'
+ text(pointer.lastElementChild,hint||(s.ready?'终点':verb))
 }
 function resize(){
  if(!renderer||!view)return
@@ -113,6 +166,7 @@ function draw(dt){
  renderer.render(scene,view)
 }
 function animate(now){
+ pollPad()
  const dt=last?clamp((now-last)/1000,0,.09):0
  last=now
  if(phase==='run'){

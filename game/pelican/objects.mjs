@@ -1,23 +1,11 @@
 function objects(scene,id,state){
- const {gems,bonus,gate,hero,threats,level}=state
+ const {bonus,gate,hero,threats,level}=state
  const fight=id===6,water=id===4
  const actors=group(scene)
  const bird=makeHero(level.mode)
  actors.add(bird.root)
- const halo=(g,c,r)=>ring(g,c,0,0,0,r,.055)
- const drops=gems.map(g=>{
-  const p=group(actors,g.x,g.y+1,g.z)
-  feather(p)
-  if(state.flying||water){
-   halo(p,0xffae13,1.5)
-   ring(p,0xffefab,0,0,0,1.59,.038)
-  }else{
-   halo(p,0xffd236,.86)
-   ring(p,0xfffed3,0,0,0,.95,.04)
-  }
-  batch(p)
-  return p
- })
+ const props=group(actors)
+ const drawProps=(id<5?lakeProps:cityProps)(props,id,state)
  const seal=group(actors,bonus.x,bonus.y+1,bonus.z)
  box(seal,0xffc248,0,0,0,1.18,1.18,.21)
  sign(seal,'印',0,0,.12,1.05,1.05,'#be2939','#fff1c2')
@@ -33,6 +21,8 @@ function objects(scene,id,state){
  }
  batch(spinner)
  const exitPlate=sign(exit,level.next,0,4.29,0,4.1,1,'#073967','#fff4ae')
+ const prize=feather(exit)
+ prize.position.set(0,1.64,.22)
  if(!state.flying&&!water)cyl(exit,0x165892,0,.05,0,2.13,2.34,.24,32)
  const coreShip=id===8?makeHero('ship'):null
  const cell=group(exit)
@@ -106,22 +96,17 @@ function objects(scene,id,state){
   shadow.scale.set(.74,.59,1)
   shade.opacity=.29/(1+.18*Math.max(0,p.y-y))
   shadow.visible=!assembled&&id!==9
-  for(const [i,q] of drops.entries()){
-   const m=threats[i]
-   q.visible=!gems[i].got
-   q.position.y=gems[i].y+(fight?2.8:1.14)+.13*Math.sin(t*2.63+i)
-   q.rotation.y=state.flying?0:.45*Math.sin(t*2+i)
-   if(fight){
-    q.position.x=m.x;q.position.z=m.z
-    q.scale.setScalar(.58)
-   }
-  }
+  props.visible=!portrait
+  if(!portrait)drawProps(t)
   seal.visible=!bonus.got&&!portrait
   seal.rotation.y=Math.sin(t*2)*.75
   seal.position.y=bonus.y+1+Math.sin(t*3)*.15
   spinner.rotation.z=t*(state.ready?1:.13)
   glow.color.set(state.ready?0x51ff9f:0x6094b0)
   exitPlate.visible=state.ready&&!rising
+  prize.visible=state.ready&&state.gold&&!rising
+  prize.position.y=coreShip?2.94:1.64
+  prize.rotation.y=reduced.matches?0:.5*Math.sin(t*2)
   if(coreShip){
    const seated=clamp(launch/.36,0,1),lift=Math.max(0,(launch-.36)/.64)
    cell.visible=seated<1

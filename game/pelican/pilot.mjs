@@ -1,0 +1,45 @@
+// Verification only, never bundled. Drives the same controls in the node
+// simulation and the browser. It can read positions but cannot change state.
+export function steer(s,goal,aHeld,bHeld){
+ const {hero:p,level:{quest,mode}}=s
+ const i=s.gems.indexOf(goal)
+ const m=mode==='fight'&&s.threats[i]
+ const target=m||goal
+ const x=target.x-p.x,z=target.z-p.z,y=target.y-p.y,d=Math.hypot(x,z)
+ const stop=m&&d<3
+ const key=delta=>stop||Math.abs(delta)<.42?0:Math.sign(delta)
+ let a=false,b=false
+ if(s.orbit)a=s.orbitTime>.73&&!aHeld
+ else if(s.flying){a=y>.36;b=y<-.36}
+ else if(mode==='fight'){
+  b=!!m&&d<4
+  a=!!s.wave&&!s.wave.passed&&s.wave.warning<.06
+ }else if(mode==='kayak')a=true
+ else{
+  const settle=i>=0&&['bloom','lantern','circuit'].includes(quest)&&d<1.5&&Math.abs(y)<.44
+  const jump=p.ground||p.jumps===1&&p.vy<1&&y>.55
+  a=!(settle&&quest!=='bloom')&&(!jump||!aHeld)
+  if(i>=0&&!bHeld)b=quest==='flock'?d<2.8:settle&&p.ground&&quest!=='bloom'
+ }
+ // To clear a slalom gate we have to cross the plane, not just touch it.
+ const boat=mode==='kayak'&&i>=0
+ const aim=boat&&Math.abs(z)<2.5&&Math.abs(x)>1.8?0:boat&&Math.abs(z)<1?Math.sign(z)||-1:key(z)
+ return {x:key(x),z:aim,a,b}
+}
+
+export function itinerary(s){
+ const {quest}=s.level
+ const [a,b,c]=s.gems,red=s.bonus
+ return ({
+  bloom:[a,red,b,c],
+  kite:[a,b,red,c],
+  rescue:[s.bubbles[0],a,s.bubbles[1],red,b],
+  lantern:[a,b,red,c],
+  slalom:[a,b,red,c],
+  hoist:[a,red,b],
+  echo:[a,b,c,red],
+  flock:[a,b,red],
+  circuit:[a,b,red,c],
+  orbit:[a,red,b]
+ })[quest].concat(s.gate)
+}

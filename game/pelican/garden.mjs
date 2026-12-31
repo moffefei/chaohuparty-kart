@@ -145,17 +145,13 @@ function gardens(scene,id,state){
    updates.push(t=>{const f=(t*1.5+i/3)%1;o.position.y=a.y+.12+f*1.15;o.scale.setScalar(1-f*.67)})
   }
  }
- for(const g of [...state.gems,state.gate]){
-  if(state.flying||water){
-   for(const s of [-1,1]){
-    if(water){
-     cyl(floor,0xff4c29,g.x+2*s,.21,g.z,.173,.371,.63,10)
-     cyl(floor,0xffffff,g.x+2*s,.49,g.z,.18,.245,.19,10)
-    }else{
-     for(let i=0;i<g.y+1;i+=.56)orb(floor,0xa9faff,g.x,-.4+i,g.z,.045,.136,.045)
-    }
-   }
-  }
+ const gate=state.gate
+ if(water)for(const side of [-1,1]){
+  cyl(floor,0xff4c29,gate.x+2*side,.21,gate.z,.173,.371,.63,10)
+  cyl(floor,0xffffff,gate.x+2*side,.49,gate.z,.18,.245,.19,10)
+ }
+ if(state.flying){
+  for(let i=0;i<gate.y+1;i+=.56)orb(floor,0xa9faff,gate.x,-.4+i,gate.z,.045,.136,.045)
  }
  // Sky and glints are built locally and don't add network requests.
  if(![2,6,9].includes(id)){

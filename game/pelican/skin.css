@@ -38,10 +38,13 @@ header>*{border-radius:15px;background:#082650ed;box-shadow:0 3px 9px #09255633;
 #name{font-size:17px}
 #scores{margin-left:auto;font-size:17px;color:var(--sun);font-variant-numeric:tabular-nums}
 #lives{color:#ff8282;letter-spacing:.05em}
-#tip,#keys,#takeoff,#oxygen{position:absolute;color:#fff;max-width:calc(100vw - 28px);padding:9px 18px;pointer-events:none;font-weight:700;text-align:center;border-radius:16px;background:#06234ada;left:50%;transform:translateX(-50%);text-wrap:balance}
+#tip,#keys,#padKeys,#takeoff,#oxygen,#raceClock{position:absolute;color:#fff;max-width:calc(100vw - 28px);padding:9px 18px;pointer-events:none;font-weight:700;text-align:center;border-radius:16px;background:#06234ada;left:50%;transform:translateX(-50%);text-wrap:balance}
+.screen-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #tip{top:calc(var(--top) + 56px);font-size:16px;width:max-content}
 #tip:empty{display:none}
-#keys{bottom:var(--bottom);width:max-content;font-size:15px}
+#keys,#padKeys{bottom:var(--bottom);width:max-content;font-size:15px}
+#padKeys{display:none}
+#raceClock{font-variant-numeric:tabular-nums;color:var(--sun);top:calc(var(--top) + 57px);right:var(--side);left:auto;transform:none}
 #oxygen{top:calc(var(--top) + 56px);left:var(--side);transform:none;font-size:14px}
 meter{accent-color:cyan;vertical-align:middle;width:88px;height:16px}
 #compass{position:absolute;pointer-events:none;display:grid;justify-items:center;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px #07276788);will-change:transform}
@@ -70,7 +73,11 @@ h2{font-weight:900;font-size:clamp(24px,3.4vw,34px);line-height:1.24;margin:10px
 #levels button{justify-content:flex-start;text-align:left;padding:7px 10px;gap:7px;background:#133863;font-size:15px;line-height:1.25}
 #levels b{font-size:14px;color:#ffdb78}
 #levels .stamped{border-color:#ffce58}
-#levels .stamped::after{content:'印';margin-left:auto;color:#ffdc92;font-size:13px}
+#levels small{display:block;font-size:12px;margin-top:3px;color:#cae3ff;font-weight:550}
+#levels .stamped::after,#levels .gilded::after{margin-left:auto;color:#ffdc92;font-size:13px}
+#levels .stamped::after{content:'印'}
+#levels .gilded::after{content:'羽'}
+#levels .stamped.gilded::after{content:'羽印';writing-mode:vertical-rl;letter-spacing:2px}
 #album{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.7vw,12px);margin:18px 0}
 #album button{border:2px solid #ffead0;aspect-ratio:1;min-width:44px;padding:2px 5px;color:#fff4d7;border-radius:9px;background:#ba3734;line-height:1.05;display:block;font:900 clamp(16px,4.7vw,25px)/1.07 'Kaiti SC',KaiTi,serif;word-break:break-all;box-shadow:inset 0 0 0 2px #ba3734,inset 0 0 0 3px #ffebc3}
 #album button[aria-pressed=true]{outline:2px solid #ffdb79;outline-offset:2px}
@@ -84,6 +91,7 @@ h2{font-weight:900;font-size:clamp(24px,3.4vw,34px);line-height:1.24;margin:10px
  #tip{font-size:14px;padding:7px 12px}
 }
 @media(max-width:780px){
+ #raceClock{font-size:13px;padding:5px 8px;top:calc(var(--top) + 106px)}
  #number,#name,#scores{font-size:14px}
  #scores,#station{gap:5px;padding:0 9px}
  #oxygen{top:calc(var(--top) + 108px);padding:4px 9px}
@@ -121,6 +129,12 @@ h2{font-weight:900;font-size:clamp(24px,3.4vw,34px);line-height:1.24;margin:10px
  #progress{margin-top:14px}
 }
 @media(max-height:500px) and (orientation:landscape){
+ #sheet{padding-block:12px;max-height:92dvh}
+ #sheet h2{font-size:22px;margin:5px 0}
+ #sheet #copy p{line-height:1.4;font-size:14px;margin:6px 0}
+ #sheet #buttons{margin-top:8px}
+ #sheet #buttons .gold{min-height:44px}
+ #raceClock{font-size:13px;top:calc(var(--top) + 53px);padding:5px 8px}
  #sheet:has(#album){padding-block:14px}
  #sheet:has(#album) h2{margin:5px 0;font-size:22px}
  #sheet:has(#album) #copy p{min-height:0;font-size:14px;line-height:1.4}
@@ -145,8 +159,20 @@ h2{font-weight:900;font-size:clamp(24px,3.4vw,34px);line-height:1.24;margin:10px
  meter{display:block;width:58px}
 }
 @media(hover:hover){button:enabled:hover,.home:hover{filter:brightness(1.12)}}
+.using-pad #pad,.using-pad #keys{display:none}
+.using-pad #padKeys{display:block}
+.using-pad :is(button,a):focus{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #0062ff}
+.using-pad #sheet button{scroll-margin:8px}
+@media(max-width:480px){
+ #buttons button:not(.gold){flex:1 1 calc(50% - 5px)}
+ #levels .stamped::after,#levels .gilded::after{font-size:12px}
+}
 @media(max-width:375px){
  dialog{padding:16px}
+ #sheet:has(#levels){max-height:95dvh}
+ #sheet:has(#levels) h2{margin:6px 0}
+ #sheet:has(#levels) #copy p{margin:6px 0;line-height:1.4}
+ #sheet:has(#levels) #buttons{margin-top:9px}
  #levels{gap:5px}
  #levels button{font-size:13px;min-height:44px;padding:5px}
  #buttons{margin-top:15px}

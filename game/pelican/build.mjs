@@ -8,8 +8,9 @@ const read=name=>fs.readFileSync(join(here,name),'utf8')
 // Share the same pinned Three.js build as the kart, without importing the car
 // catalogue, photo collection or audio tracks into the adventure.
 export function buildPelican({three,core,logo,mark,license}){
- const program=['journey','rules','models','hero','heritage','future','garden','objects','controls','game']
-  .map(name=>read(name+'.mjs')).join('\n')
+ const program=['journey','quests','rules','models','hero','heritage','future','garden',
+  'lake-props','city-props','objects','controls','pad','game']
+  .map(name=>read(name+'.mjs').replace("import {prepareQuest} from './quests.mjs'","")).join('\n')
  const slots={program,skin:read('skin.css'),logo,mark,home:'drive.html',
   imports:JSON.stringify({imports:{three,'engine-core':core}})}
  const html=read('page.html').replace(/@@(\w+)@@/g,(_,key)=>slots[key])

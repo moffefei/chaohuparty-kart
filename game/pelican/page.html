@@ -31,10 +31,13 @@
    <div id="station"><small id="number"></small><strong id="name"></strong></div>
    <div id="scores"><b id="lives" aria-label="体力"></b><span id="count"></span></div>
   </header>
-  <div id="tip" aria-live="polite"></div>
+  <div id="tip"></div>
+  <div id="announce" class="screen-reader" role="status"></div>
+  <div id="raceClock" hidden></div>
   <div id="oxygen" hidden>氧气 <meter min="0" max="1" low=".25" optimum="1" value="1" aria-label="剩余氧气"></meter></div>
   <div id="compass" aria-hidden="true"><i></i><span></span></div>
   <div id="keys"></div>
+  <div id="padKeys"></div>
   <div id="pad">
     <button id="stick" aria-label="移动摇杆，也可按方向键或 WASD"><i></i></button>
     <button id="alt"></button>
