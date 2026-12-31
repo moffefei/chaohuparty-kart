@@ -32,8 +32,16 @@ function cityProps(parent,id,s){
   batch(hoop)
   const meter=group(root,0,0,.26),progress=arc(meter,2,false)
   const gift=group(root)
-  box(gift,red,0,-.06,0,1.17,.87,1.17)
-  box(gift,light,0,.37,0,1.26,.24,1.26)
+  slab(gift,red,0,.35,0,1.13,.84,1.13,.12)
+  slab(gift,light,0,.49,0,1.21,.24,1.21,.14)
+  for(let j=0;j<4;j++){
+   const face=group(gift)
+   face.rotation.y=j*pi/2
+   for(const s of sides){
+    box(face,0xffdda0,s*.308,-.083,.599,.135,.135,.035).rotation.z=pi/4
+    box(face,gold,s*.32,-.385,.594,.29,.049,.036)
+   }
+  }
   for(const j of [0,1]){
    const wrap=group(gift)
    wrap.rotation.y=j*pi/2
@@ -129,6 +137,13 @@ function cityProps(parent,id,s){
   const body=group(bird),legs=group(bird,0,.46,0),wings=[]
   const accent=i?0xff6233:0x159bd8
   cyl(nest,0x916034,0,.11,0,.83,.68,.2,10)
+  for(let j=0;j<9;j++){
+   const stem=group(nest)
+   stem.rotation.y=j*2.399
+   const leaf=mesh(stem,shape('nest-leaf',()=>new T.SphereGeometry(1,6,4)),j%2?0x72c341:0x239654,.82,.134,0)
+   leaf.scale.set(.422,.074,.184)
+   leaf.rotation.z=.29+.14*sin(j*2.3)
+  }
   for(let j=0;j<20;j++){
    const a=tau*j/20
    const twig=orb(nest,j%2?0xffc965:0xc58637,.74*sin(a),.21,.74*cos(a),.32,.108,.098)
@@ -195,7 +210,15 @@ function cityProps(parent,id,s){
   for(const side of sides){
    box(rotor,gold,side*.357,0,-.997,.27,.084,1.11).rotation.y=side*.77
   }
-  cyl(rotor,snow,0,.02,.02,.32,.32,.09)
+  cyl(rotor,ink,0,.02,.02,.41,.48,.11)
+  cyl(rotor,gold,0,.074,.02,.342,.375,.082)
+  cyl(rotor,snow,0,.123,.02,.229,.253,.051)
+  for(const side of sides){
+   for(let j=0;j<5;j++){
+    const az=side*(.79+j*.375)
+    box(rotor,cyan,1.32*sin(az),-.039,1.32*cos(az),.341,.045,.067).rotation.y=az
+   }
+  }
   batch(rotor)
   // Keep dark support and live traces separate so power can advance
   // between platforms without rebuilding the static geometry.
@@ -224,7 +247,17 @@ function cityProps(parent,id,s){
  if(id===9)for(const [i,g] of gems.entries()){
   const root=group(parent,g.x,g.y+1,g.z),planet=group(root)
   const tone=i?0x149eb8:0x9853dd,edge=i?0x6cfdee:0xff93db
-  mesh(planet,new T.SphereGeometry(1.12,28,16),tone)
+  const crust=new T.SphereGeometry(1.12,46,28)
+  const pos=crust.attributes.position,tint=new T.Color(),highlight=new T.Color(i?0x70faff:0xff7bd7),shade=[]
+  for(let j=0;j<pos.count;j++){
+   const x=pos.getX(j),y=pos.getY(j),z=pos.getZ(j)
+   const field=sin(4*x-8*y+2*z)*.4+cos(6*y+5*z)*.6
+   tint.set(tone).lerp(highlight,.24+.22*field)
+   tint.multiplyScalar(.76+.286*y+.17*field)
+   tint.toArray(shade,j*3)
+  }
+  crust.setAttribute('color',new T.Float32BufferAttribute(shade,3))
+  mesh(planet,crust,tone)
   if(i){
    // Ice world with a scalloped polar shelf and little crystal spires.
    mesh(planet,new T.SphereGeometry(1.131,28,6,0,tau,0,.73),snow)
@@ -233,7 +266,9 @@ function cityProps(parent,id,s){
     const spire=group(planet,.485*cos(a),.954,.485*sin(a))
     spire.rotation.z=-.39*cos(a)
     spire.rotation.x=.39*sin(a)
-    cyl(spire,j%2?cyan:snow,0,.166,0,.012,.153,.54,5)
+    cyl(spire,j%2?cyan:snow,0,.166,0,.098,.153,.41,5)
+    cyl(spire,0xc6fbff,0,.469,0,.003,.098,.203,5)
+    cyl(spire,0x19c7ed,.143,.109,0,.039,.111,.31,5).rotation.z=-.27
    }
    for(let j=0;j<8;j++){
     const a=j*tau/8
@@ -244,7 +279,9 @@ function cityProps(parent,id,s){
    for(let j=0;j<12;j++){
     const crater=group(planet),r=.14+.119*(1+sin(j*5))*.5
     crater.rotation.set(.96*sin(j*2.3),j*2.4,0,'YXZ')
-    ring(crater,edge,0,0,1.104,r,.043)
+    ring(crater,edge,0,0,1.104,r,.031)
+    orb(crater,0x4a258b,0,0,1.08,1.19*r,1.2*r,.041)
+    orb(crater,0xff95d6,.314,.223,1.038,.037,.032,.044)
     orb(crater,0x6831a6,0,0,1.105,r,.99*r,.036)
    }
   }

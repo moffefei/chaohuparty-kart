@@ -7,7 +7,13 @@ function objects(scene,id,state){
  const props=group(actors)
  const drawProps=(id<5?lakeProps:cityProps)(props,id,state)
  const seal=group(actors,bonus.x,bonus.y+1,bonus.z)
- box(seal,0xffc248,0,0,0,1.18,1.18,.21)
+ const jade=group(seal)
+ box(jade,0xffc248,0,0,0,1.18,1.18,.21)
+ box(jade,0x761811,0,0,-.096,1.02,1.02,.158)
+ ring(jade,0xffd777,0,.689,0,.148,.041)
+ for(let i=-2;i<=2;i++)bar(jade,0xe33016,[0,-.675,0],[i*.065,-1.046,0],.034)
+ orb(jade,0xffc735,0,-.683,0,.123,.147,.115)
+ batch(jade)
  sign(seal,'印',0,0,.12,1.05,1.05,'#be2939','#fff1c2')
  const exit=group(actors,gate.x,gate.y,gate.z)
  const beacon=group(exit,0,1.62,0)
@@ -33,46 +39,19 @@ function objects(scene,id,state){
   orb(cell,new T.MeshBasicMaterial({color:0xfff4a0}),0,0,0,.4,.4,.4)
   for(let j=0;j<3;j++)ring(cell,0xff9014,0,0,0,.57,.046).rotation.set(.76,j*2,0)
  }
- const threats3=threats.map(()=>{
-  const g=group(actors)
-  if(water){
-   for(let i=0;i<5;i++){
-    const o=ring(g,i%2?0xf2fafa:0x075198,0,.04+i*.043,0,.35+i*.26,.092)
-    o.rotation.set(1.57,0,.351*i)
-    o.scale.x=.82
-   }
-  }else if(fight){
-   orb(g,0x643fd4,0,.84,0,1,.89,.78)
-   orb(g,0x1c2352,0,.85,.46,.87,.57,.43)
-   for(const s of [-1,1]){
-    orb(g,0xffd65a,s*.31,.91,.856,.18,.27,.049).rotation.z=s*-.24
-    cyl(g,0xff7062,s*.64,1.59,0,.023,.265,.69,8).rotation.z=-s*.53
-    orb(g,0x683cc7,s*.82,.31,.22,.34,.32,.37)
-    orb(g,0xfa5873,s*1.04,.78,.162,.29,.38,.29)
-   }
-  }else{
-   mesh(g,new T.IcosahedronGeometry(.77,1),id===9?0x815f85:0xf85c42,0,.8,0)
-   ring(g,0xffbc28,0,.84,0,.79,.11).rotation.x=Math.PI/2
-   for(const s of [-1,1]){
-    orb(g,0x272649,s*.24,.89,.7,.092,.17,.091)
-    orb(g,0x352030,s*.24,1.11,.722,.231,.053,.076).rotation.z=.3*s
-   }
-  }
-  batch(g)
-  return g
- })
+ const threats3=threats.map((_,i)=>hazard(actors,id,i))
  actors.traverse(m=>{if(m.isMesh&&!m.material.map)m.castShadow=m.receiveShadow=true})
- const shade=new T.MeshBasicMaterial({color:0x182049,transparent:true,opacity:.26,depthWrite:false})
- const shadow=mesh(scene,new T.CircleGeometry(1,32),shade)
+ const shade=new T.MeshBasicMaterial({map:contactMap(),color:0x171638,transparent:true,opacity:.4,depthWrite:false})
+ const shadow=mesh(scene,new T.PlaneGeometry(2,2),shade)
  shadow.rotation.x=-Math.PI/2
  const wave=ring(scene,new T.MeshBasicMaterial({color:0x77ffff,transparent:true}),0,0,0,1,.05)
  wave.rotation.x=-Math.PI/2
  let at=-10,waveAt=-10
- const particles=[]
- for(let i=0;i<20;i++){
-  const o=mesh(scene,shape('spark',()=>new T.OctahedronGeometry(1)),new T.MeshBasicMaterial({color:0xffdd66}))
-  particles.push(o)
- }
+ const particles=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial(),20)
+ const spark=new T.Matrix4(),sparkColor=new T.Color()
+ particles.frustumCulled=false
+ particles.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ scene.add(particles)
  const origin=new T.Vector3()
  function effect(kind,obj){
   if(kind==='wave'){
@@ -81,26 +60,31 @@ function objects(scene,id,state){
   }
   if(!['get','bonus','win','hurt','hit','flap','air','paddle'].includes(kind))return
   at=state.time;origin.set(obj.x,obj.y+.94,obj.z)
-  particles.forEach((m,i)=>m.material.color.set(kind==='hurt'?0xff5644:['paddle','air'].includes(kind)?0x73ecff:i%2?0xfff4ab:0xffa800))
+  for(let i=0;i<particles.count;i++){
+   const color=kind==='hurt'?0xff5644:['paddle','air'].includes(kind)?0x73ecff:i%2?0xfff4ab:0xffa800
+   particles.setColorAt(i,sparkColor.set(color))
+  }
+  particles.instanceColor.needsUpdate=true
  }
  function draw(t,portrait,launch){
   const p=hero,clock=state.time
   const rising=launch>0,assembled=coreShip&&rising
   bird.root.visible=!assembled
   bird.root.position.set(p.x,p.y,p.z)
-  bird.root.rotation.y=portrait?Math.PI-.57+Math.sin(t*.65)*.15:p.yaw
+  bird.root.rotation.y=portrait?-.44+Math.sin(t*.65)*.085:p.yaw
   bird.root.scale.setScalar(p.inv>0?.94+.06*Math.cos(clock*22):1)
   bird.animate(t,p.speed,!p.ground&&!state.flying,p.action)
   const y=floorAt(level,p.x,p.z,p.y+.29)
-  shadow.position.set(p.x,Math.max(y,-1.5)+.065,p.z)
-  shadow.scale.set(.74,.59,1)
-  shade.opacity=.29/(1+.18*Math.max(0,p.y-y))
+  shadow.position.set(p.x,Math.max(y,-1.5)+.096,p.z)
+  shadow.scale.set(water?1.08:1.01,water?1.8:.88,1)
+  shade.opacity=.58/(1+.6*Math.max(0,p.y-y))
   shadow.visible=!assembled&&id!==9
   props.visible=!portrait
+  exit.visible=!portrait
   if(!portrait)drawProps(t)
   seal.visible=!bonus.got&&!portrait
   seal.rotation.y=Math.sin(t*2)*.75
-  seal.position.y=bonus.y+1+Math.sin(t*3)*.15
+  seal.position.y=bonus.y+1.25+Math.sin(t*3)*.15
   spinner.rotation.z=t*(state.ready?1:.13)
   glow.color.set(state.ready?0x51ff9f:0x6094b0)
   exitPlate.visible=state.ready&&!rising
@@ -118,24 +102,31 @@ function objects(scene,id,state){
    coreShip.root.rotation.y=-.73+Math.min(1,launch*3)*.73
    coreShip.root.rotation.x=lift*1.32
   }
-  for(const [i,g] of threats3.entries()){
+  for(const [i,model] of threats3.entries()){
+   const g=model.root
    const m=threats[i]
-   g.visible=m.hp>0
-   g.position.set(m.x,m.y+(water?0:.1+.14*Math.sin(t*5+i)),m.z)
-   g.rotation.y=water?t*3:Math.sin(t*3)*.49
+   g.visible=m.hp>0&&!portrait
+   if(!g.visible)continue
+   const elevation=clock?m.y:m.h??Math.max(0,floorAt(level,m.x,m.z))
+   g.position.set(m.x,elevation+(water?0:.1+.14*Math.sin(t*5+i)),m.z)
+   model.move(t)
    g.scale.setScalar(m.hit>0?.72:1)
   }
   const waveTime=clamp((clock-waveAt)/.39,0,1)
   wave.visible=fight&&waveTime<1
   wave.scale.setScalar(.4+4*waveTime)
   wave.material.opacity=1-waveTime
-  for(const [i,o] of particles.entries()){
-   const age=clock-at
-   o.visible=age<.66
-   if(!o.visible)continue
-   const r=age*(2+i%4)
-   o.position.set(origin.x+Math.cos(i*2.4)*r,origin.y+age*(4+i%5)-age*age*10,origin.z+Math.sin(i*2.4)*r)
-   o.scale.setScalar((.66-age)*.23)
+  const age=clock-at
+  particles.visible=age<.66&&!reduced.matches
+  if(particles.visible){
+   const size=(.66-age)*.23
+   for(let i=0;i<particles.count;i++){
+    const r=age*(2+i%4)
+    spark.makeScale(size,size,size)
+    spark.setPosition(origin.x+Math.cos(i*2.4)*r,origin.y+age*(4+i%5)-age*age*10,origin.z+Math.sin(i*2.4)*r)
+    particles.setMatrixAt(i,spark)
+   }
+   particles.instanceMatrix.needsUpdate=true
   }
  }
  return {draw,effect}

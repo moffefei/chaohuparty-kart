@@ -31,6 +31,7 @@ function cover(){
  text($('progress'),!canSave?'本次旅程仅在当前页面保留':journal.won===10?'十站已通关  ·  珍藏印章 '+stampCount()+' / 10':
    '第 '+number(journal.won)+' 站  ·  '+chapters[journal.won].name+(journal.won?'　已通关 '+journal.won+' / 10':'　全程 10 站'))
  resize()
+ if(reduced.matches&&frame)draw(0)
 }
 function begin(i){
  unlock()
@@ -136,7 +137,9 @@ function resize(){
  renderer.setSize(w,h,false)
  view.clearViewOffset()
  view.aspect=w/h
- if(phase==='cover'){
+ const onTitle=phase==='cover'||phase==='dialog'&&!$('cover').hidden
+ view.near=onTitle?2.8:.12
+ if(onTitle){
   const portrait=w<=h
   view.fov=portrait?48:41
   view.setViewOffset(w,h,portrait?0:-.204*w,portrait?.161*h:0,w,h)
@@ -151,8 +154,8 @@ function draw(dt){
  elements.draw(t,title,launch)
  if(title){
   const d=portrait?7.15:5.04
-  view.position.set(0,1.4+d*.175,p.z+d)
-  view.lookAt(0,1.04,p.z)
+  view.position.set(0,1.61+d*.057,p.z-d)
+  view.lookAt(0,1.12,p.z)
  }else{
   const focus=simulation.flying?p.y*.55:Math.max(p.y,-.2)
   viewY+=(focus-viewY)*(1-Math.exp(-dt*7))
@@ -187,7 +190,7 @@ function animate(now){
    journal.won=Math.max(journal.won,9);save();begin(9)
   }
  }else if(phase==='cover')clock+=dt
- if(phase!=='dialog'||frame===0)draw(dt)
+ if(phase!=='dialog'&&(phase!=='cover'||!reduced.matches))draw(dt)
  frame=requestAnimationFrame(animate)
 }
 function trouble(){

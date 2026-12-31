@@ -15,6 +15,16 @@ def check(browser, tmp, evidence):
     pilot = (ROOT/'game/pelican/pilot.mjs').read_text()
     body = body.replace('function animate(now){', pilot + '''
     let trip,route
+    window.checkModels=()=>{
+      const checked=new Set()
+      scene.traverse(m=>{
+        if(!m.geometry||checked.has(m.geometry))return
+        checked.add(m.geometry)
+        for(const a of Object.values(m.geometry.attributes))
+          if(!a.array.every(Number.isFinite))throw Error('Non-finite geometry in stage '+(index+1))
+      })
+      return checked.size
+    }
     window.tickPilot=()=>{
       const s=simulation
       if(trip!==s){trip=s;route=itinerary(s)}
@@ -36,6 +46,7 @@ def check(browser, tmp, evidence):
     page=context.new_page()
     errors=[]
     page.on('pageerror',lambda err:errors.append(str(err)[:150]))
+    page.on('console',lambda msg:errors.append(msg.text[:300]) if msg.type=='error' else None)
     page.set_default_timeout(22000)
     page.goto(file.as_uri())
     page.wait_for_selector('#start:visible')
@@ -66,6 +77,7 @@ def check(browser, tmp, evidence):
             page.screenshot(path=evidence/(name+'.jpg'),type='jpeg',quality=87)
     for n in range(10):
         page.wait_for_function("n=>readAdventure()[0]===n&&readAdventure()[1]==='run'",arg=n)
+        assert page.evaluate('checkModels()')>0
         snap(f'stage-{n+1}')
         page.evaluate('window.pilot=true')
         try:

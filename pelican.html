@@ -770,13 +770,20 @@ function ring(parent,color,x,y,z,r,tube){
 // smooth normals and don't need one draw per petal or roof tile.
 function batch(parent){
  const parts=[]
- let total=0
+ let total=0,orderCount=0
  parent.updateWorldMatrix(true,true)
- parent.traverse(m=>{if(m.isMesh){parts.push(m);total+=m.geometry.attributes.position.count}})
+ parent.traverse(m=>{
+  if(!m.isMesh)return
+  parts.push(m)
+  const count=m.geometry.attributes.position.count
+  total+=count
+  orderCount+=m.geometry.index?.count??count
+ })
  if(!parts.length)return
- const v=new Float32Array(total*3),n=new Float32Array(total*3),c=new Float32Array(total*3),ix=[]
+ const v=new Float32Array(total*3),n=new Float32Array(total*3),c=new Float32Array(total*3)
+ const ix=total>65535?new Uint32Array(orderCount):new Uint16Array(orderCount)
  const inverse=parent.matrixWorld.clone().invert(),local=new T.Matrix4(),normal=new T.Matrix3(),a=new T.Vector3()
- let base=0
+ let base=0,cursor=0
  for(const m of parts){
   local.multiplyMatrices(inverse,m.matrixWorld)
   normal.getNormalMatrix(local)
@@ -790,10 +797,13 @@ function batch(parent){
    if(color)a.fromBufferAttribute(color,i).toArray(c,j)
    else m.material.color.toArray(c,j)
   }
-  const reverse=local.determinant()<0,orders=reverse?[0,2,1]:[0,1,2]
+  const reverse=local.determinant()<0
   const indices=g.index?.array
-  for(let j=0;j<(indices?.length??position.count);j+=3){
-   for(const k of orders)ix.push(base+(indices?indices[j+k]:j+k))
+  const last=indices?.length??position.count
+  for(let j=0;j<last;j+=3){
+   ix[cursor++]=base+(indices?indices[j]:j)
+   ix[cursor++]=base+(indices?indices[j+(reverse?2:1)]:j+(reverse?2:1))
+   ix[cursor++]=base+(indices?indices[j+(reverse?1:2)]:j+(reverse?1:2))
   }
   base+=position.count
  }
@@ -801,7 +811,7 @@ function batch(parent){
  g.setAttribute('position',new T.BufferAttribute(v,3))
  g.setAttribute('normal',new T.BufferAttribute(n,3))
  g.setAttribute('color',new T.BufferAttribute(c,3))
- g.setIndex(ix)
+ g.setIndex(new T.BufferAttribute(ix,1))
  parent.clear()
  return mesh(parent,g,paint)
 }
@@ -822,6 +832,7 @@ function sign(parent,text,x,y,z,w,h,bg,fg){
 function clearScene(scene){
  const geometries=new Set(),materials=new Set()
  scene.traverse(m=>{
+  if(m.isInstancedMesh)m.dispose()
   if(m.geometry)geometries.add(m.geometry)
   if(m.material)materials.add(m.material)
   m.shadow?.dispose()
@@ -859,24 +870,33 @@ function feather(parent){
  return g
 }
 
-// 阿鹕 faces -Z. Dynamic joints stay separate from their baked toy shells.
+// 阿鹕 faces -Z. Only animated joints and surfaces of different finishes
+// stay separate. All other details are baked into the local articulated part.
 export function makeHero(mode){
- const root=new T.Group(), rig=group(root), bird=group(rig), chest=group(bird)
- const head=group(bird,0,.71,-.12), face=group(head), eyes=group(head)
- const swim=mode==='swim', plane=mode==='plane', ship=mode==='ship', boat=mode==='kayak'
- const pilot=plane||ship, seated=pilot||boat, fight=mode==='fight'
- const white=0xfffcf0,cream=0xffe9c3,ink=0x142646,blue=0x1250df,sky=0x1acafb
- const red=0xf34328,gold=0xffba17,peach=0xff8852,orange=0xff7d09,glow=0x93fff9
- const sides=[-1,1], feet=[], wings=[], rotors=[], jets=[]
- const scarf=group(bird,.18,.29,.29), hull=group(rig)
+ const root=new T.Group(),rig=group(root),bird=group(rig),chest=group(bird)
+ const head=group(bird,0,.71,-.12),face=group(head),eyes=group(head),helmet=group(head)
+ const swim=mode==='swim',plane=mode==='plane',ship=mode==='ship',boat=mode==='kayak'
+ const pilot=plane||ship,seated=pilot||boat,fight=mode==='fight',mask=swim||ship
+ const white=0xfffcf0,cream=0xffecce,ink=0x142646,blue=0x0758da,sky=0x1acafb
+ const red=0xf33320,gold=0xffb723,orange=0xff8114,glow=0x91fbff,silver=0xbcd8eb
+ const sides=[-1,1],feet=[],wings=[],rotors=[],jets=[]
+ const scarf=group(bird,.18,.29,.29),hull=group(rig)
  const spin=Math.PI*2
- // Cross sections along the bill, the kayak and the rocket fairings.
- function shell(parent,color,sections){
-  const p=[],idx=[],n=16,g=new T.BufferGeometry()
-  sections.forEach(([z,y,rx,ry],k)=>{
+ const enamel=new T.MeshStandardMaterial({vertexColors:true,roughness:.31,metalness:.065})
+ const glass=new T.MeshStandardMaterial({vertexColors:true,roughness:.17,metalness:.1})
+ const glossy=(part,material=enamel)=>{batch(part).material=material}
+ // Elliptical lofts. Each ring has its own height, centre, two radii and
+ // optional colour. This allows curved profiles with painted shaded seams.
+ function shell(parent,color,sections,axis='z',n=20){
+  const p=[],idx=[],colors=[],g=new T.BufferGeometry(),tint=new T.Color()
+  sections.forEach(([along,offset,r,v,c=color],k)=>{
+   tint.setHex(c)
    for(let j=0;j<n;j++){
-    const a=j*spin/n
-    p.push(rx*Math.cos(a),y+ry*Math.sin(a),z)
+    const a=j*spin/n,u=r*Math.cos(a),h=offset+v*Math.sin(a)
+    if(axis==='z')p.push(u,h,along)
+    else if(axis==='y')p.push(u,along,-h)
+    else p.push(along,h,-u)
+    colors.push(tint.r,tint.g,tint.b)
     if(k){
      const i=(k-1)*n+j,l=(k-1)*n+(j+1)%n
      idx.push(i,l,i+n,l,l+n,i+n)
@@ -884,9 +904,19 @@ export function makeHero(mode){
    }
   })
   g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   g.setIndex(idx)
   g.computeVertexNormals()
   return mesh(parent,g,color)
+ }
+ function smooth(parent,color,x,y,z,rx,ry,rz){
+  const m=mesh(parent,shape('hero-satin',()=>new T.SphereGeometry(1,20,12)),color,x,y,z)
+  m.scale.set(rx,ry,rz)
+  return m
+ }
+ function tube(parent,color,points,r,segments=14){
+  const curve=new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a)))
+  return mesh(parent,new T.TubeGeometry(curve,segments,r,6,false),color)
  }
  function hoop(parent,color,x,y,z,r,w){
   const obj=ring(parent,color,x,y,z,r,w)
@@ -896,20 +926,35 @@ export function makeHero(mode){
  function plume(parent,color,from,to,r){
   const a=new T.Vector3(...from),b=new T.Vector3(...to),d=b.clone().sub(a)
   const center=a.lerp(b,.5),feather=orb(parent,color,...center.toArray(),r,r+d.length()/2,r)
-  feather.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())
+  feather.quaternion.setFromUnitVectors(upVector,d.normalize())
+  return feather
  }
- orb(chest,white,0,-.05,0,.451,.507,.42)
- orb(chest,white,0,.27,-.05,.296,.4,.287)
+ // Pear-shaped chest, short folded tail and a compass on a hemmed neckerchief.
+ shell(chest,white,[[-.561,0,0,0,0xb0c7de],[-.516,.008,.221,.192,0xc6deec],
+  [-.395,.015,.36,.321,0xffecd2],[-.203,.007,.451,.417],[-.031,.016,.462,.435],
+  [.112,.044,.424,.39],[.24,.056,.334,.327,0xffe3ba],[.405,.062,.244,.263],[.52,.03,0,0]],'y',28)
  for(let i=-2;i<=2;i++)plume(chest,i%2?cream:white,
-  [i*.065,-.23,.2],[i*.123,-.16,.69-.052*Math.abs(i)],.096)
- // A double-layer scarf with two trailing ends that stream behind the pilot.
- for(let i=0;i<2;i++)orb(chest,i?red:0xcc2c1f,0,.258+i*.087,-.041,.409,.131,.382).rotation.z=.11
- orb(chest,red,.186,.31,.263,.164,.154,.142)
+  [i*.065,-.297,.2],[i*.123,-.307,.655-.052*Math.abs(i)],.096)
+ const neck=group(chest,0,.249,-.059)
+ neck.rotation.z=.125
+ shell(neck,red,[[-.123,0,0,0],[-.101,0,.337,.323,0x8f1525],[-.065,0,.426,.385,0xc71c26],
+  [.023,0,.449,.401],[.084,.007,.426,.392,0xff5330],[.12,0,.404,.353],[.151,0,0,0]],'y',28)
+ hoop(neck,0xff793c,0,-.041,0,.431,.014).scale.y=.904
+ hoop(neck,0xcc1621,0,.056,0,.437,.016).scale.y=.912
+ const badge=group(neck,-.082,-.057,-.379)
+ badge.rotation.set(-.28,.165,-.34)
+ smooth(badge,0x9b3826,0,0,.003,.111,.111,.046)
+ ring(badge,gold,0,0,-.034,.086,.016)
+ orb(badge,ink,0,0,-.029,.084,.084,.018)
+ for(const side of sides)cyl(badge,side<0?white:gold,0,side*.033,-.056,.002,.029,.068,4).rotation.z=side<0?Math.PI:0
+ smooth(chest,red,.186,.31,.263,.164,.154,.142)
  for(const s of sides){
-  const length=s<0?.77:.52,tail=group(scarf)
+  const tail=group(scarf)
   tail.rotation.set(.14+s*.12,s*.24,.13)
-  orb(tail,red,0,0,length*.48,.122,.061,length*.64)
-  orb(tail,gold,0,0,length*.85,.109,.054,.043)
+  tail.scale.z=s<0?1:.73
+  shell(tail,red,[[0,0,0,0],[.09,0,.115,.067],[.3,.024,.094,.041],[.51,-.012,.126,.04,0xff5a23],
+   [.609,-.01,.134,.036],[.62,-.006,.135,.035,gold],[.662,.004,.137,.036,gold],
+   [.677,.008,.137,.036],[.778,.05,.129,.029],[.811,.062,0,0]],'z',10)
  }
  if(swim){
   for(const s of sides){
@@ -918,162 +963,286 @@ export function makeHero(mode){
    for(const h of sides){
     orb(chest,gold,x,h*.29-.02,.415,.132,.131,.132)
     cyl(chest,ink,x,h*.162-.02,.415,.14,.14,.068)
+    hoop(chest,silver,x,h*.167-.02,.415,.138,.01)
    }
    cyl(chest,sky,x,.402,.415,.061,.061,.097)
+   tube(chest,ink,[[x,.396,.42],[s*.345,.45,.313],[s*.426,.327,0],[s*.301,.422,-.298]],.033)
   }
  }else if(!seated){
-  const bag=group(chest,-.07,-.065,.375)
+  const bag=group(chest,-.055,-.073,.399)
   bag.rotation.z=.127
-  orb(bag,ink,0,0,0,.357,.31,.166)
-  orb(bag,blue,0,.01,.028,.328,.291,.163)
-  orb(bag,sky,0,.087,.101,.306,.144,.11)
-  box(bag,gold,0,-.025,.201,.131,.145,.04)
-  for(const s of sides)box(bag,cream,.194*s,.046,.194,.079,.041,.022)
+  smooth(bag,ink,0,0,0,.366,.318,.174)
+  smooth(bag,blue,0,.007,.03,.343,.298,.176)
+  smooth(bag,sky,0,.102,.106,.323,.165,.122)
+  smooth(bag,ink,0,-.021,.201,.089,.094,.024)
+  ring(bag,gold,0,-.017,.225,.075,.018)
+  orb(bag,glow,0,-.017,.229,.046,.046,.012)
+  for(const s of sides){
+   tube(bag,0x7c381b,[[s*.199,.201,.155],[s*.194,.058,.209],[s*.181,-.115,.173]],.025)
+   box(bag,gold,s*.194,.046,.22,.078,.047,.024)
+  }
  }
- // White cheek tufts, a flexible peach-coloured pouch and a hooked upper bill.
- orb(face,white,0,0,0,.518,.49,.504)
- shell(face,peach,[[-1.114,-.153,0,0],[-1.012,-.206,.116,.076],
-  [-.831,-.275,.209,.157],[-.623,-.281,.243,.183],[-.404,-.193,.26,.158],[-.248,-.129,0,0]])
- shell(face,0x942d19,[[-1.109,-.129,0,0],[-1.001,-.134,.134,.022],
-  [-.68,-.097,.239,.041],[-.475,-.066,.255,.052],[-.235,-.062,0,0]])
- shell(face,orange,[[-1.17,-.188,0,0],[-1.12,-.122,.078,.063],[-.946,-.086,.162,.067],
-  [-.71,-.048,.236,.073],[-.462,-.031,.273,.097],[-.322,.02,0,0]])
- const cap=group(face,0,.198,.018)
- cap.rotation.x=.106
- orb(cap,ink,0,.038,0,.555,.236,.536)
- orb(cap,blue,0,.09,0,.564,.267,.553)
- orb(cap,blue,0,.067,-.25,.428,.07,.306)
- // Wrap the central yellow racing stripe over the helmet.
- const points=[]
- for(let i=0;i<=16;i++){
-  const a=-1.47+i*.195
-  points.push(new T.Vector3(0,.09+.25*Math.cos(a),.535*Math.sin(a)))
+ // Fuller cheeks and shaded underside where the chin meets the scarf.
+ shell(face,white,[[-.467,.017,0,0,0xde8451],[-.407,.015,.279,.254,0xffd9ad],
+  [-.314,.023,.41,.361,cream],[-.192,.017,.51,.449],[-.06,.008,.544,.496],
+  [.068,.003,.53,.49],[.193,.003,.484,.453],[.301,0,.395,.364,0xd3dedf],[.435,0,0,0]],'y',36)
+ // Throat pouch, narrow smile and hooked mandible with an amber ridge.
+ shell(face,0xff8843,[[-1.139,-.169,0,0],[-1.053,-.191,.106,.059],
+  [-.943,-.233,.177,.113],[-.819,-.272,.221,.165,0xff9058],[-.68,-.271,.261,.193,0xffad77],
+  [-.564,-.224,.277,.199,0xff9955],[-.425,-.153,.278,.159],[-.243,-.097,0,0]],'z',26)
+ shell(face,0x862120,[[-1.142,-.14,0,0],[-.994,-.132,.163,.022],[-.75,-.095,.251,.064],
+  [-.584,-.077,.282,.074],[-.455,-.036,.288,.079],[-.318,-.039,0,0]])
+ const bill=group(head)
+ shell(bill,orange,[[-1.183,-.192,0,0,0xdd4211],[-1.166,-.153,.052,.047,0xec570e],
+  [-1.115,-.12,.099,.051],[-1.038,-.095,.144,.059],[-.928,-.072,.186,.064,0xff9410],
+  [-.717,-.041,.246,.072,0xff9c14],[-.537,-.024,.283,.09,0xffad1a],
+  [-.416,.003,.297,.094],[-.3,.013,0,0]],'z',32)
+ for(const s of sides){
+  tube(bill,0xffbf36,[[s*.273,-.031,-.471],[s*.243,-.056,-.712],[s*.166,-.081,-.952],[s*.085,-.125,-1.116]],.011)
+  smooth(bill,0xa43f0e,s*.112,.054,-.545,.019,.011,.044).rotation.x=-.082
  }
- mesh(cap,new T.TubeGeometry(new T.CatmullRomCurve3(points),24,.053,8,false),gold)
- const mask=swim||ship
+ glossy(bill)
+ const cap=group(helmet,0,.209,.015)
+ cap.rotation.x=.09
+ shell(cap,blue,[[-.079,0,0,0],[-.071,.009,.518,.514,ink],[-.045,0,.567,.55,ink],
+  [.024,0,.574,.559,0x163e86],[.035,0,.576,.562],[.11,0,.569,.551],
+  [.205,0,.53,.513],[.286,0,.449,.434,0x1062e5],[.351,0,.33,.322,0x2876ef],
+  [.393,0,.181,.18,0x2b82ff],[.409,0,0,0,0x2b82ff]],'y',40)
+ const welt=(y,r,w,c)=>hoop(cap,c,0,y,0,r,w).scale.y=.976
+ welt(-.026,.565,.018,0x052752)
+ welt(.01,.572,.011,gold)
+ welt(.128,.562,.012,0x1245ae)
+ // Three curved stripes run all the way from the goggles to the backpack.
+ for(const x of [0,-.089,.089]){
+  const path=[]
+  for(let i=0;i<=24;i++){
+   const a=-1.762+i*.1468
+   path.push([x,.086+.318*Math.cos(a),.56*Math.sin(a)])
+  }
+  tube(cap,x?white:gold,path,x?.012:.053,28)
+ }
+ const glasses=group(head)
  for(const s of sides){
   for(let i=0;i<3;i++)plume(face,i===1?cream:white,[s*.188,.015,.211],
    [s*(.256+i*.052),-.164+i*.085,.603-i*.066],.078)
-  orb(face,0xff956e,.361*s,-.119,-.324,.082,.045,.035).rotation.y=-s*.64
-  orb(face,0xc44915,s*.101,.045,-.562,.021,.012,.043).rotation.x=.151
-  bar(face,ink,[s*.476,.275,-.083],[s*.513,-.062,-.04],.036)
-  orb(face,ink,s*.512,.043,-.032,.064,.137,.128)
-  orb(face,gold,s*.554,.043,-.032,.052,.102,.093)
-  orb(face,white,s*.59,.043,-.032,.031,.056,.055)
-  const eye=group(eyes,s*.263,.011,-.409)
-  eye.rotation.y=-s*.41
-  orb(eye,white,0,0,0,.138,.154,.066)
-  orb(eye,0x07172c,-s*.012,.002,-.034,.095,.118,.067)
-  orb(eye,0xffffff,.016,.05,-.093,.033,.036,.018)
-  orb(eye,sky,-.032,-.049,-.091,.017,.016,.012)
-  const lens=group(face,s*(mask?.27:.197),mask?.018:.333,mask?-.432:-.531)
-  lens.rotation.set(mask?0:.32,s*-.37,0)
-  const r=mask?.16:.146
-  ring(lens,ink,0,0,0,r,.047)
-  ring(lens,sky,0,0,-.034,r,.028)
+  const cheek=group(face,s*.394,-.114,-.323)
+  cheek.rotation.y=-s*.737
+  smooth(cheek,0xff8f72,0,0,0,.083,.045,.029)
+  for(let i=0;i<2;i++)orb(cheek,0xffc88e,.026-i*.038,.006,-.027,.012,.01,.007)
+  const ear=group(helmet,.515*s,.079,-.026)
+  ear.rotation.y=-s*Math.PI/2
+  smooth(ear,ink,0,0,0,.145,.167,.068)
+  ring(ear,gold,0,0,-.042,.109,.015)
+  orb(ear,blue,0,0,-.055,.099,.099,.027)
+  orb(ear,white,0,0,-.083,.042,.042,.012)
+  tube(helmet,ink,[[s*.539,.078,-.025],[s*.577,.255,-.058],[s*.501,.311,-.298],[s*.344,.339,-.452]],.044)
+  tube(helmet,sky,[[s*.592,.196,-.043],[s*.614,.26,-.071],[s*.54,.311,-.314],[s*.368,.34,-.482]],.012)
+  const eye=group(eyes,s*.294,.021,-.411)
+  eye.rotation.y=-s*.445
+  smooth(eye,white,0,0,0,.135,.156,.067)
+  smooth(eye,0x251934,-s*.008,.004,-.037,.104,.127,.064)
+  smooth(eye,0x5a3530,-s*.007,-.031,-.047,.096,.088,.057)
+  smooth(eye,0x121325,-s*.009,.019,-.058,.089,.102,.054)
+  smooth(eye,white,.033,.057,-.106,.034,.038,.012)
+  orb(eye,glow,-.037,-.042,-.101,.016,.016,.009)
+  const lens=group(glasses,s*(mask?.283:.214),mask?.033:.353,mask?-.45:-.506)
+  lens.rotation.set(mask?0:.256,-s*.384,0)
+  const r=mask?.166:.155
+  ring(lens,ink,0,0,0,r,.045)
+  ring(lens,gold,0,0,-.029,r+.015,.013)
+  ring(lens,0x119ddd,0,0,-.044,r-.001,.02)
+  ring(lens,0xa2ffff,0,0,-.059,r-.012,.006)
   if(!mask){
-   orb(lens,0x0485db,0,0,0,r,.146,.045)
-   plume(lens,glow,[-.073,.01,-.044],[.012,.092,-.044],.018)
+   const glassShell=shell(lens,0x086fc4,[[-.15,0,0,0,0x95faff],[-.129,0,.082,.016,0x38e4ff],
+    [-.064,0,.134,.04,0x12aee0],[-.018,0,.144,.048,0x146cb3],
+    [.046,0,.139,.043,0x072453],[.104,0,.108,.034,0x114594],[.148,0,0,0,0x37aeef]],'y',20)
+   glassShell.position.z=-.048
+   tube(lens,0xefffff,[[.086,.025,-.081],[.066,.06,-.083],[.042,.077,-.082],[.008,.089,-.077]],.012,8)
+   orb(lens,0xffffff,-.022,.092,-.078,.017,.013,.012)
+   tube(lens,glow,[[-.107,-.041,-.072],[-.092,-.067,-.074],[-.071,-.087,-.072]],.006,6)
   }
+ }
+ if(mask)bar(glasses,sky,[-.112,.049,-.553],[.112,.049,-.553],.036)
+ else bar(glasses,gold,[-.096,.354,-.538],[.096,.354,-.538],.034)
+ glossy(eyes,glass);glossy(glasses,glass);glossy(helmet)
+ for(const part of [chest,scarf,face])batch(part)
+ for(const s of sides){
   if(!seated){
    const hip=group(bird,s*.208,-.331,.025),shin=group(hip)
-   orb(shin,cream,0,-.055,0,.137,.164,.136)
+   smooth(shin,cream,0,-.055,0,.137,.164,.136)
    cyl(shin,orange,0,-.234,0,.066,.077,.267)
+   for(let j=0;j<2;j++)hoop(shin,0xe66912,0,-.257-j*.044,0,.07,.007)
    const foot=group(hip,0,-.356,0)
    feet.push({hip,foot,s})
-   orb(foot,orange,0,0,-.103,.169,.074,.231)
-   for(let j=-1;j<=1;j++)plume(foot,orange,[0,0,-.08],[j*.137,-.004,-.31+.051*Math.abs(j)],.062)
-   if(swim)orb(foot,sky,0,-.021,-.273,.227,.048,.37)
+   shell(foot,orange,[[-.301,-.034,0,0],[-.285,-.024,.138,.023],
+    [-.205,-.011,.173,.047],[-.108,.001,.149,.064],[-.026,.015,.093,.079],[.101,.007,0,0]])
+   for(let j=-1;j<2;j++){
+    plume(foot,0xff9221,[0,.008,-.072],[j*.149,-.016,-.334+.057*Math.abs(j)],.052)
+    orb(foot,0xffb335,j*.151,-.026,-.36+.058*Math.abs(j),.039,.031,.039)
+   }
+   if(swim){
+    orb(foot,sky,0,-.021,-.273,.227,.048,.37)
+    for(let j=-1;j<=1;j++)plume(foot,blue,[j*.117,.017,-.537],[j*.093,.017,-.333],.016)
+   }
    batch(shin)
    batch(foot)
   }
-  // Spread the secondary feathers in flight. Fold them back towards the tail on foot.
+  // Individual curved flight feathers pivot with the wrist and partly
+  // overlap the shorter coverts. Keep a blue line under the ivory vane.
   const shoulder=group(bird,s*.35,.156,.012)
   const upper=group(shoulder),tip=group(shoulder,s*.44,0,.025)
-  orb(upper,white,.227*s,0,.028,.336,.149,.266)
-  for(let i=0;i<4;i++)plume(upper,i%2?white:cream,
-   [s*(.093+i*.105),0,.071],[s*(.138+i*.115),-.034,.362-i*.018],.09)
-  for(let i=0;!seated&&i<5;i++){
-   const z=-.136+.109*i
-   plume(tip,ink,[.183*s,0,z],[s*(.809-i*.097),0,z+.128],.087)
-   plume(tip,white,[0,.016,z],[s*(.5-i*.071),.035,z+.092],.09)
+  const flight=group(tip),coverts=group(upper)
+  flight.scale.x=coverts.scale.x=s
+  smooth(coverts,white,.227,0,.028,.324,.142,.26)
+  for(let i=0;i<5;i++){
+   const feather=shell(coverts,i%2?0xfff8e6:white,[[0,-.03,0,0],
+    [.08,0,.1,.065],[.222,.021,.089,.073],[.32,.023,.055,.039],[.35,.018,0,0]],'z',10)
+   feather.position.set(.069+i*.092,.049-i*.004,.003-i*.011)
+   feather.rotation.y=.038*i+.05
+  }
+  if(!seated)for(let i=0;i<6;i++){
+   const feather=shell(flight,0x193353,[[0,0,0,0],[.15,.012,.095,.074,0x849abb],
+    [.32,.009,.091,.069,white],[.51,.004,.088,.064,white],[.545,0,.087,.061,0x16355d],
+    [.729,.014,.066,.044],[.835,.027,.043,.021,0x2f4b6e],[.883,.042,0,0]],'x',10)
+   feather.position.set(.002,.011,-.15+.084*i)
+   feather.rotation.y=-.035-i*.08
+   feather.scale.x=1-.091*i
   }
   batch(upper)
   if(!seated)batch(tip)
   wings.push({s,shoulder,tip,axis:new T.Vector3(s,0,0),grip:new T.Vector3()})
  }
- if(mask)bar(face,sky,[-.112,.039,-.517],[.112,.039,-.517],.036)
- else bar(face,ink,[-.097,.334,-.558],[.097,.334,-.558],.035)
- for(const part of [chest,scarf,face,eyes])batch(part)
  let paddle
  if(boat){
-  shell(hull,red,[[-1.94,.39,0,0],[-1.64,.26,.285,.158],[-1,.203,.515,.252],
-   [-.24,.174,.632,.268],[.49,.181,.626,.257],[1.28,.219,.461,.21],[1.81,.317,0,0]])
-  shell(hull,gold,[[-1.94,.403,0,0],[-1.261,.373,.427,.134],[0,.343,.645,.164],
-   [.904,.357,.573,.162],[1.81,.339,0,0]])
-  orb(hull,ink,0,.451,.076,.497,.113,.864)
+  // A rising bow, narrow chine, laced deck, spray skirt and rear cargo.
+  shell(hull,red,[[-1.946,.37,0,0],[-1.851,.306,.117,.088],[-1.62,.252,.297,.162],
+   [-1,.195,.514,.259],[-.24,.175,.633,.268],[.49,.181,.628,.267],[1.28,.219,.461,.218],[1.743,.304,.172,.082],[1.825,.329,0,0]],'z',28)
+  shell(hull,gold,[[-1.968,.403,0,0],[-1.812,.401,.166,.057],[-1.314,.364,.436,.117],
+   [-.71,.355,.56,.133],[0,.34,.642,.167],[.89,.355,.566,.13],[1.54,.37,.323,.121],[1.824,.339,0,0]])
+  smooth(hull,ink,0,.451,.076,.497,.113,.864)
+  hoop(hull,0x9d331d,0,.434,.075,.484,.039).scale.y=1.77
+  hoop(hull,ink,0,.493,.075,.473,.045).scale.y=1.77
   for(const s of sides){
-   bar(hull,ink,[s*.206,.525,-1.093],[-s*.144,.493,-1.453],.026)
-   orb(hull,blue,s*.176,.465,1.066,.15,.129,.334)
+   const path=[[-1.85,.347,.122],[-1.64,.292,.301],[-.88,.279,.541],[-.182,.274,.639],[.395,.282,.632],[1.12,.295,.508],[1.717,.316,.211],[1.8,.329,.09]]
+   tube(hull,white,path.map(([z,y,x])=>[x*s,y,z]),.036,26)
+   tube(hull,ink,path.map(([z,y,x])=>[x*s,y-.041,z]),.022,26)
+   for(const [z,r] of [[-.901,.25],[-1.131,.224],[-1.393,.159]]){
+    bar(hull,ink,[s*r,.493,z],[-s*(r-.05),.49,z-.218],.018)
+    orb(hull,silver,s*r,.493,z,.041,.024,.041)
+   }
   }
+  const roll=group(hull,0,.576,1.131)
+  shell(roll,sky,[[-.375,0,0,0],[-.349,0,.123,.123],[-.304,0,.159,.159],
+    [.304,0,.159,.159],[.349,0,.123,.123],[.375,0,0,0]],'x')
+  for(const s of sides)ring(roll,ink,s*.196,0,0,.156,.023).rotation.y=Math.PI/2
   paddle=group(rig,0,.773,-.586)
   bar(paddle,ink,[-1.385,0,0],[1.385,0,0],.044)
   for(const s of sides){
-   orb(paddle,sky,s*1.325,0,0,.413,.163,.053)
-   bar(paddle,white,[s*1.01,0,-.049],[s*1.632,0,-.049],.025)
-   orb(paddle,white,s*.456,0,0,.129,.139,.128)
+   const blade=group(paddle)
+   blade.scale.x=s
+   shell(blade,sky,[[.846,0,0,0],[.945,0,.043,.059,blue],[1.194,.018,.057,.15],
+    [1.519,.03,.057,.166],[1.672,.022,.052,.146],[1.686,.022,.052,.146,white],
+    [1.734,.014,.04,.114,white],[1.781,.006,0,0,white]],'x',12)
+   bar(blade,gold,[.865,0,0],[.927,0,0],.063)
+   bar(blade,white,[.992,0,-.045],[1.545,.014,-.047],.024)
+   orb(blade,white,.456,0,0,.129,.139,.128)
   }
   batch(paddle)
  }
  if(pilot){
-  orb(hull,blue,0,.365,0,.736,.313,1.184)
-  orb(hull,white,0,.511,-.027,.734,.273,1.181)
-  orb(hull,ink,0,.693,.032,.544,.146,.792)
-  orb(hull,sky,0,.731,-.618,.485,.21,.265)
+  // Seat shell, contrast chine, wraparound windscreen and running lights.
+  const bow=plane?-1.258:-1.979
+  shell(hull,blue,[[bow,.412,0,0],[bow*.83,.359,.369,.182],[bow*.543,.331,.617,.273],
+   [-.047,.337,.745,.294],[.669,.357,.626,.254],[1.028,.391,.433,.199],[1.291,.443,0,0]],'z',28)
+  shell(hull,white,[[bow,.427,0,0],[bow*.862,.448,.351,.17],[bow*.516,.477,.617,.242],
+   [-.067,.502,.74,.287],[.61,.496,.63,.26],[1.064,.481,.411,.22],[1.307,.469,0,0]],'z',28)
+  smooth(hull,ink,0,.685,.037,.558,.141,.762)
+  shell(hull,0x1466ab,[[.559,.56,0,0],[.605,.593,.474,.297,ink],
+   [.727,.588,.49,.312,0x003366],[.768,.589,.469,.298,0x007cc5],
+   [.863,.589,.407,.242,0x17cbf3],[.928,.587,.266,.167,0x36edfd],[.949,.586,0,0,0x6afcff]],'y',28)
+  tube(hull,glow,[[-.364,.833,-.722],[-.235,.886,-.757],[-.116,.903,-.766]],.016)
+  hoop(hull,blue,0,.708,.083,.538,.038).scale.y=1.41
+  for(const s of sides){
+   tube(hull,gold,[[s*.333,.425,bow*.871],[s*.599,.42,bow*.572],[s*.753,.424,-.067],
+    [s*.636,.438,.605],[s*.419,.444,1.059],[s*.134,.453,1.237]],.025,20)
+   smooth(hull,ink,s*.425,.487,bow*.728,.146,.095,.194)
+   smooth(hull,glow,s*.462,.504,bow*.773,.087,.054,.096)
+   tube(hull,ink,[[s*.324,.628,-.322],[s*.344,.886,-.372],[s*.198,.898,-.379]],.03)
+  }
   if(plane){
    for(let i=0;i<6;i++){
     const a=(i+.5)*spin/6,x=1.451*Math.sin(a),z=1.616*Math.cos(a)
-    bar(hull,ink,[x*.256,.413,z*.256],[x,.394,z],.105)
-    bar(hull,white,[x*.256,.478,z*.256],[x,.457,z],.092)
-    hoop(hull,ink,x,.559,z,.567,.063)
-    hoop(hull,sky,x,.596,z,.563,.041)
-    cyl(hull,blue,x,.503,z,.145,.121,.24)
-    orb(hull,z<0?glow:red,x,.353,z,.123,.081,.123)
+    bar(hull,ink,[x*.256,.364,z*.256],[x,.346,z],.122)
+    bar(hull,white,[x*.256,.424,z*.256],[x,.396,z],.091)
+    const nacelle=group(hull,x,.551,z)
+    // An annular duct leaves the fan open in top-down views.
+    const duct=shape('ahu-duct',()=>new T.CylinderGeometry(.594,.571,.139,32,1,true))
+    mesh(nacelle,duct,blue,0,-.032,0)
+    hoop(nacelle,ink,0,-.08,0,.574,.037)
+    hoop(nacelle,sky,0,.025,0,.559,.05)
+    hoop(nacelle,white,0,.056,0,.57,.022)
+    cyl(nacelle,blue,0,-.048,0,.156,.146,.24)
+    for(let j=0;j<3;j++){
+     const b=a+j*spin/3
+     bar(nacelle,ink,[0,-.051,0],[.571*Math.sin(b),-.051,.571*Math.cos(b)],.031)
+    }
+    orb(nacelle,z<0?glow:red,.563*Math.sin(a),.052,.563*Math.cos(a),.082,.061,.074)
     const rotor=group(rig,x,.615,z)
-    orb(rotor,ink,0,0,0,.525,.026,.073)
-    for(const s of sides)orb(rotor,gold,.421*s,0,0,.098,.027,.053)
-    orb(rotor,white,0,.017,0,.107,.073,.107)
+    for(let j=0;j<3;j++){
+     const blade=group(rotor)
+     blade.rotation.y=j*spin/3
+     blade.rotation.x=.27
+     shell(blade,ink,[[.048,0,0,0],[.146,0,.064,.027],[.335,.016,.096,.027],
+      [.411,.022,.091,.023],[.419,.023,.091,.022,gold],[.492,.028,.069,.019,gold],[.506,.026,0,0,gold]],'x',8)
+    }
+    orb(rotor,white,0,.012,0,.134,.079,.134)
+    orb(rotor,blue,0,.059,0,.083,.047,.083)
     batch(rotor)
     rotors.push(rotor)
    }
   }else{
-   shell(hull,white,[[-1.967,.435,0,0],[-1.526,.422,.367,.196],[-.783,.416,.617,.317],
-    [.114,.386,.681,.363],[.932,.411,.506,.281],[1.34,.454,0,0]])
-   orb(hull,red,0,.452,-1.602,.248,.166,.408)
+   shell(hull,red,[[-2.057,.434,0,0],[-1.97,.444,.18,.102],[-1.755,.441,.359,.187],
+    [-1.641,.419,.405,.223],[-1.628,.418,.409,.227,ink],[-1.595,.418,.418,.231,ink],[-1.59,.418,0,0,ink]],'z',28)
+   const fin=(parent,color,points,depth)=>{
+    const polygon=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)))
+    const geo=new T.ExtrudeGeometry(polygon,{depth,bevelEnabled:true,bevelSegments:2,bevelSize:.028,bevelThickness:.026})
+    return mesh(parent,geo,color)
+   }
    for(const s of sides){
-    const wing=group(hull,s*.745,.334,.366)
-    wing.rotation.y=-s*.893
-    orb(wing,blue,0,0,0,1.019,.102,.513)
-    orb(wing,white,0,.061,0,.812,.056,.361)
-    orb(hull,red,s*1.377,.455,.9,.095,.374,.352).rotation.x=-.531
-    const thruster=group(hull,s*.778,.488,.489)
-    orb(thruster,white,0,0,0,.292,.303,.723)
-    for(const [z,c] of [[.365,gold],[.486,ink],[.575,sky]]){
-     ring(thruster,c,0,0,z,.242,.056)
+    const panel=group(hull)
+    panel.scale.x=s
+    const wing=group(panel,0,.317,0)
+    wing.rotation.x=Math.PI/2
+    fin(wing,blue,[[.438,-.728],[.711,-.638],[1.715,.897],[1.648,1.127],[.452,1.025]],.095)
+    fin(wing,white,[[.503,-.578],[.66,-.559],[1.522,.824],[1.36,.927],[.504,.82]],.041).position.z=-.057
+    fin(wing,red,[[1.23,.432],[1.497,.841],[1.343,.916],[1.147,.651]],.014).position.z=-.099
+    const winglet=group(panel,1.575,.362,.925)
+    winglet.rotation.y=Math.PI/2
+    fin(winglet,red,[[-.224,-.091],[-.202,.513],[-.092,.503],[.279,-.008]],.047)
+    orb(winglet,glow,-.149,.527,.016,.096,.036,.067)
+    const thruster=group(panel,.81,.493,.49)
+    shell(thruster,white,[[-.791,0,0,0],[-.614,0,.211,.221],[-.305,0,.296,.309],
+      [.175,0,.289,.292],[.321,0,.267,.267],[.379,0,.239,.245,blue],[.392,0,0,0]],'z',24)
+    for(const [z,c,r,w] of [[.263,blue,.276,.028],[.335,gold,.264,.029],[.42,ink,.227,.058],[.552,silver,.218,.043],[.602,sky,.183,.042]]){
+     ring(thruster,c,0,0,z,r,w)
     }
-    orb(thruster,glow,0,0,.551,.211,.211,.088)
-    const jet=group(rig,s*.778,.488,1.08)
-    orb(jet,sky,0,0,.221,.193,.193,.394)
-    orb(jet,glow,0,0,.473,.122,.122,.375)
+    cyl(thruster,ink,0,0,.46,.238,.258,.22).rotation.x=Math.PI/2
+    smooth(thruster,glow,0,0,.577,.169,.169,.087)
+    const jet=group(rig,s*.81,.493,1.121)
+    shell(jet,sky,[[0,0,0,0],[.019,0,.157,.157,glow],[.23,0,.171,.171],[.579,0,.095,.095,0x248aff],[.854,0,0,0,0x304fff]])
+    for(const k of sides)plume(jet,glow,[k*.086,.106,.06],[k*.051,.097,.414],.044)
     batch(jet)
     jets.push(jet)
    }
-   orb(hull,blue,0,.768,.912,.123,.468,.362).rotation.x=-.431
-   orb(hull,gold,0,1.113,1.074,.111,.107,.161)
+   const tail=group(hull,-.045,.644,.966)
+   tail.rotation.y=Math.PI/2
+   fin(tail,blue,[[-.365,-.061],[-.318,.538],[-.198,.556],[.363,.069]],.09)
+   orb(tail,gold,-.251,.54,.045,.106,.072,.103)
+   for(const s of sides)ring(tail,gold,-.134,.24,.045+.074*s,.106,.026)
   }
  }
  if(seated){
-  batch(hull)
+  glossy(hull)
   bird.scale.setScalar(pilot?.654:.796)
  }
  const inverse=new T.Matrix4()
@@ -1127,15 +1296,136 @@ export function makeHero(mode){
  return {root,animate}
 }
 
+// White peonies share a folded paddle-shaped petal. Ridges turn up at the
+// tip and turn slightly pink where the inner petals meet the corolla.
+function peonyHead(parent){
+ const {PI,sin,cos}=Math
+ const profile=[[0,.027,.055],[.21,.174,.07],[.63,.31,.056],[.93,.28,.038],[1.04,.133,.04],[1.056,0,0]]
+ for(let row=0;row<3;row++){
+  const n=9-row*2
+  for(let j=0;j<n;j++){
+   const p=group(parent,0,.026*row,0)
+   p.rotation.y=j*2*PI/n+.51*row
+   const petal=shoreSurface(p,profile.length,8,(i,a)=>{
+    const [y,w,d]=profile[i],x=cos(a)*w
+    return [x,y+.023*cos(11*x)*y,w*.09+sin(a)*d-x*x-.22*y*y,
+     i<2?0xffd8c8:i<4?0xfff1e8:0xfffff6]
+   })
+   petal.rotation.x=1.46-.42*row+.086*cos(j*2.43)
+   petal.rotation.y=.15
+   petal.scale.set(1-.094*row,.92-.194*row+.068*sin(j*2.029),1)
+  }
+ }
+ orb(parent,0xffac0e,0,.346,0,.218,.166,.218)
+ for(let j=0;j<11;j++){
+  const a=j*2*PI/11
+  mesh(parent,shape('stamen',()=>new T.SphereGeometry(1,5,4)),0xffd741,.19*cos(a),.447,.19*sin(a)).scale.set(.046,.115,.046)
+ }
+}
+
 // Scenic models for the east shore. See the game's local photo references
 // 94 (Yinping cliff), 91 (Wenfeng pagoda), and 89 (Zhongmiao lakeside hall).
-export function heritage(root,id){
+// Stitch rings with a common seam. Tint the vertices before the static
+// batch, so the rock faces, foliage and skin need no external texture.
+function shoreSurface(parent,rows,count,sample){
+ const v=[],colors=[],indices=[],color=new T.Color()
+ for(let i=0;i<rows;i++)for(let j=0;j<count;j++){
+  const [x,y,z,c,light=1]=sample(i,2*Math.PI*j/count,j)
+  v.push(x,y,z)
+  color.set(c).multiplyScalar(light).toArray(colors,colors.length)
+  if(i===0)continue
+  const a=(i-1)*count+j,b=(i-1)*count+(j+1)%count
+  indices.push(a,a+count,b,b,a+count,b+count)
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(v,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.setIndex(indices)
+ geo.computeVertexNormals()
+ return mesh(parent,geo,paint)
+}
+
+// Cross sections through the snout, ribs and long tail of an early
+// ichthyosaur. The young share the outline, with a deeper head and larger
+// eyes. Four articulated paddles complement the travelling wave in the tail.
+function lakeDragon(parent,young=false){
+ const {sin,cos,PI}=Math,ink=0x073a58,belly=0xffedc1,side=young?0x29dbcb:0x15b6bb
+ const body=group(parent),paddles=[]
+ const stations=[
+  [-4.75,-.54,0,0],[-4.41,-.4,.136,.042],[-4,-.22,.204,.082],
+  [-3.6,-.086,.184,.1],[-3.18,-.038,.171,.117],[-2.8,0,.19,.156],
+  [-2.26,0,.25,.207],[-1.81,.009,.316,.259],[-1.27,.03,.39,.329],
+  [-.86,.027,.493,.405],[-.4,.035,.562,.481],[.16,.03,.606,.53],
+  [.63,.018,.64,.574],[1.14,.016,.627,.554],[1.6,.025,.534,.494],
+  [1.98,.038,.472,.422],[2.31,.051,.475,.432],[2.62,.07,.411,.394],
+  [2.89,.058,.28,.32],[3.18,.014,.196,.262],[3.65,.013,.14,.2],
+  [3.92,.033,.086,.108],[4.04,.054,.005,.005]
+ ]
+ const width=young?.91:1
+ const skin=shoreSurface(body,stations.length,24,(i,t)=>{
+  const [x,y,r,d]=stations[i],h=sin(t),scale=young?1.3+.46*Math.exp(-((x-2.38)**2)*3):1
+  const striped=i>=4&&i<15&&i%2===0&&h>.56+.38*sin(i)
+  const color=h<-.13?belly:striped?ink:h>.58?0x0a789f:side
+  return [x*width,y+h*r*scale,cos(t)*d*scale,color,h<-.12?.88:.9+.12*cos(t*2)]
+ })
+ const {position:vertices,normal:normals}=skin.geometry.attributes
+ const original=vertices.array.slice(),rest=normals.array.slice()
+ // Crown spots and the smile sit on the outer surface, clear of the cheek.
+ const detail=group(body)
+ for(const k of [-1,1]){
+  const eye=group(detail,2.49*width,young?.24:.175,k*(young?.67:.375))
+  eye.scale.set(young?1.49:.94,young?1.49:.94,k*(young?1.45:.94))
+  eye.rotation.y=k*.15
+  const glass=shape('dragon-eye',()=>new T.SphereGeometry(1,16,10))
+  for(const [r,d,z,c] of [[.262,.075,0,ink],[.222,.069,.026,0xffc244],[.18,.078,.044,0x082842]]){
+   mesh(eye,glass,c,0,0,z).scale.set(r,r,d)
+  }
+  orb(eye,0xffffff,.058,.061,.117,.06,.06,.019)
+  orb(eye,0x90fffb,-.076,-.06,.113,.026,.026,.012)
+  const mouth=[[2.71,-.062,.401],[2.94,-.084,.35],[3.3,-.047,.257],[3.74,-.022,.182],[3.97,.006,.1]]
+   .map(([x,y,z])=>new T.Vector3(x*width,y*(young?1.55:1),k*z*(young?1.37:1)))
+  mesh(detail,new T.TubeGeometry(new T.CatmullRomCurve3(mouth),12,.018,5,false),ink)
+  orb(detail,ink,3.12*width,young?.195:.155,k*(young?.294:.192),.061,.027,.032)
+  for(let j=0;j<8;j++){
+   const x=1.7-.31*j,y=.21+.087*sin(j*1.78),r=j%3?.048:.082
+   orb(detail,0xa0fff5,x*width,y*(young?1.37:1),k*(young?1.28:1)*(.505-.073*(x-.56)**2),r,r,.058)
+  }
+  for(const front of [true,false]){
+   const fin=group(body,(front?1.53:-.84)*width,-.123,k*(front?.406:.33)*(young?1.32:1))
+   const paddle=group(fin)
+   paddle.rotation.x=k*PI/2
+   const profile=[[0,.14,.078],[.27,.259,.101],[.74,.262,.078],[1.18,.146,.052],[1.38,.06,.032],[1.43,0,0]]
+   const blade=shoreSurface(paddle,profile.length,10,(i,a)=>{
+    const [y,w,h]=profile[i]
+    return [w*cos(a)-.38*y-.119*y*y,y,h*sin(a),i>3?0x0a6486:i===3?0x5bddd0:side]
+   })
+   blade.scale.setScalar(front?1:.66)
+   paddles.push([fin,k,front])
+  }
+ }
+ batch(detail)
+ return w=>{
+  // Deform the connected tail, leaving the head and limbs rigid.
+  for(let i=0;i<24*10;i++){
+   const u=Math.max(0,-original[3*i]-.47)
+   const phase=w-.97*u
+   vertices.setZ(i,original[3*i+2]+.163*u*sin(phase))
+   // Apply the inverse transpose of the lateral bend to the surface normal.
+   const slope=u>0?.163*(.97*u*cos(phase)-sin(phase)):0
+   normals.setX(i,rest[3*i]-slope*rest[3*i+2])
+  }
+  vertices.needsUpdate=normals.needsUpdate=true
+  for(const [fin,k,front] of paddles)fin.rotation.x=k*(.29+.24*cos(w+(front?0:1.32)))
+ }
+}
+
+export function heritage(root,id,state){
  const still=group(root),updates=[]
  const {sin,cos,PI}=Math,tau=2*PI
  const ink=0x1a3853,slate=0x38526a,chalk=0xfff2d9,red=0xd84129,gold=0xffbb32,wood=0x783f30
- const greens=[0x107867,0x269e59,0x78c64a,0xadd943]
+ const greens=[0x076253,0x138756,0x4dae49,0x9bd54a]
  const autumn=[0xd95126,0xf97820,0xffb124,0xffcc3b]
- const stone=[0x637886,0x8899a1,0xabb6b3,0xc8d1c7]
+ const stone=[0x455470,0x6b7a92,0x8395a1,0xbdc4b8]
  const sides=[-1,1]
  function inscription(){
   // Traditional right-to-left order, as on the cliff in photo 94.
@@ -1148,7 +1438,7 @@ export function heritage(root,id){
   ctx.fillText('花奇屏銀',256,74,458)
   const map=new T.CanvasTexture(c)
   map.colorSpace=T.SRGBColorSpace
-  mesh(root,new T.PlaneGeometry(7,2),new T.MeshBasicMaterial({map,transparent:true}),-3.25,7.76,-28.57)
+  mesh(root,new T.PlaneGeometry(7,2),new T.MeshBasicMaterial({map,transparent:true}),-4.67,8.04,-27.63)
  }
  // Background greenery uses fewer segments than the hero and collectibles.
  function bud(parent,color,x,y,z,rx,ry,rz){
@@ -1157,62 +1447,123 @@ export function heritage(root,id){
   part.scale.set(rx,ry,rz)
   return part
  }
+ // Garden pines have a bent trunk, exposed branches and spreading pads of
+ // needles. Form each pad from a lobed ring with a dark, low skirt.
+ function crown(p,x,y,z,r,h,palette,seed){
+  const branch=group(p,x,y,z)
+  branch.scale.set(r,h,.93*r)
+  const rings=[[-.51,0],[-.31,.88],[-.059,1],[.31,.74],[.57,0]]
+  shoreSurface(branch,rings.length,9,(i,a,j)=>{
+   const [v,w]=rings[i],lobes=1+.13*cos(4*a+seed)+.06*sin(a*7)
+   const c=palette[Math.min(3,Math.max(0,i-1))]
+   return [w*lobes*cos(a),v+w*.093*sin(seed+5*a),w*lobes*sin(a),c,.81+.14*cos(a*3+seed)]
+  })
+ }
  function pine(x,y,z,s){
-  const p=group(still,x,y,z)
+  const p=group(still,x,y-.22,z)
   p.scale.setScalar(s)
-  bar(p,wood,[0,0,0],[.15,1.85,0],.16)
-  for(let i=0;i<3;i++){
-   const X=(i===1?-.6:.52)-.2*i,Y=1.05+i*.62
-   bar(p,wood,[.05,Y-.3,0],[X,Y,0],.09)
-   bud(p,greens[i],X,Y,0,1.16-i*.15,.48,1-i*.09)
-   bud(p,greens[i+1],X,Y+.22,0,1.04-i*.15,.45,.82-i*.09)
+  p.rotation.y=sin(x*2.17)*1.33
+  const trunk=[[0,0,.26],[.29,.56,.22],[.24,1.17,.163],[-.08,1.61,.132],[-.23,2.27,.096],[.041,2.9,.053],[.26,3.1,.012]]
+  shoreSurface(p,trunk.length,7,(i,a,j)=>{
+   const [cx,h,r]=trunk[i]
+   return [cx+r*cos(a),h,r*sin(a),j%2?0x774237:0x956553]
+  })
+  for(const [u,v,w,lift,r] of [[1.29,1.27,.26,.23,1.08],[-1.18,1.74,-.24,.37,1],
+       [.67,2.26,-.43,.25,.74],[-.37,2.35,.72,.34,.8],[.21,2.79,-.15,.41,.93]]){
+   const g=group(p,0,v,0)
+   bar(g,wood,[v<1.7?.15:-.17,-.23,0],[u*.72,lift-.36,w*.74],.077)
+   bar(g,wood,[u*.72,lift-.36,w*.74],[u,lift,w],.056)
+   crown(g,u,lift,w,r,.83*r,greens,x+v)
+   crown(g,u-r*.39,lift+r*.22,w+.03,r*.64,r*.57,greens,x-v)
   }
  }
  function broadleaf(x,y,z,s,amber=false){
-  const p=group(still,x,y,z),palette=amber?autumn:greens
+  const p=group(still,x,y-.14,z),palette=amber?autumn:greens
   p.scale.setScalar(s)
-  cyl(p,wood,0,.8,0,.1,.22,1.9,7)
-  bud(p,palette[0],0,1.62,0,.9,.85,.87)
-  bud(p,palette[1],-.43,1.85,.08,.75,.94,.81)
-  bud(p,palette[2],.47,2.02,0,.66,.84,.75)
-  bud(p,palette[3],.09,2.6,0,.68,.67,.69)
+  cyl(p,wood,0,.8,0,.1,.22,1.96,7)
+  const yaw=x*1.32
+  for(let i=0;i<4;i++){
+   const a=yaw+i*2.4,b=1.39+i*.31,r=.73-i*.072,m=i===3?0:.63
+   bar(p,wood,[0,.8,0],[m*cos(a),b,m*sin(a)],.072)
+   crown(p,m*cos(a),b+.21,m*sin(a),r+.21,r*1.7,palette,a)
+   crown(p,m*cos(a),b+.75,m*sin(a),r*.93,r*1.69,palette,a+2)
+  }
  }
- // Tapered outcrops. Keep the lowest rocks below water, even near the summit.
+ // Each stony buttress has a different battered profile and a sloping moss
+ // line. Recessed joins between beds and mineral seams catch the side light.
+ function outcrop(p,x,y,z,r,h,d,seed,grass=true,colors=stone){
+  const g=group(p,x,y,z)
+  g.scale.set(r,h,d)
+  const rows=[[-1.03,1.17,0],[-.66,1.2,1],[-.635,1.12,0],[-.61,1.18,1],[-.32,1.015,2],[-.3,.99,1],[-.275,1.03,2],[-.117,.984,2],[-.036,.86,3],[.003,.63,3],[.018,.001,2]]
+  const small=r<2.64
+  if(small)rows.splice(1,5)
+  const n=small?7:10
+  const surface=shoreSurface(g,rows.length,n,(i,a,j)=>{
+   const [yy,k,b]=rows[i],wave=sin(3*a+seed)
+   const width=k*(1+.113*wave+.099*cos(5*a-seed*3)+.061*sin(j*28+seed+i*.56))
+   const c=grass&&i>rows.length-4?greens[i-rows.length+4]:colors[b]
+   const slope=yy<-.16?.118:.037
+   return [width*cos(a)+yy*.143*sin(seed),yy+slope*k*(sin(a+seed)+.27*wave),
+           width*sin(a)+yy*.133*cos(seed),c,.75+.19*sin(seed+42*j)+.045*i]
+  })
+  // Preserve creases along strata rather than smoothing through the ridges.
+  surface.geometry=surface.geometry.toNonIndexed()
+  surface.geometry.computeVertexNormals()
+ }
  function crag(x,y,z,r,d){
-  const g=group(still,x,y,z)
-  g.scale.z=d/r
-  g.rotation.y=.12*sin(x)
-  const h=y+3
-  cyl(g,stone[0],0,-h/2,0,r,r*1.3,h,9)
-  cyl(g,stone[1],0,-h*.24,0,r*1.02,r*1.16,h*.44,9)
-  cyl(g,stone[2],0,-.44,0,r*.99,r*1.06,.62,9)
-  cyl(g,greens[1],0,-.13,0,r*1.025,r*1.035,.23,9)
-  cyl(g,greens[3],0,-.025,0,r*.985,r*1.025,.1,9)
+  outcrop(still,x,y,z,r,y+3,d,x+z*.26)
+  for(let n=0;n<4;n++){
+   const a=x+2.4*n
+   outcrop(still,x+r*.72*cos(a),y-.15-.35*n,z+d*.72*sin(a),r*.45,y+3,d*.43,a,n%3!==0)
+  }
  }
  function ridge(x,z,r,h){
-  const p=group(still,x,-2,z)
-  for(let j=0;j<3;j++){
-   const y=h*(.68+.17*j)
-   const x0=(j-1)*r*.62
-   cyl(p,0x358982,x0,y*.5,0,r*.31,r*.94,y,9)
-   bud(p,0x57a884,x0,y,0,r*.32,r*.37,r*.32)
+  for(let i=0;i<4;i++){
+   const y=h*(.72+.33*sin(i*2+x))
+   const mountain=group(still,x+r*(.79*i-1.36),-2.4,z-6+i*2)
+   const hues=[0x3d6c87,0x477e8c,0x509f93,0x64ae92,0x7cba8e,0x93c981]
+   const radii=[1.18,.92,.71,.56,.32,0]
+   shoreSurface(mountain,radii.length,15,(row,a)=>{
+    const w=r*radii[row]*(1+.16*sin(a*4+x)+.13*cos(a*6+row*.75))
+    return [w*cos(a)+row*.21*sin(x+1),(1-(1-row*.2)**1.32)*(y+2.4)+.092*w*cos(a*2+i),
+     w*sin(a),hues[row]]
+   })
   }
  }
  function shrubs(x,y,z,r,amber=false){
-  for(let n=0;n<7;n++){
-   const a=tau*n/7,s=r*(.42+.14*sin(7*n+x))
-   bud(still,(amber?autumn:greens)[n%4],x+r*.68*cos(a),y+s*.18,z+r*.65*sin(a),s,s*.85,s)
+  for(let n=0;n<4;n++){
+   const a=n*tau/4,s=r*(.47+.105*sin(7*n+x))
+   crown(still,x+r*.47*cos(a),y+s*.14,z+r*.46*sin(a),s*1.32,s*1.74,amber?autumn:greens,x+n)
   }
  }
+ // Bending ribbons taper to a narrow tip. The ridge down the centre takes
+ // a highlight even where the edge of a leaf turns towards the camera.
+ function blade(parent,x,y,z,h,w,yaw,bend,color){
+  const clump=group(parent,x,y,z)
+  clump.rotation.y=yaw
+  const widths=[.38,1,.89,.61,.3,0]
+  shoreSurface(clump,widths.length,4,(i,a)=>{
+   const u=i/5
+   return [w*widths[i]*cos(a)+.06*h*sin(u*7),u*h,
+    w*.28*widths[i]*sin(a)+u*u*bend*h,color,.46+u*.77]
+  })
+ }
  function reeds(x,z,y){
-  for(let j=0;j<8;j++){
-   const a=2.4*j,X=x+1.05*sin(a),Z=z+.8*cos(a)
-   const h=.52+.4*cos(a*3)
-   bud(still,greens[1+j%3],X,y+h*.49,Z,.094,h,.09).rotation.z=.48*sin(a)
-   if(j%2)continue
-   bar(still,0x627738,[X,y,Z],[X,y+1.58+h,Z],.038)
-   bud(still,0x975536,X,y+1.58+h,Z,.126,.39,.131)
-   bud(still,0x42aa64,X,y+.05,Z+.35,.67,.064,.58)
+  for(let j=0;j<14;j++){
+   const a=2.4*j,X=x+.83*sin(a),Z=z+.65*cos(a)
+   const h=.91+.61*cos(a*3)
+   blade(still,X,y-.06,Z,h+.41,.126,a,.44,greens[1+j%3])
+   if(j%3)continue
+   bar(still,0x627738,[X,y,Z],[X,y+.98+h,Z],.028)
+   bud(still,0x975536,X,y+1.12+h,Z,.08,.34,.093)
+   const leaf=group(still,x+1.14*cos(a),y+.054,z+1.31*sin(a))
+   leaf.rotation.y=a
+   bud(leaf,j%2?0x3b9764:0x61b84e,0,0,0,.58,.044,.45)
+   if(j===6)for(let t=0;t<7;t++){
+    const petal=group(leaf)
+    petal.rotation.y=t*tau/7
+    bud(petal,t%2?0xffb8c9:0xffe9de,.163,.21,0,.253,.079,.099).rotation.z=.67
+   }
   }
  }
  function peony(x,y,z,s){
@@ -1226,12 +1577,7 @@ export function heritage(root,id){
    bar(p,0x2c833d,[0,0,0],[x0,y0,z0],.055)
    const b=group(p,x0,y0,z0)
    b.scale.setScalar(size);b.rotation.x=.62;b.rotation.z=.23*x0
-   for(let i=0;i<14;i++){
-    const g=group(b),inside=i>=8
-    g.rotation.y=i*tau/(inside?6:8)
-    orb(g,inside?0xfff6de:0xfffeff,inside?.31:.57,inside?.19:0,0,.46,.16,.34).rotation.z=inside?.66:.36
-   }
-   orb(b,0xffac12,0,.32,0,.24,.16,.25)
+   peonyHead(b)
   }
  }
  if(id===0){
@@ -1245,9 +1591,7 @@ export function heritage(root,id){
     shrubs(x-k*2,y,z-.5,1.13,(j+k+3)%3===0)
     for(let i=0;i<4;i++){
      const h=.55+.45*sin(2*i+j)
-     const r=cyl(still,stone[(i+j)%3],x-k*3.55,y-1-i*.59,z-1+.69*i,.8,.64,h*1.85,7)
-     r.rotation.z=.18*cos(x+i)
-     bud(still,greens[(j+i)%3],x-k*3.52,y-.98-i*.59+h*.89,z-1+.69*i,.69,.18,.52)
+     outcrop(still,x-k*(3.06+.48*cos(i*3.2+j)),y-.58-i*.52,z-1.34+.89*i,.89,Math.max(h*1.82+1.46,y+2.3-i*.52),.89,j+i,i%2===1)
     }
     crag(k*19,y+2.25+2*sin(j),z,4.8,6)
     pine(k*18,y+2.25+2*sin(j),z,1.8)
@@ -1260,33 +1604,67 @@ export function heritage(root,id){
    shrubs(x+1,y,z+2.7,1.92)
   }
   crag(3,5.5,-32,7,5)
-  const mouth=group(still,4.8,5.5,-29.3)
-  orb(mouth,0x22384b,0,0,0,3.1,4.19,.58)
-  orb(mouth,0x10253d,0,.05,.44,2.5,3.55,.4)
-  for(let i=0;i<=10;i++){
-   const a=i*PI/10
-   box(mouth,stone[1+i%3],3.15*cos(a),4.36*sin(a),.14,1.24,1.52,1.55).rotation.z=a
+  // Layer the entrance like the fractured limestone above the real cave.
+  // Its dark recess stays distinct from the actual exit in front of it.
+  const mouth=group(still,5.06,5.4,-28.63)
+  for(let i=0;i<3;i++){
+   const m=bud(mouth,[0x1c364d,0x16304b,0x0e2036][i],-.19*i,0,.31*i,3.42-.29*i,4.28-.44*i,.47)
+   m.rotation.z=-.14
   }
-  box(still,0xc5d1c8,-3.25,7.76,-29.34,7.3,2.17,1.5)
+  for(let i=0;i<=13;i++){
+   const a=i*PI/13,w=1.13+.33*sin(3*a)
+   outcrop(mouth,3.71*cos(a),.74+4.54*sin(a),.61*cos(a*4),w,1.83,.98+.22*sin(i*2),i,i%3===0)
+  }
+  // A light stone face for the inscription, plus a ledge carrying the wild shrub.
+  outcrop(still,-5.11,9.32,-29.86,4.84,3.5,1.76,4,false)
+  for(let i=0;i<5;i++)outcrop(still,-7.3+i*1.4,6.91+.24*sin(i),-28.59,1.23,.66+.19*i,.68,i,true)
+  const signFace=group(still,-4.67,8.04,-27.45)
+  const slab=new T.Shape()
+  const outline=[[-3.85,-.69],[-3.51,.84],[-1.95,1.26],[-.43,1.16],[.1,1.28],[2.79,1.12],[3.71,.69],[3.53,-.84],[.78,-1.12],[-2.3,-1.2]]
+  for(const [i,[x,y]] of outline.entries())i?slab.lineTo(x,y):slab.moveTo(x,y)
+  mesh(signFace,new T.ExtrudeGeometry(slab,{depth:2.01,bevelThickness:.27,bevelSize:.16,bevelSegments:1}),0xd1d2ba,0,0,-2.51)
   inscription()
-  // The famous single wild shrub growing out of a crack above the cave.
-  peony(-3.9,8.9,-29.15,1.04)
-  shrubs(-6.5,8.74,-28.7,.77)
-  shrubs(3.32,10.1,-28.85,1.12)
+  peony(-5,9.23,-28.15,1.18)
+  shrubs(-7.84,9.29,-28.41,.83)
+  shrubs(3.32,10.26,-28.72,1.12)
  }
  function boat(x,z,size,hue){
   const g=group(root),hull=group(g)
   g.scale.setScalar(size)
   const water=id===4?0:-1.5
-  const deck=cyl(hull,wood,0,.23,0,1.62,1.15,.62,8);deck.scale.z=.37
-  cyl(hull,chalk,0,.54,0,1.63,1.65,.12,8).scale.z=.38
-  bar(hull,wood,[0,.48,0],[0,3.81,0],.053)
-  // Battened, fan-shaped sails, curved on the windward side.
-  for(let j=0;j<6;j++){
-   const w=1.52-.137*j
-   box(hull,j===4?hue:chalk,-.39,.93+.42*j,.15+.09*sin(j*.68),w,.45,.12).rotation.z=-.09
-   box(hull,0xe3ad64,-.39,1.11+.42*j,.22+.09*sin(j*.68),w+.07,.039,.06).rotation.z=-.09
+  // Form the gunwales and the curved bow of a shallow wooden fishing boat.
+  const stations=[[-1.67,.21,.43],[-1.26,.51,.23],[0,.68,.19],[1,.48,.25],[1.47,.26,.41],[1.77,0,.58]]
+  shoreSurface(hull,stations.length,12,(i,a,j)=>{
+   const [x,b,y]=stations[i]
+   return [x,y+Math.min(.235,.51*sin(a)),b*cos(a),j===1||j===5?chalk:j===2||j===4?gold:wood]
+  })
+  bar(hull,wood,[0,.48,0],[0,3.81,0],.052)
+  const cloth=[],colors=[],ix=[],tone=new T.Color()
+  // The battens and the fabric share the same wind-filled section.
+  function sailPoint(u,j){
+   const wrap=sin(PI*u)
+   return [(.71-.104*j)*(u*2-1)-.36,.71+.452*j-.152*u,.195+.18*wrap+.061*sin(j*.6)]
   }
+  for(let j=0;j<=6;j++){
+   const l=sailPoint(0,j),r=sailPoint(1,j)
+   for(let k=0;k<=4;k++){
+    const a=sailPoint(k/4,j)
+    cloth.push(...a)
+    tone.set([2,3,6].includes(j)?hue:chalk).toArray(colors,colors.length)
+    const i=5*j+k
+    if(j&&k)ix.push(i-6,i-5,i-1,i-1,i-5,i)
+    if(k)bar(hull,0xeeb977,sailPoint((k-1)/4,j),a,.027)
+   }
+   if(j){
+    bar(hull,wood,l,sailPoint(0,j-1),.025)
+    bar(hull,wood,r,sailPoint(1,j-1),.025)
+   }
+  }
+  const sail=new T.BufferGeometry()
+  sail.setAttribute('position',new T.Float32BufferAttribute(cloth,3))
+  sail.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  sail.setIndex(ix);sail.computeVertexNormals()
+  mesh(hull,sail,paint)
   bar(hull,wood,[0,3.5,0],[1.53,.55,0],.028)
   box(hull,hue,.33,3.61,0,.66,.26,.05)
   batch(hull)
@@ -1356,80 +1734,77 @@ export function heritage(root,id){
   }
  }
  if(id===2){
-  // Freshwater grasses and broken rock ledges, with an old stone arch behind.
+  const basalt=[0x123551,0x21486a,0x396886,0x639da1]
   for(const k of sides){
-   for(let i=0;i<13;i++){
-    const x=k*(11.8+cos(i*2)),z=5-2.88*i,y=-1.34
-    const h=1.1+.46*(sin(i*1.67)*2+1)
-    bud(still,i%2?0x295b6b:0x43747d,x,y,z,1.62,h,1.68)
-    bud(still,0x27757b,x+k*2.04,y,z-1.32,2.26,h*1.6,2.43)
-    for(let j=0;j<6;j++){
-     const r=.59+.56*(1+sin(i+j*1.18))
-     const weed=bud(still,[0x178b6b,0x60ba61,0xb1d953][j%3],x-.76*k+.25*j,y+h*.55+.62*r,z+.7,.12,r,.18)
-     weed.rotation.z=.5-.17*j
-     weed.rotation.x=.27*cos(i+j)
+   for(let i=0;i<11;i++){
+    const x=k*(11.34+1.18*cos(i*2+k)),z=7-3.39*i+2.01*sin(k*i*3.37),y=-1.47
+    const h=.84+.59*(sin(i*1.67)*1.32+1)
+    outcrop(still,x,y+h,z,2.31,h+.43,2.44,i,false,basalt)
+    outcrop(still,x+k*3.19,y+2.36*h,z-1.32,3.05,h*2.4+.64,3.18,i+k,false,basalt)
+    for(let j=0;j<12;j++){
+     const r=(1.66+.73*sin(j*4.51))*(.98+.54*cos(i))
+     blade(still,x-k*(.9+.54*cos(j*1.84)),y+h*.56,z+1.34*sin(j*2.4),r,.137,j*2.4,.28,
+       [0x008b77,0x35c28b,0x8ccf71,0x087476,0x49bb70][j%5])
+    }
+    // Foreground plant beds frame the route without covering the targets.
+    const mx=k*(7.56+1.36*cos(i*2.29+k)),mz=z+1.38
+    for(let j=0;j<5;j++){
+     const a=2.4*j
+     blade(still,mx+.4*cos(a),y,mz+.36*sin(a),.76+.51*sin(i+a),.124,a,.51,
+      i%3===0?0xe9a35f:0x48c4a0)
+    }
+    for(let j=0;j<5;j++){
+     const r=.36+.24*cos(i+j*33)
+     mesh(still,shape('reef-rock',()=>new T.DodecahedronGeometry(1)),basalt[1+j%3],mx-.47*k-.43*cos(i+j),y+.08,mz+sin(j)).scale.set(r,r*.61,r*.78)
     }
    }
   }
-  for(let i=0;i<19;i++){
+  for(let i=0;i<=18;i++){
    const a=i*PI/18
-   box(still,i%3===1?0x4d8689:0x6b9896,8.8*cos(a),-1.5+8.8*sin(a),-31,2.36,1.53,3.21).rotation.z=a
+   outcrop(still,8.8*cos(a),-.27+8.8*sin(a),-31,1.68,2.45,1.9,i,false,basalt)
   }
   for(let n=0;n<4;n++){
    const school=group(root),dir=n%2?1:-1
    for(let i=0;i<9;i++){
     const p=group(school,sin(i*5)*2.3,.7*cos(i*2),sin(i*4)*1.35)
-    bud(p,n%2?0xbedefa:0xc2f7f3,0,0,0,.37,.089,.077)
-    cyl(p,n%2?0x8aace1:0x45c2d6,-.33,0,0,.027,.14,.26,3).rotation.z=-PI*.5
-    bud(p,ink,.23,.026,.032,.032,.032,.036)
+    bud(p,n%2?0xbedefa:0xd3fff4,0,0,0,.37,.128,.096)
+    for(const k of sides){
+     mesh(p,shape('reef-fin',()=>new T.OctahedronGeometry()),0xf7b856,-.381,.061*k,0).scale.set(.134,.068,.037)
+     mesh(p,shape('reef-eye',()=>new T.OctahedronGeometry()),ink,.23,.026,k*.071).scale.setScalar(.043)
+    }
    }
    batch(school)
    updates.push(t=>{
     const a=t*.51+2*n
-    school.position.set(dir*(10.9+2.23*cos(a)),1+n*.97+.39*sin(2*a),-8*n+sin(a)*3)
+    school.position.set(dir*(9.23+2.23*cos(a)),.34+n*.97+.39*sin(2*a),-7*n+sin(a)*3)
     school.rotation.y=Math.atan2(-cos(a),-dir*sin(a))
    })
   }
-  // Low, elongated profile, four paddles and a downcurved caudal crest.
-  // Each tail joint receives a delayed lateral stroke.
   for(const n of [0,1]){
-   const animal=group(root),body=group(animal),fins=[],tail=[]
-   const skin=0x087d9e,belly=0xffeabd
-   orb(body,skin,.8,0,0,2.12,.63,.51)
-   orb(body,belly,.8,-.17,0,1.82,.51,.45)
-   orb(body,skin,2.51,.119,0,.7,.42,.4)
-   orb(body,skin,3.08,.08,0,.98,.207,.28)
-   orb(body,belly,3.14,-.023,0,.88,.129,.25)
-   for(const k of sides){
-    orb(body,ink,2.66,.17,k*.36,.223,.223,.067)
-    orb(body,gold,2.66,.17,k*.39,.189,.19,.058)
-    orb(body,ink,2.681,.17,k*.407,.156,.159,.06)
-    orb(body,0xffffff,2.744,.251,k*.458,.046,.046,.022)
-    for(const front of [true,false]){
-     const fin=group(animal,front?1.77:-.47,-.14,k*(front?.38:.27))
-     if(!front)fin.scale.setScalar(.72)
-     orb(fin,skin,-.29,-.17,.54*k,.26,.12,.75).rotation.y=-.52*k
-     fins.push([fin,k])
-    }
-   }
-   for(let j=0;j<9;j++)
-    orb(body,0x135a7f,1.93-j*.31,.52-.057*Math.abs(j-3),0,.085,.152,.397)
-   batch(body)
-   let base=animal
-   for(let j=0;j<7;j++){
-    const joint=group(base,j?-.55:-.59,j>4?-.095:0,0)
-    orb(joint,skin,-.21,0,0,.69,.43-.051*j,.294-.039*j)
-    base=joint
-    tail.push(joint)
-   }
-   animal.scale.setScalar(n?.83:1.32)
+   const animal=group(root),swim=lakeDragon(animal)
+   const tint=paint.clone()
+   tint.transparent=true
+   animal.traverse(m=>{if(m.isMesh)m.material=tint})
+   animal.scale.setScalar(n?1.14:.93)
    updates.push(t=>{
-    const a=.34*t+n*PI,w=t*3.7+n
-    animal.position.set(n?-14+1.62*cos(a):8.28*sin(a),3.3+.68*sin(t*.8+n),n?-10+8*sin(a):-29+2.34*cos(a))
-    animal.rotation.y=n?Math.atan2(-8*cos(a),-1.62*sin(a)):Math.atan2(2.34*sin(a),8.28*cos(a))
-    animal.rotation.z=.089*cos(t*.8+n)
-    for(const [fin,k] of fins)fin.rotation.x=k*(.36+.33*cos(w))
-    for(let j=0;j<tail.length;j++)tail[j].rotation.y=.196*sin(w-.61*j)
+    const a=t*(n?.307:.41)+(n?2.18:-.241),w=t*3.3+n
+    animal.position.set(8.1*sin(a),n?2.15+.62*sin(t*.8):2.81+.59*cos(t*.91),
+      (n?-21.3:-8.44)+4.1*cos(a))
+    animal.rotation.y=Math.atan2(4.1*sin(a),8.1*cos(a))
+    animal.rotation.z=.077*cos(t*.8+n)
+    swim(w)
+    // Let the camera follow a dive through a shoal without the swimmer
+    // eclipsing the player or clipping the near plane as it passes behind.
+    if(state){
+     const dx=state.hero.x-animal.position.x,dz=animal.position.z-state.hero.z
+     const dive=clamp((dz+.8)/3,0,1)*clamp((6.8-Math.abs(dx))*.6,0,1)
+     tint.opacity=1-dive
+     if(animal.userData.projected!==(dive<.5)){
+      animal.userData.projected=dive<.5
+      animal.traverse(m=>{if(m.isMesh)m.castShadow=dive<.5})
+     }
+     animal.visible=dive<.99
+    }
    })
   }
  }
@@ -1437,8 +1812,8 @@ export function heritage(root,id){
   ridge(22,-46,9,9)
   ridge(-23,-43,9,6)
   crag(-3.6,3.32,-34,8,7.36)
-  const tower=group(still,-3.6,3.3,-30.7)
-  tower.scale.set(.52,.425,.52)
+  const tower=group(still,-6.55,3.17,-29.38)
+  tower.scale.set(.669,.472,.669)
   cyl(tower,stone[1],0,.14,0,2.85,3.04,.41,8)
   for(let i=0;i<7;i++){
    const r=2.13-.134*i,h=1.81-.085*i,y=.31+i*1.81-i*(i-1)*.0425
@@ -1451,6 +1826,9 @@ export function heritage(root,id){
    for(let k=0;k<8;k++){
     const face=group(floor)
     face.rotation.y=tau*(k+.5)/8
+    const corner=group(face,0,h-.132,r*1.089)
+    corner.rotation.y=-PI/8
+    bar(corner,ink,[-.37,-.066,.031],[-.5,.122,.18],.047)
     if(k%2===1){
      box(face,ink,0,h*.4,r*.899,.24*r,.43*h,.1)
      orb(face,ink,0,h*.61,r*.9,.12*r,.115*r,.054)
@@ -1466,7 +1844,7 @@ export function heritage(root,id){
    for(let j=0;j<6;j++){
     const x=k*(13.42+.5*cos(j)),y=.38*j,z=4-j*6.4
     crag(x,y,z,4.3,4.25)
-    broadleaf(x+.95*k,y,z-1.98,1+j%2*.51,j%4===1)
+    broadleaf(x+2.21*k,y,z-2.07,.93+j%2*.38,j%4===1)
     shrubs(x-k*1.06,y,z+1.73,1.32)
     if((j+(k+1)/2)%2===0){
      const house=group(still,x+.17*k,y,z-.28)
@@ -1482,6 +1860,12 @@ export function heritage(root,id){
       bar(house,gold,[side*.67,1.71,1.73],[side*.67,1.03,1.73],.032)
       const roof=box(house,slate,0,2.37,side*.9,4.43,.21,2.08)
       roof.rotation.x=side*.43
+      for(let j=-7;j<=7;j++){
+       const tile=bar(house,0x4e6175,[j*.25,2.872,0],[j*.25,2.027,side*1.85],.047)
+       tile.position.y+=.038
+      }
+      box(house,ink,0,1.97,side*1.871,4.48,.14,.203)
+      box(house,wood,0,1.91,side*1.548,4.16,.12,.18)
       box(house,ink,1.39*side,1.28,1.49,.68,.89,.092)
       for(let j=-1;j<2;j++)box(house,wood,1.39*side+.19*j,1.28,1.56,.05,.92,.05)
       for(let j=-2;j<=2;j++){
@@ -1500,7 +1884,7 @@ export function heritage(root,id){
   ridge(-22,-45,9,7)
   ridge(21,-48,10,8)
   const quay=group(still,1,0,-31.7)
-  quay.scale.y=.51
+  quay.scale.y=.56
   box(quay,stone[0],0,.91,0,29,2.15,9.8)
   for(let j=0;j<3;j++){
    box(quay,stone[j],0,1.87+.17*j,0,29.1+.14*j,.18,9.88+j*.12)
@@ -1525,22 +1909,52 @@ export function heritage(root,id){
      const a=w*(i-2.5)*.39
      cyl(p,red,a,y+1.21,d+.36,.097,.14,2.57,9)
      cyl(p,gold,a,y+2.05,d+.36,.155,.15,.12,9)
-     box(p,wood,a,y+2.29,d+.43,.26,.36,.78)
+     box(p,wood,a,y+2.187,d+.43,.26,.34,.78)
+     box(p,0x1d6671,a,y+2.168,d+.47,.57,.157,.41)
+     for(const k of sides)box(p,red,a+k*.183,y+2.13,d+.55,.441,.139,.29).rotation.z=.66*k
     }
     for(const k of sides){
      const front=group(p,0,y+2.28,0)
      if(k<0)front.rotation.y=PI
-     for(let row=0;row<4;row++){
-      const s=row/4,F=d+1.03
-      box(front,row?slate:ink,0,1.12*s*s,F*(.875-s),2*(w+1.07-.64*s),.21,F*.286).rotation.x=.098+.61*s
+     // Each pitched roof curls upward at the gable ends. Parallel clay
+     // tile ridges, a dark fascia and painted dougong finish the silhouette.
+     const e=w+1.06,F=d+1.03
+     function roofPoint(u,v){
+      const lift=.69*Math.pow(Math.abs(u),6)
+      return [u*(e-.71*v),1.07*v*v+lift*(1-.66*v),F*(1-v)]
+     }
+     const tiles=[],indices=[],shades=[]
+     const tone=new T.Color()
+     const cols=78
+     for(let v=0;v<=5;v++)for(let u=0;u<=cols;u++){
+      const point=roofPoint(u*2/cols-1,v/5)
+      const ridge=u%3===0
+      point[1]+=.14+(ridge?.054:0)
+      tiles.push(...point)
+      tone.set(ridge?0x637780:slate).toArray(shades,shades.length)
+      const j=v*(cols+1)+u
+      if(v!==0&&u!==0)indices.push(j-cols-2,j-cols-1,j-1,j-1,j-cols-1,j)
+     }
+     const panels=new T.BufferGeometry()
+     panels.setAttribute('position',new T.Float32BufferAttribute(tiles,3))
+     panels.setAttribute('color',new T.Float32BufferAttribute(shades,3))
+     panels.setIndex(indices)
+     panels.computeVertexNormals()
+     mesh(front,panels,paint)
+     for(let j=-8;j<8;j++)bar(front,ink,roofPoint(j/8,0),roofPoint((j+1)/8,0),.157)
+     for(const side of sides)for(let j=0;j<5;j++){
+      const ridge=bar(front,ink,roofPoint(side,j/5),roofPoint(side,(j+1)/5),.108)
+      ridge.position.y+=.113
      }
      for(const corner of sides){
-      const edge=group(front,corner*(w+.85),.076,d+.97)
-      bar(edge,ink,[0,0,0],[corner*.68,.51,0],.121)
-      bar(edge,slate,[0,0,0],[-corner*.49,.31,-d*.6],.135)
+      const edge=group(front,corner*e,.69,F)
+      bar(edge,ink,[0,0,0],[corner*.23,.48,-.09],.093)
+      bar(edge,slate,[corner*.23,.48,-.09],[corner*.29,.87,-.26],.059)
+      orb(edge,gold,corner*.25,.54,-.117,.09,.113,.091)
       if(k===1){
-       orb(edge,red,-corner*.34,-.43,.05,.23,.33,.23)
-       bar(edge,gold,[-corner*.34,-.1,.05],[-corner*.34,-.96,.05],.042)
+       orb(edge,red,-corner*.34,-.81,-.16,.26,.41,.26)
+       bar(edge,gold,[-corner*.34,-.25,-.16],[-corner*.34,-1.56,-.16],.052)
+       cyl(edge,gold,-corner*.34,-.81,-.16,.268,.268,.09,10)
       }
      }
     }
@@ -1549,8 +1963,12 @@ export function heritage(root,id){
   }
   hall(3.4,-.5,3,4.2)
   hall(-8.46,-1.21,1,3.27)
-  for(let j=0;j<6;j++)broadleaf(-11+4.37*j,1.16,-35.78,1.22,j%2===0)
-  for(const x of [-12,-4.55,-.8,9.38,12.1])shrubs(x,1.16,-30.71,1.23)
+  for(let j=0;j<7;j++)broadleaf(-12+4.06*j,1.26,-36.12,1.22,j%2===0)
+  for(let i=-6;i<=6;i++){
+   box(quay,stone[3],i*2.19,2.29,4.034,2.133,.05,.821)
+   if(i%2===0)box(quay,stone[2],i*2.19,2.29,3.12,2.133,.05,.836)
+  }
+  for(const x of [-12,-4.55,-.8,9.38,12.1])shrubs(x,1.32,-30.71,1.23)
   for(let i=0;i<29;i++){
    if(i>=8&&i<=11)continue
    box(quay,stone[3],i-14,2.86,4.64,.145,1.44,.145)
@@ -1568,7 +1986,7 @@ export function heritage(root,id){
   }
  }
  batch(still)
- return t=>{for(const fn of updates)fn(t)}
+ return t=>{for(const fn of updates)fn(reduced.matches?0:t)}
 }
 
 // Side scenes for the second half of the route. Keep all moving parts on
@@ -1578,7 +1996,7 @@ export function future(root,id){
  const pi=Math.PI,turn=2*pi,sides=[-1,1],sin=Math.sin,cos=Math.cos
  const snow=0xfffcf1,ink=0x193556,steel=0x6594b2,sky=0x36d9ed,sun=0xffc636
  const coral=0xf04a42,cobalt=0x206ede,aqua=0x00afae
- const stone=(p,c,x,y,z,w,h,d)=>mesh(p,new T.IcosahedronGeometry(1,0),c,x,y,z).scale.set(w,h,d)
+ const stone=(p,c,x,y,z,w,h,d)=>mesh(p,shape('stone-city',()=>new T.IcosahedronGeometry(1,0)),c,x,y,z).scale.set(w,h,d)
  function moving(x,y,z,build){
   const g=group(root)
   build(g)
@@ -1586,25 +2004,99 @@ export function future(root,id){
   g.position.set(x,y,z)
   return g
  }
+ // Rounded, tapered sections. The stacked profiles also give small buildings
+ // a readable silhouette in the background of a portrait view.
+ function profile(parent,color,x,y,z,points,n=24){
+  const geo=shape('city-profile'+[points,n],()=>new T.LatheGeometry(points.map(([r,h])=>new T.Vector2(r,h)),n))
+  return mesh(parent,geo,color,x,y,z)
+ }
+ function twig(parent,c,a,b,r){
+  const start=new T.Vector3(...a),delta=new T.Vector3(...b).sub(start)
+  const m=cyl(parent,c,...start.addScaledVector(delta,.5).toArray(),r*.5,r,delta.length(),5)
+  m.quaternion.setFromUnitVectors(upVector,delta.normalize())
+ }
  function grove(x,y,z,size,i){
   const g=group(still,x,y,z)
   g.scale.setScalar(size)
-  cyl(g,0x925032,0,.75,0,.13,.21,1.5,7)
-  const greens=[0x21a877,0x73c543,0x98d545,0x35955c]
-  if(i%3){
-   stone(g,greens[i%4],0,1.75,0,.99,1.3,.99)
-   stone(g,greens[(i+1)%3],.39,2.1,.08,.7,.84,.73)
-  }else{
-   for(let j=0;j<3;j++)cyl(g,greens[j],0,1.45+j*.59,0,.05,1.1-j*.22,1.67,8)
+  g.rotation.y=i*2.4
+  const wood=0x734732
+  twig(g,wood,[0,-.2,0],[.09,1.5,.08],.21)
+  if(i%3===0||z<-24){
+   // Three scalloped skirts taper into the top of each cedar.
+   for(let j=0;j<3;j++){
+    const node=group(g,0,.87+j*.65,0)
+    node.rotation.y=.53*j
+    const tree=profile(node,[0x126855,0x148b64,0x5ebc58][j],0,0,0,
+     [[.06,-.04],[1.05,0],[.74,.34],[0,1.53]],7)
+    tree.scale.setScalar(1-j*.165)
+   }
+   return
+  }
+  const tones=i%7===1&&id===5?[0xd14d26,0xf68329,0xffc14c]:[0x126d57,0x229957,0x7fca38]
+  const willow=id===7&&i%2&&z>-17
+  // The top and shaded underside of each crown share an uneven rim.
+  for(let j=0;j<4;j++){
+   const a=turn*j/3,X=j===3?.1:.66*cos(a),Z=j===3?0:.6*sin(a),Y=1.88+(j===3?.91:j*.21)
+   twig(g,wood,[.06,.9+j*.13,0],[X,Y,Z],.122)
+   const crown=group(g,X,Y,Z)
+   const leaf=profile(crown,tones[j===3?2:j%2],0,0,0,[[0,-.53],[.78,-.21],[.8,.18],[.5,.48],[0,.56]],7)
+   leaf.rotation.z=.32*sin(a)
+   if(j<3)profile(crown,tones[2],-.17,.37,.07,[[.47,-.13],[.51,.06],[0,.34]],6)
+   if(willow&&j<3)for(let n=0;n<5;n++){
+    const angle=a+(n-2)*.41
+    const drape=profile(crown,n%2?0x76b934:0x99cf45,.69*cos(angle),.05,.69*sin(angle),[[0,-1.45],[.1,-.46],[.16,0],[0,.19]],5)
+    drape.scale.y=.63+.23*cos(n*2.4+j)
+   }
   }
  }
  function tower(x,y,z,w,d,floors,accent){
-  const g=group(still,x,y,z)
-  box(g,snow,0,floors*.65,0,w,floors*1.3,d)
-  for(let i=0;i<floors;i++)box(g,i%2?0x327bab:0x235590,0,.8+1.3*i,0,w+.03,.8,d+.03)
-  for(const s of sides)box(g,snow,s*w*.46,.65*floors,d*.5,w*.08,1.3*floors,.24)
-  box(g,accent,0,floors*1.3,0,w+.36,.36,d+.36)
-  box(g,steel,-w*.15,floors*1.3+.38,0,w*.39,.58,d*.47)
+  const g=group(still,x,y,z),h=floors*1.29
+  g.scale.set(w/5,1,d/5)
+  const high=id===8&&z<-34
+  g.rotation.y=sin(z)*.28
+  const steelBlue=high?0x2664a2:0x125485
+  const radius=2.42
+  // Glass curtain wall with horizontal ribbons of light and a crown.
+  cyl(g,steelBlue,0,h*.5,0,radius-.18,radius,h,14)
+  for(let j=0;j<floors;j++){
+   const r=radius-.18*j/floors
+   cyl(g,j%3===0?sky:snow,0,j*1.29+.1,0,r+.075,r+.18,.23,14)
+  }
+  for(let j=0;j<14;j++){
+   const a=turn*j/14,frame=group(g)
+   frame.rotation.y=a
+   box(frame,j%3?0x528eb4:snow,0,h*.5,radius-.055,j%3?.086:.34,h,.28).rotation.x=-.022
+   if(j%3===0)box(frame,accent,0,h*.5,radius+.114,.12,h-.18,.14).rotation.x=-.022
+  }
+  profile(g,snow,0,h,0,[[2.26,-.26],[2.65,-.02],[2.65,.15],[2.05,.26],[0,.26]],14)
+  cyl(g,accent,0,h+.38,0,1.84,1.93,.29,14)
+  cyl(g,ink,0,h+.58,0,1.48,1.7,.19,14)
+  if(high)cyl(g,steel,0,h+1.33,0,.04,.15,1.52,6)
+ }
+ function observatory(parent,x,y,z,r,angle){
+  const g=group(parent,x,y,z)
+  g.scale.setScalar(r)
+  g.rotation.y=angle
+  // A ribbed split-shell roof opening onto a telescope.
+  for(const side of sides){
+   const cap=group(g)
+   cap.rotation.y=side*pi/2
+   mesh(cap,new T.SphereGeometry(1,16,9,.18,pi-.36,0,pi*.5),0x85c3db)
+   for(let j=0;j<5;j++){
+    const az=.18+j*(pi-.36)/4
+    mesh(cap,new T.SphereGeometry(1.014,2,8,az-.023,.046,0,pi*.5),j%4?snow:cobalt)
+   }
+  }
+  mesh(g,new T.SphereGeometry(.954,20,8,0,turn,0,pi*.5),ink)
+  const scope=group(g)
+  scope.rotation.x=.94
+  cyl(scope,steel,0,.98,0,.126,.149,.57,12)
+  cyl(scope,ink,0,1.24,0,.179,.179,.18,12)
+  cyl(scope,sky,0,1.34,0,.131,.127,.026,12)
+  for(let k=0;k<18;k++){
+   const a=k*turn/18
+   box(g,k%3?0x498bac:sun,1.04*sin(a),-.19,1.04*cos(a),.18,.11,.11).rotation.y=a
+  }
  }
  if(id===5){
   // A suspended cabin counter-rotates at every spoke. The coaster curves
@@ -1719,20 +2211,159 @@ export function future(root,id){
     }
    }
   }
-  for(const [a,b,radius,colour] of [[10,-30,3.83,0xf563ac],[-12.6,-8,2.72,coral],[12,-2,2.21,cobalt]]){
-   const tent=group(still,a,-3,b)
-   cyl(tent,snow,0,1.3,0,radius*.82,radius*.87,2.7)
-   for(let j=0;j<16;j++){
-    const a=j*turn/16
-    mesh(tent,new T.CylinderGeometry(.05,radius,radius*.91,2,1,true,a,turn/16),j%2?snow:colour,0,2.6+radius*.455,0)
-    if(j%2===0)box(tent,colour,radius*.841*sin(a),1.38,radius*.841*cos(a),radius*.29,2.6,.16).rotation.y=a
+  // The plaza fountain has a tiered stone lip and parabolic water jets.
+  profile(still,snow,0,-2.53,-10,[[.91,0],[.74,.22],[.35,.39],[.33,.9],[1.04,1.29],[1.11,1.48],[0,1.48]],28)
+  cyl(still,sky,0,-1.02,-10,.93,.91,.1,24)
+  for(let j=0;j<10;j++){
+   const a=j*turn/10
+   const line=[]
+   for(let k=0;k<=8;k++){
+    const u=k/8,r=.42+2.16*u
+    line.push(new T.Vector3(r*cos(a),-1.02+3.39*u-5.07*u*u,-10+r*sin(a)))
    }
-   orb(tent,sun,0,2.66+radius*.91,0,.34,.34,.34)
+   mesh(still,new T.TubeGeometry(new T.CatmullRomCurve3(line),10,.052,5,false),0xaaffff)
+   const tile=group(still,0,-2.8,-10)
+   tile.rotation.y=a
+   box(tile,0xda7c52,4.1,.005,0,.71,.08,.57).rotation.y=pi/4
   }
+  // Open-sided merry-go-rounds with scalloped skirts, brass finials
+  // and miniature horses suspended on a rotating turntable.
+  for(const [a,b,radius,colour] of [[9.8,-30,4.2,0xf563ac],[-11.86,-8,3.72,coral],[11.78,-2,2.92,cobalt]]){
+   const tent=group(still,a,-2.94,b)
+   tent.scale.setScalar(radius/3.1)
+   profile(tent,ink,0,0,0,[[2.9,0],[2.93,.22],[2.8,.37],[0,.38]],32)
+   for(const [c,y,r,h] of [[sun,.19,2.97,.12],[colour,.34,2.82,.21],[0xffe0a2,.5,2.69,.13],
+    [snow,1.86,.69,2.8],[sun,.76,.83,.18],[sun,2.98,.81,.27],[colour,3.28,3,.51],[sun,3.56,3.09,.122]])
+    cyl(tent,c,0,y,0,r,r,h,32)
+   for(let j=0;j<20;j++){
+    const a=j*turn/20
+    const sector=group(tent)
+    sector.rotation.y=a
+    mesh(sector,new T.LatheGeometry([[3.16,3.59],[2.58,3.76],[1.39,4.26],[.62,4.84],[.17,5.7]]
+     .map(([r,y])=>new T.Vector2(r,y)),2,-pi/20,turn/20),j%2?snow:colour)
+    const scallop=cyl(sector,j%2?snow:colour,0,3.03,2.97,.48,.48,.13,12)
+    scallop.rotation.x=pi/2;scallop.scale.x=1.03
+    stone(sector,0xffef9b,0,3.28,3.04,.139,.16,.139)
+    if(j%2===0){
+     cyl(sector,0xb36232,0,1.79,.69,.08,.11,2.53,8)
+     cyl(sector,sun,0,1.79,2.65,.045,.058,2.53,8)
+    }
+   }
+   profile(tent,sun,0,5.6,0,[[.12,0],[.29,.17],[.17,.4],[.04,.48],[.04,1.17]],12)
+   box(tent,colour,.43,6.51,0,.84,.44,.05)
+   const carousel=moving(a,-2.94,b,g=>{
+    for(let j=0;j<7;j++){
+     const axle=group(g)
+     axle.rotation.y=j*turn/7
+     cyl(axle,0xe39b26,0,1.79,1.87,.053,.053,2.58,7)
+     const horse=group(axle,0,1.36+.21*cos(j*3.5),1.89)
+     const coat=j%2?0xffe8be:snow
+     const trim=colours[(j+1)%5]
+     const pillow=(c,x,y,w,h,d)=>{
+      const m=mesh(horse,shape('carousel',()=>new T.SphereGeometry(1,7,5)),c,x,y,0)
+      m.scale.set(w,h,d)
+      return m
+     }
+     pillow(coat,0,0,.57,.283,.24)
+     pillow(coat,.36,.28,.165,.34,.172).rotation.z=-.28
+     pillow(coat,.53,.51,.29,.156,.154).rotation.z=-.41
+     pillow(trim,.25,.39,.084,.31,.17).rotation.z=-.5
+     pillow(trim,-.51,-.09,.093,.38,.123).rotation.z=-.5
+     pillow(trim,-.08,.143,.286,.174,.258)
+     for(const s of sides)bar(horse,coat,[.33*s,0,0],[.56*s,-.44,0],.081)
+    }
+   })
+   carousel.scale.copy(tent.scale)
+   motion.push(t=>{carousel.rotation.y=.54*t})
+  }
+  for(const s of sides)for(let j=0;j<7;j++){
+   const z=3.4-j*4.35
+   const lamp=group(still,7.54*s,-2.9,z)
+   profile(lamp,ink,0,0,0,[[.26,0],[.21,.37],[.08,.56],[.067,2.49],[.28,2.57]],8)
+   profile(lamp,0xffdf83,0,0,0,[[.22,2.52],[.29,2.69],[.28,3.01],[.17,3.15]],8)
+   cyl(lamp,ink,0,3.18,0,.079,.38,.28,8)
+   box(lamp,0xf2a648,0,2.31,0,1.62,.077,.078)
+   for(const k of sides){
+    box(lamp,j%2?0xe15a69:0x1b99ae,.48*k,1.78,0,.56,.99,.069)
+    box(lamp,snow,.48*k,1.8,.042,.28,.28,.019).rotation.z=pi/4
+   }
+  }
+
   sign(root,'合肥融创乐园',2.8,1.28,-27.9,7.7,1.56,'#b42655','#fffce9')
   for(const a of [0,5.6])cyl(still,sun,a,-.9,-28,.13,.17,4.3)
  }
  if(id===6){
+  // Low platform screen doors, change-of-material strips and local
+  // wayfinding. The canopy leaves the whole central play lane visible.
+  const enamel=0x183c5a,signal=0xf22e46
+  const glass=new T.MeshStandardMaterial({color:0x61c6ea,transparent:true,opacity:.26,depthWrite:false,roughness:.16})
+  for(const side of sides){
+   const x=8.7*side
+   mesh(root,new T.BoxGeometry(.034,1.53,34.89),glass,x,.994,-8.5)
+   for(const [y,c,w,h] of [[.24,enamel,.23,.46],[.56,steel,.09,.07],[1.04,signal,.095,.12],[1.7,enamel,.17,.15],[1.8,snow,.19,.06]])
+    box(still,c,x,y,-8.5,w,h,35)
+   box(still,0x27658c,side*6.93,.026,-8.5,.16,.019,34.84)
+   for(let j=0;j<14;j++){
+    const z=7.75-2.5*j
+    box(still,steel,x,.96,z,.21,1.55,.13)
+    if(j%2===0){
+     box(still,enamel,x,1.02,z,.29,1.97,.53)
+     box(still,0x5bffe4,x,1.96,z,.31,.12,.41)
+     box(still,snow,x-side*.16,.94,z,.04,.43,.34)
+    }else{
+     for(const k of sides){
+      const mark=box(still,0xffe9be,side*8.14,.056,z+k*.76,.52,.018,.085)
+      mark.rotation.y=side*k*.65
+     }
+    }
+   }
+   for(let j=0;j<6;j++){
+    const z=3.8-j*5.2
+    const truss=group(still,side*13.51,0,z)
+    truss.scale.x=side
+    for(const [y,r,c,h] of [[.01,.53,ink,1],[2.51,.36,0x56758a,4.8],[4.5,.43,signal,.49],[4.94,.56,steel,.44]])
+     cyl(truss,c,0,y,0,r,r,h,8)
+    box(truss,steel,-1.28,5.48,0,4.68,.44,.49)
+    box(truss,snow,-2.06,5.23,0,2.8,.093,.29)
+    bar(truss,ink,[-.23,3.58,0],[-2.1,5.48,0],.16)
+    if(j!==0&&j!==4)continue
+    // Line badges project inwards from the wall, above the train roofs.
+    const badge=group(root,side*9.26,3.94,z-2.55)
+    badge.rotation.y=-side*.73
+    sign(badge,'1 号线',0,0,0,2.61,1.06,'#d01d3a','#ffffff')
+    const bracket=group(badge)
+    box(bracket,ink,0,0,-.12,2.8,1.25,.16)
+    for(const k of sides)bar(bracket,steel,[.88*k,.58,-.15],[.88*k,1.62,-.15],.07)
+    batch(bracket)
+   }
+   for(const [x,y,c,h,w] of [[13.45,5.84,0x335472,.69,4.69],[11.7,5.45,snow,.17,.36],[10.78,5.83,signal,.22,.19],[9.75,5.56,steel,.21,.16]])
+    box(still,c,x*side,y,-8.5,w,h,35)
+   for(let j=0;j<7;j++){
+    const z=5-j*5
+    cyl(still,ink,7.34*side,.15,z,.35,.37,.3,12)
+    cyl(still,steel,7.34*side,1.31,z,.226,.23,.97,12)
+    cyl(still,ink,7.34*side,1.95,z,.238,.238,.22,12)
+   }
+  }
+  // Recessed equipment covers and paired direction markers, clear of
+  // the red boss telegraph in the middle of the floor.
+  for(const side of sides){
+   for(let j=0;j<7;j++){
+    const pad=group(still,side*5.96,.035,5.63-j*4.8)
+    box(pad,0x89adb9,0,0,0,.78,.036,1.66)
+    for(let k=0;k<6;k++)box(pad,0x557990,0,.025,.56-k*.224,.57,.024,.099)
+   }
+   for(let j=0;j<6;j++){
+    const arrow=group(still,side*2,.029,7.01-j*5.43)
+    for(const k of sides)box(arrow,0x73a2b6,.18*k,0,0,.51,.027,.13).rotation.y=-k*.72
+   }
+  }
+  for(let j=0;j<28;j++){
+   const x=(j-13.5)*.47
+   box(still,0xaac5d4,x,2.7,-27.84,.39,5.4,.08)
+   box(still,0xfff9cd,x,5.98,-27.72,.42,.22,.26)
+  }
+
   // Underground cutaway. The wells, rails and tunnel mouths sit outside
   // the platform. The trains never cross the pedestrian play space.
   const red=0xe52443,wall=0x354866
@@ -1781,10 +2412,24 @@ export function future(root,id){
     for(const end of sides){
      const cab=group(g,0,0,end>0?0:-3*10.9)
      if(end<0)cab.rotation.y=pi
-     orb(cab,red,0,.98,5.08,1.84,1.74,1.19)
-     orb(cab,ink,0,1.42,5.69,1.61,1.1,.72)
-     box(cab,sun,0,1.92,6.35,1.14,.17,.09)
-     for(const k of sides)orb(cab,end>0?snow:0xff9761,k*1.07,.43,6,.31,.17,.16)
+     // Rounded nose, wrapped windscreen, light wells, wipers and skirt.
+     const cap=(c,y,z,w,h,d)=>{
+      const m=mesh(cab,shape('tram-window',()=>new T.SphereGeometry(1,22,13)),c,0,y,z)
+      m.scale.set(w,h,d)
+      return m
+     }
+     cap(red,1.04,5.09,1.85,1.78,1.24)
+     cap(0x0c213e,1.46,5.58,1.739,1.22,.89)
+     cap(0x214665,1.43,5.63,1.638,1.09,.872)
+     cap(ink,.031,5.78,1.63,.294,.61)
+     box(cab,ink,0,2.11,6.312,1.17,.34,.11)
+     box(cab,sun,0,2.11,6.38,.86,.132,.03)
+     for(const k of sides){
+      orb(cab,ink,k*1.097,.413,6,.423,.241,.2)
+      orb(cab,end>0?0xfff3a1:0xff6752,k*1.097,.435,6.09,.347,.155,.176)
+      bar(cab,ink,[k*.42,.783,6.41],[k*.9,1.398,6.42],.033)
+      bar(cab,0xb7dfef,[k*1.16,1.84,6.163],[k*.85,2.05,6.25],.052)
+     }
     }
    })
    train.rotation.y=s>0?0:pi
@@ -1798,9 +2443,63 @@ export function future(root,id){
    box(still,sky,6.63*s,2.5,-26.46,.16,5.6,.19)
   }
   sign(root,'合肥地铁  1 号线',0,4.04,-27.68,10.62,1.52,'#dd1534','#ffffff')
-  sign(root,'万年埠站',0,1.91,-27.65,6.4,1.55,'#152f4f','#ffffff')
+  // The exit hoop sits in the centre of the platform, between both signs.
+  for(const side of sides)
+   sign(root,'万年埠站',side*4.13,1.96,-27.65,3.52,1.18,'#152f4f','#ffffff')
  }
  if(id===7){
+  // A nesting bank has emergent sedges, lotus pads with a real notch,
+  // and the remains of a low woven fence. Keep the flight path clear.
+  const padShape=new T.Shape()
+  padShape.moveTo(0,0)
+  padShape.absarc(0,0,1,.2,turn-.2,false);padShape.lineTo(0,0)
+  const lily=shape('lily',()=>new T.ShapeGeometry(padShape,9))
+  for(const s of sides){
+   for(let j=0;j<4;j++){
+    const x=s*(13.9+1.42*sin(j*2.7)),z=3-7.37*j
+    const bank=group(still,x,-1.53,z)
+    bank.scale.x=s
+    const shore=profile(bank,0x966c44,0,0,0,[[3.74,-.32],[3.7,.23],[3.26,.46],[2.65,.57]],12)
+    shore.scale.z=1.12
+    profile(bank,0x77a847,0,0,0,[[3.44,.37],[2.97,.62],[1.92,.75],[0,.84]],12).scale.z=1.12
+    for(let k=0;k<8;k++){
+     const u=k*2.4,v=-2.82+.61*sin(u),w=2.48*cos(u*4)
+     stone(bank,k%2?0x7f8e80:0xb6b790,v,.18,w,.47,.37,.69)
+     for(let n=0;n<3;n++){
+      const a=n*2.1
+      const blade=profile(bank,n%2?0x61ac4b:0xa0c73f,v+.29*cos(a),.28,w+.37*sin(a),
+       [[.064,0],[.106,.71],[0,1.15]],4)
+      blade.rotation.z=.73*cos(a)
+      blade.scale.y=.54+.39*sin(u+a)
+     }
+    }
+    for(let m=0;m<9;m++){
+     const pad=mesh(bank,lily,m%2?0x329955:0x4fbe6d,-4.69+sin(m*1.77),.107,2.7*cos(m*2.41))
+     pad.rotation.set(-pi/2,0,m)
+     pad.scale.setScalar(.36+.13*cos(m*5.32))
+     if(m%4===0)for(let i=0;i<8;i++){
+      const b=i*turn/8
+      const petal=group(bank,pad.position.x,.13,pad.position.z)
+      petal.rotation.y=b
+      profile(petal,i%2?0xffd3cb:0xff78a3,.08,0,0,[[0,0],[.102,.154],[0,.4]],5).rotation.z=-.76
+     }
+    }
+   }
+   const fence=group(still,s*9.92,-1.51,s<0?-9.71:-15.47)
+   fence.rotation.y=-.32*s
+   for(let j=0;j<5;j++){
+    const z=j*1.24
+    cyl(fence,0x986843,0,.58,z,.139,.18,1.99,8)
+    cyl(fence,0xffd896,0,1.56,z,.143,.143,.064,8)
+    cyl(fence,0xefc175,0,1.28,z,.161,.161,.21,8)
+    if(!j)continue
+    for(const h of [.51,1.33]){
+     bar(fence,0xd59962,[0,h,z-1.24],[0,h-.14,z-.62],.043)
+     bar(fence,0xd59962,[0,h-.14,z-.62],[0,h,z],.043)
+    }
+   }
+  }
+
   // Reed shoals, island observatory, dam gates and a V of egrets.
   for(const s of sides){
    for(let j=0;j<5;j++){
@@ -1835,8 +2534,8 @@ export function future(root,id){
   tower(-2,-.21,-36,7,4,3,cobalt)
   cyl(island,snow,2,3.23,3,2.68,2.89,4.22)
   cyl(island,cobalt,2,5.32,3,2.86,2.86,.39)
-  orb(island,0xc3f0f6,2,5.51,3,2.66,2.69,2.66)
-  for(let j=0;j<19;j++)grove(-15+j*.94,-.23,-28.6+1.85*sin(j*2),.65+.31*sin(j*1.2),j)
+  observatory(island,2,5.51,3,2.66,.46)
+  for(let j=0;j<11;j++)grove(-15+j*1.46,-.23,-28.6+1.85*sin(j*2),.65+.31*sin(j*1.2),j)
   const dam=group(still,5,0,-30.8)
   dam.rotation.y=-.24
   for(let j=0;j<7;j++){
@@ -1868,10 +2567,19 @@ export function future(root,id){
    bar(bird,snow,[0,.03,-.33],[0,.25,-.69],.091)
    orb(bird,snow,0,.26,-.72,.138,.135,.17)
    bar(bird,sun,[0,.26,-.8],[0,.2,-1.13],.047)
+   for(const side of sides){
+    bar(bird,0x334958,[side*.046,-.08,.38],[side*.081,-.093,.89],.024)
+    stone(bird,ink,side*.13,.28,-.75,.018,.032,.034)
+   }
    batch(bird)
    for(const s of sides){
     const wing=group(bird)
-    orb(wing,snow,s*.58,.02,0,.65,.062,.298)
+    for(let i=0;i<5;i++){
+     const plume=mesh(wing,shape('egret-primary',()=>new T.SphereGeometry(1,7,4)),i%2?snow:0xdeefff,s*(.622-i*.066),.05,.127*i-.185)
+     plume.rotation.y=s*(-.23+i*.095)
+     plume.scale.set(.64-i*.063,.057,.129)
+    }
+    batch(wing)
     motion.push(t=>{wing.rotation.z=s*(.22+.61*sin(4.2*t+j))})
    }
   }
@@ -1880,6 +2588,39 @@ export function future(root,id){
   })
  }
  if(id===8){
+  // Radial service galleries and access stairs make the observatory
+  // drums part of the campus, above the low utility channels.
+  for(const s of sides)for(let j=0;j<3;j++){
+   const g=group(still,14*s,0,-.5-j*13)
+   g.scale.x=s
+   for(let k=0;k<16;k++){
+    const strut=group(g)
+    strut.rotation.y=k*turn/16
+    box(strut,steel,0,.24,2.8,.29,1.74,.17)
+    box(strut,k%4?0x49cdec:sun,0,.26,2.91,.127,.84,.072)
+    box(strut,ink,0,1.368,2.76,.065,.59,.062)
+   }
+   for(const [y,r,c] of [[1.11,2.81,snow],[1.64,2.8,steel]])
+    mesh(g,shape('guard'+r,()=>new T.TorusGeometry(r,.061,4,24)),c,0,y,0).rotation.x=pi/2
+   for(let k=0;k<7;k++)box(g,k%2?steel:0x97b4c7,-1,.995-k*.275,2.73+.319*k,1.61,.218,.39)
+   for(const x of [-1.78,-.21])bar(g,sun,[x,1.62,2.73],[x,-.18,4.84],.063)
+  }
+  for(const s of sides){
+   for(let j=0;j<6;j++){
+    const conduit=group(still,s*9.8,-.86,6-j*6.5)
+    conduit.scale.x=s
+    for(let i=0;i<5;i++){
+     box(conduit,0x5b7f96,0,.077,i*.41-1,.81,.156,.27)
+     box(conduit,0x225674,0,.181,i*.41-1,.59,.045,.139)
+    }
+    for(const n of [-1,1]){
+     const z=n*1.66
+     for(let k=0;k<3;k++)box(conduit,0x268fa6,1.49+.75*k,.145,z,.37,.068,.4)
+    }
+   }
+   for(const k of [0,1])bar(still,k?cobalt:steel,[8.84*s,-.658+k*.29,9],[8.84*s,-.658+k*.29,-29],.142)
+  }
+
   // A sectioned plasma ring sits above the laboratory court. The opening
   // between its ribs lets the moving plasma remain visible from above.
   box(still,0x4e82a8,0,-2.66,-14,77,2.68,79)
@@ -1895,10 +2636,10 @@ export function future(root,id){
      const a=group(still,s*14,0,z)
      for(const [y,r,h,c] of [[0,2.8,2,ink],[1,2.71,.33,sky],[1.56,2.23,.87,snow],[2,2.12,.23,cobalt]])
       cyl(a,c,0,y,0,r,r,h,20)
-     orb(a,0x6cbfff,0,2.17,0,2.04,1.51,2.04)
+     observatory(a,0,2.15,0,2.04,-s*.92)
     }
    }
-   for(let i=0;i<7;i++)tower((18+i*5)*s,-1,-40+3.12*cos(i),4.54,5,5+(i*7)%6,sky)
+   for(let i=0;i<4;i++)tower((18+i*5)*s,-1,-40+3.12*cos(i),4.54,5,5+(i*7)%6,sky)
   }
   const lab=group(still,-5,0,-33)
   for(const [y,r,h,c] of [[0,7.6,1.93,ink],[1.08,7.32,.45,sky],[1.5,7,.52,snow],[2.06,6.72,.64,steel]])
@@ -1946,61 +2687,162 @@ export function future(root,id){
   }
  }
  if(id===9){
-  // Continents built from individual patches of the same sphere. Clouds
-  // stay slightly above the surface and drift independently of the crust.
-  const earth=moving(-5,-1.18,-35,g=>{
-   const radius=8.8
-   mesh(g,new T.SphereGeometry(radius,64,32),0x187aed)
-   const tile=pi/38
-   const regions=[[-.74,.53,.75,.47],[-1.37,.34,.46,.31],[-.54,-.12,.23,.39],
-     [-.16,.72,.88,.39],[.31,.4,.68,.47],[.87,.35,.37,.31],[.11,.01,.2,.27],
-     [.77,-.57,.33,.24],[-.92,-.45,.15,.23],[.57,-.19,.32,.092],[1,.07,.075,.24]]
-   // Merge same-colour tiles on each parallel before building the mesh.
-   for(let j=0;j<38;j++){
-    const b=pi/2-(j+.5)*tile
-    let begin=-22,colour=0
-    for(let k=-22;k<=22;k++){
-     const a=(k+.5)*tile
-     const inside=regions.some(([x,y,w,h])=>((a-x)/w)**2+((b-y)/h)**2<1+.17*sin(17*a+37*b))
-     const land=inside||Math.abs(b)>1.18+.09*sin(5*a)
-     const next=(!land||k===22)?0:Math.abs(b)>1.12?snow:sin(4*a+7*b)>.72?0x9cdc47:0x3cca96
-     if(next===colour)continue
-     const count=k-begin
-     if(colour)mesh(g,new T.SphereGeometry(radius+.063,count,2,pi/2+begin*tile,tile*count,j*tile,tile),colour)
-     begin=k
-     colour=next
+  // Locally painted orbital globes. Vector coastlines, cloud bands and
+  // ridges stay continuous when the camera approaches the exit gate.
+  function globe(parent,r,draw){
+   const image=document.createElement('canvas')
+   image.width=1024;image.height=512
+   const ctx=image.getContext('2d')
+   draw(ctx)
+   const map=new T.CanvasTexture(image)
+   map.colorSpace=T.SRGBColorSpace
+   map.wrapS=T.RepeatWrapping
+   const ball=mesh(parent,new T.SphereGeometry(r,64,36),new T.MeshStandardMaterial({map,roughness:.82,fog:false}))
+   return ball
+  }
+  function oval(ctx,x,y,w,h,c,a=0){
+   ctx.fillStyle=c
+   ctx.beginPath();ctx.ellipse(x,y,w,h,a,0,turn);ctx.fill()
+  }
+  // A fixed deep-sky backdrop keeps the haze behind the silhouettes.
+  // One local texture and one draw, no per-frame noise or pixel copies.
+  const night=document.createElement('canvas')
+  night.width=1024;night.height=640
+  const skybox=night.getContext('2d')
+  skybox.fillStyle='#080c29';skybox.fillRect(0,0,night.width,night.height)
+  function haze(x,y,w,h,c){
+   skybox.save()
+   skybox.translate(x,y);skybox.rotate(-.26);skybox.scale(w,h)
+   const fade=skybox.createRadialGradient(0,0,0,0,0,1)
+   fade.addColorStop(0,c);fade.addColorStop(1,'transparent')
+   skybox.fillStyle=fade;skybox.fillRect(-1,-1,2,2)
+   skybox.restore()
+  }
+  skybox.globalCompositeOperation='lighter'
+  for(let j=0;j<112;j++){
+   const x=60+j*8.1,y=332-(x-500)*.32+65*sin(j*7.12)+18*sin(j*.44)
+   const w=46+24*cos(j)
+   haze(x,y,w,w*.65,j%4?'#2240ae3e':'#6c28807e')
+  }
+  for(let i=0;i<1480;i++){
+   const x=(i*13.7547)%1024,y=320+sin(i*9.1012)*304,r=.36+.36*cos(i*13.76)
+   oval(skybox,x,y,r,r,i%5?'#d4e6ffa6':'#fff2c8')
+   if(i%26===0){
+    haze(x,y,8,8,'#467bea')
+    oval(skybox,x,y,.66,2.9,'#d4e6ff')
+    oval(skybox,x,y,2.7,.61,'#d4e6ff')
+   }
+  }
+  const map=new T.CanvasTexture(night)
+  map.colorSpace=T.SRGBColorSpace
+  mesh(root,new T.PlaneGeometry(158,99),new T.MeshBasicMaterial({map,fog:false}),0,-18,-60).rotation.x=-.54
+
+  const earth=group(root,-4,-2.38,-37)
+  const blue=globe(earth,9.65,ctx=>{
+   const sea=ctx.createLinearGradient(0,0,0,512)
+   for(const [s,c] of [[0,'#153e9e'],[.34,'#1c99ff'],[.54,'#107fef'],[1,'#063580']])sea.addColorStop(s,c)
+   ctx.fillStyle=sea;ctx.fillRect(0,0,1024,512)
+   // Roughly the eastern hemisphere, painted like a child's globe.
+   const land=[
+    'M-23 88 Q17 39 63 79 L83 60 Q115 112 100 65 L142 43 178 49 161 69 200 48 247 65 257 76 320 60 341 88 415 81 376 98 358 117 337 154 333 142 349 112 326 108 298 121 337 127 Q322 151 306 156 L302 180 293 188 288 164 277 175 269 174 276 181 266 185 279 193 270 198 274 203 273 212 264 222 248 225 244 222 240 228 237 234 247 251 237 265 223 248 217 263 227 280 214 268 209 250 203 246 198 229 190 225 Q177 223 170 246 L151 267 141 255 127 234 129 228 120 230 113 223 94 212 104 233 74 251 53 210 48 178 25 159 4 172 -14 151 Z',
+    'M-35 183 L29 186 58 206 72 241 99 248 69 278 53 347 19 368 11 314 -17 290 -63 268 Z',
+    'M268 319 Q273 301 297 303 Q302 314 326 292 L332 297 Q351 323 355 305 L361 287 Q377 323 386 337 Q378 376 348 371 Q312 341 280 365 Q267 368 268 319 Z',
+    'M210 261 Q240 279 257 287 Q249 298 210 261 Z M265 282 Q249 260 297 247 C287 253 305 272 279 281 Z M320 259 Q348 268 375 274 Q370 293 340 279 Z',
+    'M303 198 Q309 186 325 184 L334 166 333 183 322 191 315 190 Z M325 165 L336 154 347 163 337 168 Z M294 229 L302 234 303 248 296 243 Z M407 379 L429 348 424 367 411 389 Z',
+    'M400 78 L526 56 663 71 723 124 687 137 659 196 623 205 605 234 587 245 551 222 529 173 495 121 457 106 Z M605 240 L649 232 728 272 706 301 676 335 633 404 622 314 590 281 Z'
+   ].map(d=>new Path2D(d))
+   for(const offset of [0,1024]){
+    ctx.save();ctx.translate(offset,0)
+    ctx.lineJoin='round'
+    for(const path of land){
+     for(const [lineWidth,stroke] of [[11,'#42e6ed80'],[5,'#6ff7e9'],[2,'#fee292']]){
+      ctx.lineWidth=lineWidth;ctx.strokeStyle=stroke;ctx.stroke(path)
+     }
+     ctx.fillStyle='#42c780';ctx.fill(path)
+    }
+    ctx.clip(land[0])
+    for(let j=0;j<70;j++)oval(ctx,168+178*sin(7*j),132+90*sin(4.7*j),14+j%36,12+j%9,
+     ['#5fd27e','#97d957','#33b479','#b5d44c'][j%4],.4*sin(j))
+    oval(ctx,155,176,74,24,'#ebcc75',-.19)
+    for(let j=0;j<13;j++)oval(ctx,116+j*9,193+6*sin(j*.4),11,5,'#f9faf2',.35)
+    ctx.restore()
+   }
+   for(let j=0;j<44;j++)oval(ctx,265+j*2.51,292+8*sin(j*9.1),1.9,1.3,'#6bda89')
+   for(let i=0;i<80;i++){
+    const x=i*12.8
+    oval(ctx,x,0,42,43+11*sin(i*.5),'#e8fbff')
+    oval(ctx,x,510,58,55+11*sin(i*.9),'#ebfcff')
+   }
+  })
+  blue.rotation.z=-.18
+  motion.push(t=>{blue.rotation.y=.23*sin(.072*t)})
+  const cloud=globe(earth,9.84,ctx=>{
+   for(let i=0;i<57;i++){
+    const x=(i*391)%1024,y=66+((i*139)%363)
+    for(let j=0;j<12;j++){
+     const size=.65+sin(pi*j/12)*2.66
+     oval(ctx,x+j*6,y+sin(j*.43+i)*size*1.3,6+size*1.21,size,'rgba(246,254,255,.89)',.29*sin(i+j*.46))
     }
    }
   })
-  motion.push(t=>{earth.rotation.y=.31*sin(.076*t);earth.rotation.z=-.16})
-  for(let i=0;i<21;i++){
-   const a=1.29*sin(i*3.1)+.66*cos(i*3.5),b=.88*sin(i*9.16)
-   mesh(still,new T.SphereGeometry(9.04,7,3,pi/2+a,.08+.28*(i%3),pi/2+b,.057),0xe6f8ff,-5,-1.18,-35)
+  cloud.material.transparent=true
+  cloud.material.depthWrite=false
+  cloud.material.opacity=.83
+  cloud.material.emissive.set(0x536570)
+  motion.push(t=>{cloud.rotation.y=.023*t})
+  const giant=group(root,16,1.3,-17)
+  giant.rotation.z=.4
+  giant.rotation.x=-.092
+  const gas=globe(giant,5.23,ctx=>{
+   const colours=['#ffb368','#ef7354','#ffce84','#ffe4b0','#fc9d62','#e45651']
+   for(let j=0;j<83;j++){
+    ctx.fillStyle=colours[Math.floor(2.8+2.5*sin(j*.44)+.38*cos(j*2.49))]
+    ctx.beginPath()
+    for(let x=0;x<=1024;x+=8){
+     ctx.lineTo(x,j*6.34-6+3*sin(10*pi*x/1024+j*.25)+2*sin(24*pi*x/1024+.3*j))
+    }
+    ctx.lineTo(1024,512);ctx.lineTo(0,512);ctx.fill()
+   }
+   for(const [r,c] of [[40,'#ffdf92'],[32,'#f77642'],[15,'#fdc566']])oval(ctx,206,264,r,r*.45,c)
+  })
+  motion.push(t=>{gas.rotation.y=.074*t})
+  const rings=group(still,16,1.3,-17)
+  rings.rotation.copy(giant.rotation)
+  for(const [r,d,c] of [[6.12,.086,0xffba76],[6.34,.32,0xffc892],[6.7,.09,0xf18451],
+    [6.82,.76,0xffd48f],[7.63,.19,snow],[7.92,.1,0xffa46e],[8.38,.4,0xffbd7c],[8.96,.067,0xfff1d2]]){
+   const disc=mesh(rings,new T.RingGeometry(r,r+d,84),c)
+   disc.rotation.x=-pi/2
   }
-  const giant=group(still,16,2,-17)
-  giant.rotation.z=.41
-  giant.rotation.x=.04
-  mesh(giant,new T.SphereGeometry(5.23,40,22),0xff9056)
-  for(const [a,h,c] of [[.83,.16,0xd35457],[1.21,.34,0xffb84e],[1.625,.14,0xffd995],[2.07,.24,0xda5858]]){
-   mesh(giant,new T.SphereGeometry(5.26,40,6,0,turn,a,h),c)
+  for(let i=0;i<65;i++){
+   const s=i%2?1:-1,k=.15+.6*(.5+.5*sin(i*15.8))
+   const x=s*(12.57+16*(.5+.5*cos(i*6.052)))
+   const rock=mesh(still,shape('space-rock',()=>new T.IcosahedronGeometry(1,1)),[0x956591,0x544e98,0x8574be,0xa690d9][i%4],x,-5+2.5*sin(i*1.17),11-53*i/65)
+   rock.scale.set(k*1.65,k*.76,k*1.19)
+   rock.rotation.set(i*2,i,i*4.3)
   }
-  for(const [r,c,w] of [[6.8,0xffce78,.21],[7.64,0xffe7c4,.46],[8.61,coral,.14],[9.02,sun,.07]]){
-   ring(giant,c,0,0,0,r,w).rotation.x=pi/2
+  // Displace the surface itself, including the crater rims, so the lit
+  // and shadowed sides read correctly as the moon crosses the camera.
+  const moon=new T.SphereGeometry(1,104,56)
+  const craters=Array.from({length:26},(_,i)=>{
+   const y=(i+.5)/13-1,d=Math.sqrt(1-y*y),a=i*2.399
+   return {axis:new T.Vector3(d*cos(a),y,d*sin(a)),r:.085+.14*Math.abs(sin(i*4.23))}
+  })
+  const pos=moon.attributes.position,point=new T.Vector3(),colors=[]
+  for(let j=0;j<pos.count;j++){
+   point.fromBufferAttribute(pos,j)
+   let h=.008*sin(34*point.y+9*point.x)*sin(21*point.z)
+   for(const {axis,r} of craters){
+    const d=point.distanceTo(axis)/r
+    if(d<1.31)h+=r*(.136*Math.exp(-42*(d-1)**2)-.31*Math.max(0,1-d*d))
+   }
+   const v=1+Math.min(0,h*8)
+   colors.push(.28*v,.27*v,.63*v)
+   point.multiplyScalar(5.56*(1+h))
+   pos.setXYZ(j,point.x,point.y,point.z)
   }
-  for(let i=0;i<92;i++){
-   const s=i%2?1:-1,k=.17+.71*(.5+.5*sin(i*15.8))
-   const x=s*(11.87+16*(.5+.5*cos(i*6.052)))
-   stone(still,[0x956591,0x544e98,0x8574be,0xa690d9][i%4],x,-5+2.5*sin(i*1.17),11-53*(i/92),k*1.5,k,k*1.19)
-  }
-  const moon=group(still,-17,-1.22,-7)
-  mesh(moon,new T.IcosahedronGeometry(5.56,2),0x9d94d6)
-  for(let j=0;j<17;j++){
-   const a=j*2.37,b=.82*sin(j*7.35),r=.24+.54*Math.abs(cos(j*1.6))
-   const g=group(moon)
-   g.rotation.set(b,a,0,'YXZ')
-   ring(g,0xb3b1ea,0,0,5.42,r,.105)
-   orb(g,0x625499,0,0,5.435,r,.95*r,.08)
-  }
+  moon.computeVertexNormals()
+  moon.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  mesh(still,moon,snow,-17,-1.2,-7)
   for(const s of sides){
    const sat=moving(s*11.5,1,0,g=>{
     const hull=group(g)
@@ -2027,7 +2869,429 @@ export function future(root,id){
   }
  }
  batch(still)
- return t=>{for(const move of motion)move(t)}
+ return t=>{for(const move of motion)move(reduced.matches?0:t)}
+}
+
+// Small hand-shaped details share geometry. Each terrace owns one painted
+// texture in world units, including the contact shading for its scenery.
+function paintedMap(w,h,draw){
+ const c=document.createElement('canvas')
+ c.width=w;c.height=h
+ draw(c.getContext('2d'),w,h)
+ const texture=new T.CanvasTexture(c)
+ texture.colorSpace=T.SRGBColorSpace
+ return texture
+}
+function contactMap(){
+ return paintedMap(96,96,c=>{
+  const fade=c.createRadialGradient(48,48,0,48,48,48)
+  for(const [radius,alpha] of [[0,1],[.28,.83],[.62,.34],[1,0]])fade.addColorStop(radius,'rgba(255,255,255,'+alpha+')')
+  c.fillStyle=fade;c.fillRect(0,0,96,96)
+ })
+}
+// A folded leaf with a central vein and a downturned tip.
+function foldedLeaf(){
+ return shape('alpine-leaf',()=>{
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute([
+   0,0,0,-.5,.38,.3,0,.56,.28,.5,.38,.3,-.31,.63,.67,0,.79,.65,.31,.63,.67,0,.8,1
+  ],3))
+  const a=[0,1,2,0,2,3,1,4,2,2,4,5,2,5,6,2,6,3,4,7,5,5,7,6]
+  g.setIndex(a)
+  g.computeVertexNormals()
+  return g
+ })
+}
+function hillside(parent,floor,id,state){
+ const {sin,cos,PI}=Math
+ let seed=91574+id*739
+ const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const blade=foldedLeaf()
+ const rock=shape('granite',()=>new T.DodecahedronGeometry(1))
+ const tuft=(x,y,z,size,palette,n=7)=>{
+  const seed=random()*6
+  for(let j=0;j<n;j++){
+   const a=seed+j*2.4
+   const m=mesh(floor,blade,palette[j%palette.length],x,y,z)
+   m.rotation.set(j*.066-.24,a,j%2?.24:-.2,'YXZ')
+   m.scale.set(size*.42,size*(.48+.62*random()),size*(.45+.67*random()))
+  }
+ }
+ const jade=[0x1b8a62,0x5ab93f,0xc3dd46,0x98d639,0x2bb76e]
+ function blossom(x,y,z,r,color){
+  const bloom=group(floor,x,y,z)
+  bloom.rotation.set(.62*random(),random()*6,.52*(random()-.5))
+  const bud=shape('wild-petal',()=>new T.SphereGeometry(1,5,3))
+  for(let j=0;j<5;j++){
+   const a=j*2*PI/5
+   const petal=mesh(bloom,bud,color,r*.56*sin(a),0,r*.56*cos(a))
+   petal.scale.set(r*.42,r*.25,r*.59)
+   petal.rotation.set(-.27,a,0,'YXZ')
+  }
+  mesh(bloom,bud,0xffb61b,0,.038,0).scale.set(r*.41,r*.33,r*.41)
+ }
+ function meadow(x,y,z,size){
+  tuft(x,y,z,size,jade,10)
+  const color=[0xfff9ec,0xffd038,0xff694d,0xff8ca9][Math.floor(random()*4)]
+  for(let i=0;i<3;i++){
+   const h=size*(.33+.46*random())
+   const xx=x+size*(i-1)*.36,zz=z+size*(random()-.5)*.57
+   bar(floor,0x308740,[xx,y,zz],[xx,y+h,zz],.019)
+   blossom(xx,y+h,zz,.12+h*.165,i===2?0xfff9e9:color)
+  }
+ }
+ function pineRock(x,y,z,rx,ry,rz,tone){
+  const r=mesh(floor,rock,tone,x,y,z)
+  r.scale.set(rx,ry,rz)
+  r.rotation.set(.1*random(),random()*.65,.16*(random()-.5))
+ }
+ function tree(x,h,z,side,pink){
+  const wood=0x864a34,bark=0x632f25
+  const trunk=group(floor,x,h,z)
+  trunk.rotation.y=side*.5
+  trunk.scale.setScalar(side<0?1.05:.91)
+  const limb=(a,b,r1,r2)=>{
+   const start=new T.Vector3(...a),end=new T.Vector3(...b)
+   const delta=end.clone().sub(start)
+   const m=cyl(trunk,r2>.13?bark:wood,0,0,0,r2,r1,delta.length(),8)
+   m.position.lerpVectors(start,end,.5)
+   m.quaternion.setFromUnitVectors(upVector,delta.normalize())
+  }
+  const clump=shape('canopy',()=>{
+   const g=new T.IcosahedronGeometry(1,1),pos=g.attributes.position
+   for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+    const f=1+.09*sin(11*x+2*z)*cos(4*y+z)
+    pos.setXYZ(i,x*f,y*f,z*f)
+    g.attributes.normal.setXYZ(i,x,y,z)
+   }
+   return g
+  })
+  for(let j=0;j<5;j++)limb([.56*sin(1.25*j),-.04,.54*cos(1.25*j)],[0,.56,0],.074,.19)
+  limb([0,-.05,0],[.14,1.04,.04],.31,.234)
+  limb([.14,1,.04],[-.04,1.93,0],.256,.16)
+  const tones=pink?[0xb93855,0xf1687b,0xff9891,0xffc3a6,0xffecce]:[0x056551,0x138a48,0x4cae32,0x87c834,0xdbe641]
+  for(let k=0;k<5;k++){
+   const a=k*2.4+.6,r=k===4?.12:.98,y=2.05+.273*k
+   const tx=r*cos(a),tz=r*sin(a)
+   limb([.12,1.14+k*.17,0],[tx*.69,y-.29,tz*.68],.152,.094)
+   limb([tx*.69,y-.31,tz*.68],[tx,y+.16,tz],.103,.042)
+   const puff=(tone,x,h,z,size)=>mesh(trunk,clump,tone,x,h,z).scale.set(size*1.14,size*.81,size)
+   puff(tones[0],tx,y,tz,.73)
+   for(let j=0;j<10;j++){
+    const rad=j*2.4,reach=.64*(1-j*.069)
+    const X=tx+reach*sin(rad),Y=y+.063*j,Z=tz+reach*cos(rad)
+    puff(tones[1+Math.floor(j/4)],X,Y,Z,.37+random()*.22)
+    for(let l=0;l<4;l++){
+     const theta=rad+.91*l
+     const sprig=mesh(trunk,blade,tones[j>=6?4:2+l%2],X+.26*sin(theta),Y+.2,Z+.26*cos(theta))
+     sprig.rotation.set(.52,theta,0,'YXZ')
+     sprig.scale.set(.173,.28,.27)
+    }
+   }
+  }
+  tuft(x,h,z,.72,jade)
+  meadow(x-side*.38,h,z+.56,.66)
+ }
+ function terrace([x,z,h,w,d],i){
+  const city=id===6||id===8,road=id===1,wild=!city&&!road
+  const res=Math.min(58,640/w,768/d)
+  const colors=city?['#b1d2e3','#f5faf6','#a3c7cd']:road?['#e38558','#ffc184','#f09069']:
+    id===7?['#46a775','#9ad761','#4dc685']:['#58ad4d','#b6de57','#77cc46']
+  const map=paintedMap(Math.ceil(w*res),Math.ceil(d*res),(c,W,H)=>{
+   c.scale(W/w,H/d);c.translate(w/2,d/2)
+   const wash=c.createLinearGradient(-w*.45,-d*.29,w*.47,d*.46)
+   colors.forEach((color,j)=>wash.addColorStop(j*.5,color))
+   c.fillStyle=wash;c.fillRect(-w/2,-d/2,w,d)
+   function blob(x,z,rx,rz,color,rotation=0){
+    c.beginPath();c.ellipse(x,z,rx,rz,rotation,0,2*PI);c.fillStyle=color;c.fill()
+   }
+   function contact(X,Z,r,alpha=.4){
+    const fade=c.createRadialGradient(X,Z,r*.22,X,Z,r)
+    fade.addColorStop(0,'rgba(22,68,45,'+alpha+')')
+    fade.addColorStop(1,'rgba(16,87,57,0)')
+    c.fillStyle=fade;c.fillRect(X-r,Z-r,2*r,2*r)
+   }
+   // Pigment mottling, patches of grasses and tiny windblown petals.
+   for(let j=0;j<w*d*(wild?25:8);j++){
+    const u=(random()-.5)*w,v=(random()-.5)*d
+    const size=.01+random()**5*(wild?.18:.06)
+    blob(u,v,size*1.8,size*.69,j%2?'#fff3a51f':'#00533b0e',random()*.44)
+    if(!wild||j%5)continue
+    for(let k=-1;k<=1;k++)blob(u+.046*k,v+.014*k*k,.014,.047,j%3?'#fff57880':'#19944757',.74*k)
+   }
+   if(!wild)return
+   // Darken the grass along the foot of every higher terrace.
+   for(const [tx,tz,th,tw,td] of state.level.platforms){
+    if(th<=h)continue
+    c.fillStyle='#246132';c.shadowColor='#184c37aa';c.shadowBlur=res*.66
+    c.fillRect(tx-x-tw/2,tz-z-td/2,tw,td)
+    c.shadowBlur=0
+   }
+   for(const g of [...state.gems,...state.springs,state.gate])if(Math.abs(g.y-h)<.2)contact(g.x-x,g.z-z,2.3,.46)
+   if(id===0&&i===0){
+    for(const side of [-1,1])for(let j=0;j<9;j++){
+     const X=side*(1.51+random()*.41+j*.295),Z=.65+cos(j*1.38)*1.03+random()*.6
+     contact(X,Z,.73,.6)
+     if(j%3)meadow(X,h,z+Z,.38+random()*.33)
+     else tuft(X,h,z+Z,.55,jade)
+    }
+   }
+   for(let k=0;k<d-1;k+=.88){
+    const u=.66*sin(k*.8+i),v=d/2-.59-k
+    for(const side of [-1,1]){
+     const rx=side<0?.61:.38,rz=.31+random()*.115
+     const X=u+side*rx,Z=v+.09*random()
+     if(floorAt(state.level,x+X,z+Z)!==h)continue
+     const tone=[0xeac797,0xf5d7a8,0xe0bb92,0xf8daa8][Math.floor(random()*4)]
+     contact(X,Z,rx*1.41,.48)
+     const tile=mesh(floor,rock,tone,x+X,h-.07,z+Z)
+     tile.rotation.y=.48*(random()-.5)
+     tile.scale.set(rx*1.13,.155,rz*1.23)
+    }
+   }
+   for(const side of [-1,1]){
+    for(let j=0;j<d-1;j+=.65){
+     const X=side*(w/2-.38-random()*.24),Z=-d/2+.65+j
+     if(floorAt(state.level,x+X,z+Z)!==h)continue
+     const r=random()*.24+.26
+     contact(X,Z,r*1.42)
+     if(random()<.29)meadow(x+X,h,z+Z,r+.14)
+     else tuft(x+X,h,z+Z,r,jade)
+     if(j<1||j>d-2)pineRock(x+X-side*.23,h+.08,z+Z,r*.57,r*.57,r*.7,0x959b81)
+    }
+    if(!i){
+     const tx=side*(w/2-.86),tz=id===7?-1:0
+     tree(x+tx,h,z+tz,side,side===1&&id!==7)
+     contact(tx,tz,2.26,.72)
+    }
+   }
+  })
+  map.anisotropy=2
+  const tile=slab(parent,new T.MeshStandardMaterial({map,roughness:.91}),x,h,z,w,.23,d)
+  tile.receiveShadow=true
+  const {uv,position}=tile.geometry.attributes
+  for(let k=0;k<uv.count;k++)uv.setXY(k,position.getX(k)/w+.5,position.getY(k)/d+.5)
+  if(!wild)return
+  // Strata break the straight edge. Deep overhangs stay inside the physics lip.
+  const zFront=z+d*.5-.12
+  for(let j=.61;j<w-.31;j+=.8+random()*.51){
+   const X=x-w/2+j
+   if(floorAt(state.level,X,zFront+.51)>=h)continue
+   const depth=.52+random()*.8
+   pineRock(X,h-.27-depth*.64,zFront-.075,.62+random()*.35,depth*.77,.3,[0xbd7d50,0xaa6f48,0xd89b60,0xc98b62][j*9&3])
+   if(random()<.54){
+    const n=3+Math.floor(5*random())
+    for(let k=0;k<n;k++){
+     const side=k%2?1:-1
+     const m=mesh(floor,blade,jade[(k+3)%5],X+side*k*.015,h-.12*k,zFront+.2)
+     m.rotation.set(1.98,side*.5,side*.22,'YXZ')
+     m.scale.set(.24,.16,.25)
+    }
+   }
+  }
+ }
+ return terrace
+}
+
+// Ripples and caustics in lake coordinates. The boat's wake is tied to
+// heading and speed. There is no second scene render or screen-space filter.
+function lakeWater(scene,id,y,hero){
+ const below=id===2
+ const material=new T.MeshStandardMaterial({roughness:below?.96:.65})
+ const time={value:0},hull={value:new T.Vector4()},motion={value:0}
+ material.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{lakeTime:time,kayak:hull,hullSpeed:motion})
+  shader.vertexShader='varying vec2 lakeUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\n lakeUV=vec2(position.x,-position.y-9.);')
+  shader.fragmentShader=`
+   varying vec2 lakeUV;
+   uniform float lakeTime;
+   uniform vec4 kayak;
+   uniform float hullSpeed;
+   float grain(vec2 p){
+    vec3 h=fract(p.xyx*vec3(.1073,.1031,.1167));
+    h+=dot(h,h.yzx+17.37);
+    return fract((h.x+h.y)*h.z);
+   }
+   float wash(vec2 p){
+    vec2 f=fract(p),i=floor(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(grain(i),grain(i+vec2(1,0)),f.x),
+      mix(grain(i+vec2(0,1)),grain(i+vec2(1)),f.x),f.y);
+   }
+  `+shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec2 p=lakeUV;
+   float t=lakeTime;
+   float depth=wash(p*.18)+.25*wash(p*.47);
+   #ifdef UNDERWATER
+    vec2 q=p*1.9;
+    q+=vec2(sin(q.y+t*.46),sin(q.x+t*.3))*.47;
+    float beams=sin(q.y+t*.57)+cos(q.x-t*.63)+.51*sin(q.x+q.y);
+    float lines=1.-smoothstep(.03,.32,abs(beams));
+    float silt=wash(p*4.)*.07;
+    diffuseColor.rgb=mix(vec3(.012,.136,.188),vec3(.15,.635,.51),depth*.81)+silt;
+    diffuseColor.rgb+=vec3(.13,.26,.16)*lines*(.42+.54*depth);
+   #else
+    vec2 q=p*vec2(1.15,5.);
+    q.x+=sin(q.y*.62+t)*.18;
+    float wave=wash(q+vec2(.56*t,.6*t))+.44*wash(q*2.23-vec2(.79*t,.22*t));
+    float sun=mix(.46,1.,smoothstep(.0,.87,depth));
+    vec3 tint=mix(vec3(.009,.258,.566),vec3(.055,.815,.784),depth*.83);
+    diffuseColor.rgb=tint*(.81+.19*wave)+vec3(.155,.228,.207)*smoothstep(.85,1.1,wave);
+    diffuseColor.rgb+=vec3(1.,.94,.63)*smoothstep(1.135,1.28,wave)*sun;
+    vec2 d=p-kayak.xy;
+    float aft=dot(d,kayak.zw);
+    float beam=abs(dot(d,vec2(-kayak.w,kayak.z)));
+    float wake=abs(beam-.34*aft-.58+.14*wave);
+    diffuseColor.rgb+=vec3(.75,.95,1.)*(1.-smoothstep(.02,.15,wake))*smoothstep(-1.35,.6,aft)
+     *(1.-smoothstep(.5,4.5,aft))*hullSpeed;
+   #endif
+  `)
+ }
+ if(below)material.defines={UNDERWATER:1}
+ const bed=mesh(scene,new T.PlaneGeometry(168,155),material,0,y-.012,-9)
+ bed.rotation.x=-Math.PI/2
+ bed.receiveShadow=true
+ if(below){
+  // Sun shafts fade before they reach the lake bed.
+  const rayMap=paintedMap(64,128,(c,w,h)=>{
+   const across=c.createLinearGradient(0,0,w,0)
+   across.addColorStop(0,'#9deaff00');across.addColorStop(.44,'#bcffff')
+   across.addColorStop(1,'#65ecff00')
+   c.fillStyle=across;c.fillRect(0,0,w,h)
+   const fall=c.createLinearGradient(0,0,0,h)
+   fall.addColorStop(0,'white');fall.addColorStop(1,'transparent')
+   c.globalCompositeOperation='destination-in';c.fillStyle=fall;c.fillRect(0,0,w,h)
+  })
+  const light=new T.MeshBasicMaterial({map:rayMap,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.15})
+  for(let i=0;i<9;i++){
+   const ray=mesh(scene,shape('light-cone',()=>new T.PlaneGeometry(1,1)),light,Math.cos(i*2.4)*9,5.88,4-i*3.75)
+   ray.rotation.z=-.39
+   ray.scale.set(i%3===0?3:1.42,14,1)
+  }
+ }
+ return t=>{
+  time.value=t
+  if(id===4){
+   hull.value.set(hero.x,hero.z,Math.sin(hero.yaw),Math.cos(hero.yaw))
+   motion.value=hero.speed
+  }
+ }
+}
+
+// The title camera looks back across Chaohu from the starting terrace.
+// Keep all the skyline details in a single, title-only, unshadowed batch.
+function overlook(scene){
+ const vista=group(scene),shore=group(vista)
+ const {sin,cos,PI}=Math
+ const sky=paintedMap(8,256,(c,w,h)=>{
+  const sky=c.createLinearGradient(0,0,0,h)
+  for(const [t,color] of [[0,'#1780df'],[.41,'#42bff8'],[.78,'#aff3fc'],[1,'#fff7c5']])sky.addColorStop(t,color)
+  c.fillStyle=sky;c.fillRect(0,0,w,h)
+ })
+ mesh(vista,new T.PlaneGeometry(172,32),new T.MeshBasicMaterial({map:sky,fog:false,side:T.DoubleSide}),0,14.3,54)
+ const puff=shape('cloudbank',()=>new T.SphereGeometry(1,16,9))
+ const cloud=group(vista)
+ for(let i=0;i<7;i++){
+  const x=-26+i*10,z=23+4*sin(i*19),y=6.3+.93*cos(5*i)
+  for(let k=0;k<6;k++){
+   const size=1.22+.39*cos(k*4+i)
+   mesh(cloud,puff,0xfffdf6,x+k*1.3,y+.3*sin(k),z).scale.set(size*1.4,size*(k===3?.99:.5),size*.61)
+  }
+ }
+ batch(cloud).material=new T.MeshBasicMaterial({color:0xfffdf4})
+ // Layered forest ridges under the distant shoreline.
+ for(let row=0;row<2;row++){
+  const strips=[],indices=[],colors=[]
+  for(let i=0;i<=140;i++){
+   const x=i*.55-38
+   const height=2.85+.7*cos(x+.76*row)+.43*sin(1.33*x)+1.04*cos(.45*x+row)+row*1.33
+   for(let j=0;j<4;j++){
+    const y=height-j*(height+1.66)/3
+    strips.push(x,y,31+row*9-j*.69+.53*cos(.65*x))
+    const shade=new T.Color(row?0x698bb0:0x238d89)
+    shade.lerp(new T.Color(0x9bdbdf),.2*j).toArray(colors,colors.length)
+    const n=4*i+j
+    if(i&&j)indices.push(n-5,n-4,n,n-5,n,n-1)
+   }
+  }
+  const ridge=new T.BufferGeometry()
+  ridge.setAttribute('position',new T.Float32BufferAttribute(strips,3))
+  ridge.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  ridge.setIndex(indices)
+  mesh(vista,ridge,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
+ }
+ // A small, wooded island with the seven-storey octagonal tower.
+ const island=group(vista,-3.63,-1.61,20)
+ island.scale.set(.96,.9,.96)
+ mesh(island,puff,0x257858,0,0,0).scale.set(4.8,1.96,3.92)
+ for(let j=0;j<53;j++){
+  const a=j*2.4,r=3.95*Math.sqrt((j+1)/53),h=1.84-r*r*.094
+  const g=mesh(island,shape('shore-crown',()=>new T.IcosahedronGeometry(1,1)),[0x32ad65,0x53ac4c,0x24835b,0x79bf46][j%4],r*sin(a),h,r*.78*cos(a))
+  g.scale.set(.97,.72+.21*sin(j),.84)
+ }
+ const tower=group(island,-.35,2.26,0)
+ tower.rotation.y=PI/8
+ for(let i=0;i<7;i++){
+  const h=.51*i,r=.66-i*.049
+  cyl(tower,0xffefca,0,h+.24,0,r*.89,r,.51,8)
+  cyl(tower,0x213854,0,h+.44,0,r*1.26,r*1.19,.085,8)
+  cyl(tower,0x507487,0,h+.51,0,r*.89,r*1.26,.105,8)
+  for(let k=0;k<8;k++){
+   const panel=group(tower,0,h,0)
+   panel.rotation.y=(k+.5)*PI/4
+   box(panel,0x183d53,0,.24,r*.9,.12,.2,.047)
+   orb(panel,0x193853,0,.335,r*.901,.06,.057,.027)
+   box(panel,0xb7a993,.328*r,.222,r*.9,.038,.41,.05)
+  }
+ }
+ cyl(tower,0x255173,0,3.71,0,.063,.46,.37,8)
+ cyl(tower,0xffda67,0,4.12,0,.012,.065,.55,8)
+ batch(island)
+ for(const [x,z,size] of [[-4.9,12,.54],[3.44,14,.74],[6.83,17,.63],[8.26,11,.67]]){
+  const boat=group(shore,x,-1.46,z)
+  boat.scale.setScalar(size)
+  boat.rotation.y=.29*sin(x)
+  cyl(boat,0x794222,0,.13,0,1.25,.81,.32,10).scale.z=.3
+  bar(boat,0x4b3044,[0,0,0],[0,2.5,0],.046)
+  for(let j=0;j<5;j++){
+   const r=.89-j*.136
+   box(boat,j===1?0xe95939:0xfff6d1,r*.4,.57+j*.374,.025,r,.36,.065).rotation.z=-.115
+  }
+ }
+ // A slatted guardrail and ropes give scale to the edge of the lookout.
+ for(let i=-4;i<=4;i++){
+  const x=i*1.5
+  cyl(shore,0x95532e,x,.31,7.87,.078,.087,.69,10)
+  cyl(shore,0x5c4337,x,.59,7.87,.095,.095,.088,10)
+  cyl(shore,0xffcc67,x,.66,7.87,.086,.102,.062,10)
+  if(i===4)continue
+  const cord=new T.QuadraticBezierCurve3(new T.Vector3(x,.55,7.87),new T.Vector3(x+.75,.16,7.87),new T.Vector3(x+1.5,.55,7.87))
+  mesh(shore,new T.TubeGeometry(cord,9,.027,6),0xffdc92)
+ }
+ for(const side of [-1,1]){
+  const flower=group(shore,side*1.43,.712,4.88)
+  flower.rotation.set(-.89,.06,side*.16)
+  flower.scale.setScalar(.35)
+  peonyHead(flower)
+  bar(shore,0x35874d,[side*1.72,.015,5.02],[side*1.43,.72,4.88],.031)
+  for(let k=0;k<6;k++){
+   const l=group(shore,side*1.68,.046,5.03)
+   l.rotation.y=k*2.4
+   const leaf=mesh(l,foldedLeaf(),k%2?0x4d9d3b:0x1d835a)
+   leaf.scale.set(.32,.49+.13*sin(k*4),.47)
+  }
+ }
+ batch(shore)
+ return visible=>{
+  vista.visible=visible
+  if(!visible)return
+  const portrait=innerWidth<=innerHeight
+  island.position.x=portrait?-2.88:-3.63
+  island.scale.y=portrait?.74:.88
+ }
 }
 
 function gardens(scene,id,state){
@@ -2036,41 +3300,27 @@ function gardens(scene,id,state){
  const sky=id===9?0x0d1234:id===6?0x263854:id===2?0x1379a0:id===4?0xffdab4:0x9ee4fb
  scene.background=new T.Color(sky)
  scene.fog=new T.Fog(sky,id===2?12:21,id===2?52:68)
- const hemi=new T.HemisphereLight(id===2?0xb5faff:0xfff9e9,0x98b9ea,1.82)
- const sun=new T.DirectionalLight(id===2?0xbffbff:0xfff2dd,2.14)
- sun.position.set(-12,29,6)
+ const hemi=new T.HemisphereLight(id===2?0x99f4ff:0xe4f1ff,id===2?0x447ba6:0xa39ac6,id===9?.98:1.38)
+ const sun=new T.DirectionalLight(id===2?0xc8ffff:id===6?0xfff7f1:0xffedcf,id===2?2.2:2.48)
+ sun.position.set(-15,24,3)
+ const rim=new T.DirectionalLight(id===9?0x5aceff:id===6?0x8ed5ff:0xfff2d4,id===9?2.3:.96)
+ rim.position.set(5,5,-17)
  sun.target.position.set(0,0,-10)
  sun.castShadow=true
  sun.shadow.mapSize.set(1024,1024)
- Object.assign(sun.shadow.camera,{left:-23,right:23,top:23,bottom:-23,near:1,far:70})
- sun.shadow.bias=-.00045;sun.shadow.normalBias=.026
- scene.add(hemi,sun,sun.target)
- const move=id<5?heritage(base,id):future(base,id)
+ Object.assign(sun.shadow.camera,{left:-21,right:21,top:20,bottom:-20,near:1,far:62})
+ sun.shadow.bias=-.00023;sun.shadow.normalBias=.023;sun.shadow.radius=2.25
+ scene.add(hemi,sun,sun.target,rim)
+ const background=group(base)
+ const move=id<5?heritage(background,id,state):future(background,id)
  const ground=water?0:id===5?-3:-1.5
- const plant=(x,y,z,seed)=>{
-  const size=.5+.25*(1+Math.sin(seed*22))
-  for(let i=0;i<4;i++){
-   const t=i*2.4
-   orb(floor,i%2?0x218d59:0x50b965,x+.18*Math.cos(t),y+.06,z+.18*Math.sin(t),size*.255,.21,.23)
-  }
-  for(let i=0;i<5;i++){
-   const t=i*Math.PI*.4
-   orb(floor,seed%2?0xfffbdf:0xff8361,x+.12*Math.cos(t),y+.39,z+.12*Math.sin(t),.11,.092,.112)
-  }
-  orb(floor,0xffb01a,x,y+.43,z,.087,.095,.087)
- }
- if(![6,9].includes(id)){
-  const surface=id===2?0x259698:id===5?0x69b984:id===8?0x416094:0x20afd1
-  box(floor,surface,0,ground-.18,-9,168,.35,155)
-  for(let i=0;i<390;i++){
+ const terrace=hillside(base,floor,id,state)
+ if([0,1,2,3,4,7].includes(id))updates.push(lakeWater(scene,id,ground,state.hero))
+ if(id===5||id===8){
+  box(floor,id===5?0x69b984:0x416094,0,ground-.18,-9,168,.35,155)
+  if(id===5)for(let i=0;i<130;i++){
    const x=29*Math.cos(i*64.715),z=19-61*((i*1.618)%1)
-   if(id===2){
-    orb(floor,i%2?0x37adb3:0x57c5ad,x,ground,z,.3+.25*Math.cos(i),.09,.19)
-   }else if(id===5){
-    if(i%3===0)box(floor,i%2?0xc3db87:0x3ead79,x,ground+.01,z,1.5,.03,1.9)
-   }else{
-    box(floor,i%3?0x65ddec:0xbffcff,x,ground,z,.44+.4*Math.sin(i),.03,.04+.07*(i%2))
-   }
+   box(floor,i%2?0xc3db87:0x3ead79,x,ground+.01,z,1.5,.03,1.9)
   }
  }
  if(id===9||id===2||id===5){
@@ -2095,10 +3345,15 @@ function gardens(scene,id,state){
  for(const [i,[x,z,h,w,d]] of platforms.entries()){
   const city=id===8||id===6,road=id===1
   const edge=city?0x4164ac:road?0xe7c489:0xba8457
-  const tint=id===6?0xc7dcdf:id===8?0xb9e2f5:road?0xeea36d:id===7?0x76c876:i%2?0x8ed05b:0x9bda58
-  slab(floor,edge,x,h-.24,z,w-.17,h+1.95,d-.17)
+  slab(floor,edge,x,h-.24,z,w-.17,road?.36:h+1.95,d-.17)
   slab(floor,city?0x33e5fb:road?0xffefd4:0x499c56,x,h-.14,z,w-.05,.34,d-.05)
-  slab(floor,tint,x,h,z,w,.23,d)
+  terrace(platforms[i],i)
+  // The cover looks back across the lake. Render just the foothill there.
+  if(id===0&&i===0){
+   const start=group(base)
+   start.add(...floor.children)
+   batch(start)
+  }
   if(city){
    for(let k=-Math.floor(d/4);k<=Math.floor(d/4);k++)box(floor,0x94b9d4,x,h+.009,z+k*1.82,w-.7,.01,.026)
    for(let k=-1;k<=1;k++){
@@ -2114,6 +3369,20 @@ function gardens(scene,id,state){
    }
    else for(const k of [-1,1])box(floor,0x00acd9,x+k*(w*.5-.29),h+.016,z,.12,.02,d-.93)
   }else if(road){
+   // Two open spans under the jump, with stone piers at the waterline.
+   for(const end of [-1,1]){
+    const zz=z+end*(d*.5-.75),rise=h+1.19,span=(w-1.75)/2
+    for(const k of [-1,0,1]){
+     cyl(floor,0x648191,x+span*k,-1.67+rise/2,zz,.32,.4,rise,8)
+     cyl(floor,0xabb6bb,x+span*k,-1.4,zz,.43,.46,.29,8)
+    }
+    const arch=new T.Shape()
+    arch.moveTo(0,0);arch.lineTo(span,0);arch.lineTo(span,-rise)
+    arch.bezierCurveTo(span,-.04,0,-.04,0,-rise)
+    arch.closePath()
+    const stone=new T.ExtrudeGeometry(arch,{depth:.49,bevelEnabled:false,curveSegments:14})
+    for(const k of [-1,0])mesh(floor,stone,0xe1c99c,x+span*k,h-.54,zz-.245)
+   }
    for(const k of [-1,1]){
     box(floor,0xffefd9,x+k*(w*.5-.41),h+.016,z,.12,.02,d-.88)
     for(let m=0;m<3;m++){
@@ -2123,51 +3392,42 @@ function gardens(scene,id,state){
     }
    }
    for(let m=0;m<d-1;m+=1.5)box(floor,0xffefdc,x,h+.016,z+d*.5-.8-m,.12,.02,.79)
-  }else{
-   // Inlaid stone trail, low peony borders and stratified ledges.
-   const path=id===3?0xe3c39e:0xdec592
-   for(let k=0;k<d-1;k+=.94){
-    const xx=x+.49*Math.sin(k*.6+i),zz=z+d/2-.61-k
-    cyl(floor,path,xx,h+.013,zz,.57,.57,.04,7).scale.set(1.48,.04,.72)
-    cyl(floor,0xe6d2aa,xx+1,h+.01,zz+.062,.3,.32,.04,6)
-   }
-   for(const side of [-1,1]){
-    const xx=x+side*(w*.5-.42)
-    for(let k=0;k<d-1;k+=1.34){
-     const zz=z-d*.5+.56+k
-     if(floorAt(state.level,xx,zz)!==h)continue
-     if(k<1||k>d-2.5)plant(xx,h,zz,i+side)
-     else for(let j=0;j<4;j++)orb(floor,j%2?0x5bae38:0x75ba35,xx+.18*Math.sin(j),h+.06,zz+.13*j,.08,.124+.074*Math.sin(j),.07).rotation.z=.73*Math.sin(j)
-    }
-    for(let k=0;k<w-1;k+=1.28){
-     const xx=x-w*.5+.8+k
-     orb(floor,0xcd9b62,xx,h-.88,z+side*(d*.5-.12),.61,.26,.25)
-    }
-   }
   }
  }
- if(id===0||id===3||id===7){
-  for(const [k,s] of [-1,1].entries()){
-   const x=5.6*s,h=floorAt(state.level,x,4)
-   cyl(floor,0x835030,x,h+1,4,.18,.27,2,9)
-   for(let j=0;j<6;j++){
-    const a=j*2.4
-    orb(floor,[0x1a9866,0x51b635,0x91cb39][j%3],x+.51*Math.sin(a),h+2+.19*j,4+.45*Math.cos(a),.81,.74,.78)
-   }
-  }
- }
+ const vista=id===0?overlook(scene):null
  const marker=group(base)
  if(platforms.length&&id!==6&&id!==7){
-  const banner=sign(marker,state.level.name,-3.6,1.26,2.8,2.92,.94,'#174875','#fff3b4')
-  banner.rotation.y=.26
-  cyl(marker,0x83401f,-3.6,.44,2.71,.09,.13,.96,8)
- }
- for(const a of state.bubbles){
-  for(let i=0;i<12;i++){
-   const bubble=orb(base,0x8bf8ff,a.x+.6*Math.cos(i*2.4),0,a.z+.6*Math.sin(i*2.4),.075,.085,.075)
-   updates.push(t=>{bubble.position.y=(i*.73+t*1.4)%8-1})
+  const label=group(marker,-3.18,1.24,2.86)
+  label.rotation.y=.23
+  const frame=group(label)
+  box(frame,0x743d22,0,0,-.08,3.06,1.055,.162)
+  for(const k of [-1,1]){
+   cyl(frame,0x8d4c27,.99*k,-.802,-.089,.078,.11,.948,8)
+   box(frame,0xe3a751,0,k*.488,.009,3.09,.074,.096)
+   for(const j of [-1,1])orb(frame,0xffce64,k*1.348,j*.327,.043,.042,.042,.037)
   }
-  ring(floor,0x46fff1,a.x,-.8,a.z,1,.09).rotation.x=Math.PI/2
+  batch(frame)
+  sign(label,state.level.name,0,0,.021,2.91,.921,'#103b61','#fff4ca')
+ }
+ if(state.bubbles.length){
+  const column=new T.InstancedMesh(new T.SphereGeometry(1,8,6),new T.MeshStandardMaterial({
+   roughness:.12,color:0xb2ffff,transparent:true,opacity:.76,depthWrite:false
+  }),state.bubbles.length*18)
+  column.frustumCulled=false
+  column.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  scene.add(column)
+  const matrix=new T.Matrix4()
+  for(const a of state.bubbles)ring(floor,0x46fff1,a.x,-.8,a.z,1,.09).rotation.x=Math.PI/2
+  updates.push(t=>{
+   let n=0
+   for(const a of state.bubbles)for(let i=0;i<18;i++){
+    const radius=.049+i%4*.024,angle=i*2.4+t*.56
+    matrix.makeScale(radius,.95*radius,radius)
+    matrix.setPosition(a.x+.58*Math.cos(angle),(i*.73+t*1.4)%8-1,a.z+.52*Math.sin(angle))
+    column.setMatrixAt(n++,matrix)
+   }
+   column.instanceMatrix.needsUpdate=true
+  })
  }
  for(const a of state.springs){
   cyl(floor,0x086bae,a.x,a.y+.04,a.z,1.06,1.14,.1)
@@ -2196,7 +3456,17 @@ function gardens(scene,id,state){
  base.traverse(m=>{
   if(m.isMesh&&!m.material.map){m.receiveShadow=true;m.castShadow=true}
  })
- return (t,title)=>{marker.visible=!title;move(t);for(const update of updates)update(t)}
+ return (t,title)=>{
+  if(vista){
+   vista(title)
+   floor.visible=background.visible=!title
+   sun.position.set(-15,24,title?-20:3)
+   rim.position.z=title?17:-17
+  }
+  marker.visible=!title
+  if(!title)move(t)
+  for(const update of updates)update(reduced.matches?0:t)
+ }
 }
 
 // Five shoreline toys. Quest state lives in the simulation; these animations
@@ -2238,21 +3508,22 @@ function lakeProps(parent,id,s){
   }
   const bud=group(root,x,1.02,-.68),flower=group(root,x,1.02,-.68)
   flower.rotation.x=.65
-  orb(bud,0xfffeed,0,.14,0,.49,.64,.49)
-  for(let j=0;j<5;j++){
+  // Interleaved petals and green bracts give the unlit flower its shape.
+  const profile=[[0,.02], [.125,.329], [.333,.494], [.61,.46], [.822,.32], [.942,.176], [1,0]]
+  shoreSurface(bud,profile.length,23,(i,t)=>{
+   const [y,w]=profile[i],fold=.91+.102*cos(6*t+2*y)
+   return [w*fold*cos(t),y-.3+.05*sin(6*t+y)*w,w*fold*sin(t),[0x4c901b,0x9bc045,0xffe0dc,0xfff9ee,0xfffef8,0xffe5ce,0xffcdbb][i]]
+  })
+  for(let j=0;j<7;j++){
    const calyx=group(bud)
-   calyx.rotation.y=j*tau/5
-   orb(calyx,0x90c837,.344,-.12,0,.181,.357,.239).rotation.z=-.55
+   calyx.rotation.y=j*tau/7
+   const blade=shoreSurface(calyx,5,6,(i,a)=>{
+    const r=[.035,.191,.207,.118,0][i]
+    return [r*cos(a),i*.154-.323,r*.393*sin(a)+.074*i+.176*sin(i*.72)+.04, [0x197547,0x3d934f,0x76b344,0x9fd34a,0xc5e866][i]]
+   })
+   blade.rotation.x=.323
   }
-  for(const [count,r,y,angle,color] of [[9,.59,0,.32,0xfffeff],[7,.36,.19,.72,0xfff1df]]){
-   for(let j=0;j<count;j++){
-    const petal=group(flower)
-    petal.rotation.y=j*tau/count+angle
-    orb(petal,color,r,y,0,.49,.154,.32).rotation.z=angle
-   }
-  }
-  orb(flower,gold,0,.41,0,.298,.175,.298)
-  for(let i=0;i<7;i++)orb(flower,0xffdf4b,.21*cos(i*tau/7),.54,.21*sin(i*tau/7),.07,.111,.07)
+  peonyHead(flower)
   for(const part of [base,target,bud,flower])batch(part)
   return (t,a)=>{
    target.visible=!g.got
@@ -2304,7 +3575,7 @@ function lakeProps(parent,id,s){
   }
  }
  function hatchling(root,g,i){
-  const net=group(root),fish=group(root),head=group(fish),tail=group(fish,-.53,0,0)
+  const net=group(root),fish=group(root)
   root.position.y=g.y+1
   for(const k of sides){
    hoop(net,0xe77b24,k*.89,1.44,.061)
@@ -2314,24 +3585,9 @@ function lakeProps(parent,id,s){
     if(k>0)orb(net,j%2?cream:red,1.44*cos(b),.9,1.44*sin(b),.129,.128,.129)
    }
   }
-  const skin=0x5ceae1
-  orb(head,skin,.06,0,0,.86,.423,.38)
-  orb(head,cream,.12,-.14,0,.74,.308,.333)
-  orb(head,skin,.55,.1,0,.43,.397,.363)
-  orb(head,skin,.96,.008,0,.5,.139,.209)
-  orb(head,cream,.99,-.064,0,.421,.112,.168)
-  for(const k of sides){
-   orb(head,gold,.63,.163,k*.307,.208,.218,.056)
-   orb(head,ink,.63,.163,k*.314,.168,.184,.067)
-   orb(head,0xfffaff,.663,.231,k*.37,.064,.067,.029)
-   for(const j of [0,1]){
-    orb(head,0x0289b9,.21-.62*j,-.123,k*(.517-.123*j),.146,.076,.372-.053*j).rotation.y=-k*.61
-   }
-  }
-  for(let j=0;j<4;j++)orb(head,j?0x0b739c:gold,.126-.168*j,.356-j*.014,0,.052,.104,.262)
-  orb(tail,skin,-.28,-.018,0,.541,.24,.207).rotation.z=.151
-  orb(tail,skin,-.71,-.136,0,.174,.32,.082).rotation.z=-.62
-  batch(net);batch(head);batch(tail)
+  const swim=lakeDragon(fish,true)
+  fish.scale.setScalar(.358)
+  batch(net)
   return (t,a)=>{
    root.visible=a<1
    net.scale.y=1-.96*a
@@ -2341,7 +3597,7 @@ function lakeProps(parent,id,s){
    fish.rotation.y=(side===1?0:PI)-side*.31+side*a*1.58
    fish.position.set(6*side*a,a*2+.129*sin(2*t+i),-a*a*9)
    fish.rotation.x=.26*side
-   tail.rotation.y=.55*sin(6*t+i)
+   swim(t*6+i)
   }
  }
  function lantern(root,g,i){
@@ -2496,8 +3752,16 @@ function cityProps(parent,id,s){
   batch(hoop)
   const meter=group(root,0,0,.26),progress=arc(meter,2,false)
   const gift=group(root)
-  box(gift,red,0,-.06,0,1.17,.87,1.17)
-  box(gift,light,0,.37,0,1.26,.24,1.26)
+  slab(gift,red,0,.35,0,1.13,.84,1.13,.12)
+  slab(gift,light,0,.49,0,1.21,.24,1.21,.14)
+  for(let j=0;j<4;j++){
+   const face=group(gift)
+   face.rotation.y=j*pi/2
+   for(const s of sides){
+    box(face,0xffdda0,s*.308,-.083,.599,.135,.135,.035).rotation.z=pi/4
+    box(face,gold,s*.32,-.385,.594,.29,.049,.036)
+   }
+  }
   for(const j of [0,1]){
    const wrap=group(gift)
    wrap.rotation.y=j*pi/2
@@ -2593,6 +3857,13 @@ function cityProps(parent,id,s){
   const body=group(bird),legs=group(bird,0,.46,0),wings=[]
   const accent=i?0xff6233:0x159bd8
   cyl(nest,0x916034,0,.11,0,.83,.68,.2,10)
+  for(let j=0;j<9;j++){
+   const stem=group(nest)
+   stem.rotation.y=j*2.399
+   const leaf=mesh(stem,shape('nest-leaf',()=>new T.SphereGeometry(1,6,4)),j%2?0x72c341:0x239654,.82,.134,0)
+   leaf.scale.set(.422,.074,.184)
+   leaf.rotation.z=.29+.14*sin(j*2.3)
+  }
   for(let j=0;j<20;j++){
    const a=tau*j/20
    const twig=orb(nest,j%2?0xffc965:0xc58637,.74*sin(a),.21,.74*cos(a),.32,.108,.098)
@@ -2659,7 +3930,15 @@ function cityProps(parent,id,s){
   for(const side of sides){
    box(rotor,gold,side*.357,0,-.997,.27,.084,1.11).rotation.y=side*.77
   }
-  cyl(rotor,snow,0,.02,.02,.32,.32,.09)
+  cyl(rotor,ink,0,.02,.02,.41,.48,.11)
+  cyl(rotor,gold,0,.074,.02,.342,.375,.082)
+  cyl(rotor,snow,0,.123,.02,.229,.253,.051)
+  for(const side of sides){
+   for(let j=0;j<5;j++){
+    const az=side*(.79+j*.375)
+    box(rotor,cyan,1.32*sin(az),-.039,1.32*cos(az),.341,.045,.067).rotation.y=az
+   }
+  }
   batch(rotor)
   // Keep dark support and live traces separate so power can advance
   // between platforms without rebuilding the static geometry.
@@ -2688,7 +3967,17 @@ function cityProps(parent,id,s){
  if(id===9)for(const [i,g] of gems.entries()){
   const root=group(parent,g.x,g.y+1,g.z),planet=group(root)
   const tone=i?0x149eb8:0x9853dd,edge=i?0x6cfdee:0xff93db
-  mesh(planet,new T.SphereGeometry(1.12,28,16),tone)
+  const crust=new T.SphereGeometry(1.12,46,28)
+  const pos=crust.attributes.position,tint=new T.Color(),highlight=new T.Color(i?0x70faff:0xff7bd7),shade=[]
+  for(let j=0;j<pos.count;j++){
+   const x=pos.getX(j),y=pos.getY(j),z=pos.getZ(j)
+   const field=sin(4*x-8*y+2*z)*.4+cos(6*y+5*z)*.6
+   tint.set(tone).lerp(highlight,.24+.22*field)
+   tint.multiplyScalar(.76+.286*y+.17*field)
+   tint.toArray(shade,j*3)
+  }
+  crust.setAttribute('color',new T.Float32BufferAttribute(shade,3))
+  mesh(planet,crust,tone)
   if(i){
    // Ice world with a scalloped polar shelf and little crystal spires.
    mesh(planet,new T.SphereGeometry(1.131,28,6,0,tau,0,.73),snow)
@@ -2697,7 +3986,9 @@ function cityProps(parent,id,s){
     const spire=group(planet,.485*cos(a),.954,.485*sin(a))
     spire.rotation.z=-.39*cos(a)
     spire.rotation.x=.39*sin(a)
-    cyl(spire,j%2?cyan:snow,0,.166,0,.012,.153,.54,5)
+    cyl(spire,j%2?cyan:snow,0,.166,0,.098,.153,.41,5)
+    cyl(spire,0xc6fbff,0,.469,0,.003,.098,.203,5)
+    cyl(spire,0x19c7ed,.143,.109,0,.039,.111,.31,5).rotation.z=-.27
    }
    for(let j=0;j<8;j++){
     const a=j*tau/8
@@ -2708,7 +3999,9 @@ function cityProps(parent,id,s){
    for(let j=0;j<12;j++){
     const crater=group(planet),r=.14+.119*(1+sin(j*5))*.5
     crater.rotation.set(.96*sin(j*2.3),j*2.4,0,'YXZ')
-    ring(crater,edge,0,0,1.104,r,.043)
+    ring(crater,edge,0,0,1.104,r,.031)
+    orb(crater,0x4a258b,0,0,1.08,1.19*r,1.2*r,.041)
+    orb(crater,0xff95d6,.314,.223,1.038,.037,.032,.044)
     orb(crater,0x6831a6,0,0,1.105,r,.99*r,.036)
    }
   }
@@ -2736,6 +4029,173 @@ function cityProps(parent,id,s){
  }
 }
 
+// Each hazard keeps the original hit volume. Eyes sit forward and high
+// enough to read from the chasing camera. Build one mesh per moving part.
+function hazard(parent,id,index){
+ const root=group(parent),body=group(root),pi=Math.PI
+ const red=0xe13925,coral=0xff6431,orange=0xff9d15,ink=0x171a3b,gold=0xffce3d,ivory=0xfff2c9
+ const parts=[],sides=[-1,1]
+ const sphere=shape('hazard',()=>new T.SphereGeometry(1,16,11))
+ const bulb=(p,c,x,y,z,w,h,d)=>mesh(p,sphere,c,x,y,z).scale.set(w,h,d)
+ function spike(p,color,from,to,width){
+  const a=new T.Vector3(...from),b=new T.Vector3(...to),delta=b.clone().sub(a)
+  const m=cyl(p,color,0,0,0,.013,width,delta.length(),7)
+  m.position.lerpVectors(a,b,.5)
+  m.quaternion.setFromUnitVectors(upVector,delta.normalize())
+ }
+ function stare(x,y,z,s,scale=1){
+  const eye=group(body,x,y,z)
+  eye.scale.setScalar(scale)
+  eye.rotation.y=.22*s
+  eye.rotation.x=-.25
+  bulb(eye,ivory,0,0,0,.19,.204,.087)
+  bulb(eye,ink,-s*.017,-.009,.065,.129,.163,.085)
+  orb(eye,0xffffff,-s*.05,.05,.145,.042,.04,.013)
+  const brow=orb(eye,ink,.026*s,.163,.062,.234,.061,.066)
+  brow.rotation.z=s*.33
+ }
+ if(id===4){
+  // Three breaking crests wind in towards a deep blue throat.
+  for(let k=0;k<7;k++)cyl(body,[0x2fcbd4,0x2187bb,0x16669f,0x113f86,0x173669,0x172256,0x101e44][k],
+    0,.013+.012*k,0,1.35-.177*k,1.37-.177*k,.019,36)
+  for(let j=0;j<3;j++){
+   const points=[]
+   for(let k=0;k<=27;k++){
+    const a=j*2*pi/3+k*.173,r=.13+k*.046
+    points.push(new T.Vector3(r*Math.cos(a),.111+.062*Math.sin(k*.3),r*Math.sin(a)))
+   }
+   mesh(body,new T.TubeGeometry(new T.CatmullRomCurve3(points),28,.049,5),j===1?0x84fff9:0xfaffff)
+   for(let k=18;k<=27;k+=2){
+    const p=points[k],r=.037+.07*Math.abs(Math.sin(k*11))
+    orb(body,0xffffff,p.x*1.09,.16+r,p.z*1.09,r,r,r)
+   }
+  }
+ }else if(id===0||id===3||id===7){
+  // Chestnut burr, a little lion lantern, and a pair of pincers by the shore.
+  const crab=id===7,lion=id===3
+  bulb(body,red,0,.75,0,.86,crab?.57:.71,.71)
+  bulb(body,lion?gold:crab?orange:0xffc580,0,.68,.33,.72,.52,.51)
+  for(const s of sides){
+   stare(s*.272,.884,.735,s)
+   orb(body,0xff7655,s*.515,.641,.669,.118,.063,.075)
+   bulb(body,ink,s*.425,.208,.08,.25,.161,.345)
+   if(crab){
+    const claw=group(root,s*.78,.6,0)
+    parts.push(t=>claw.rotation.z=s*(.19+.35*Math.sin(t*4)))
+    bar(claw,orange,[0,0,0],[s*.25,.31,.13],.097)
+    bulb(claw,red,s*.24,.435,.17,.31,.245,.26)
+    spike(claw,coral,[s*.39,.51,.2],[s*.51,.91,.28],.14)
+    spike(claw,coral,[s*.12,.51,.2],[s*.17,.82,.29],.115)
+    batch(claw)
+   }else{
+    bulb(body,lion?gold:0x883830,s*.599,1.233,.16,.197,.173,.111)
+    if(lion){
+     ring(body,coral,s*.49,1.19,.458,.21,.071)
+     ring(body,orange,s*.665,.73,.334,.201,.083)
+     orb(body,red,s*.49,1.2,.44,.128,.128,.076)
+    }
+   }
+  }
+  if(!crab&&!lion){
+   for(let row=-1;row<=1;row++)for(let k=-3;k<=3;k++){
+    const a=k*.47+row*.15,x=Math.sin(a),y=Math.cos(a)
+    spike(body,row===1?coral:0xb9391c,[.61*x,.75+.54*y,row*.3],[1.07*x,.76+.99*y,row*.44],.21)
+   }
+   bulb(body,ink,0,.66,.848,.124,.09,.081)
+  }else if(lion){
+   ring(body,gold,0,1.38,.57,.136,.043)
+   bulb(body,0xa11423,0,.64,.86,.175,.119,.105)
+   for(let k=-2;k<=2;k++)orb(body,ivory,k*.097,.372+.013*k*k,.723,.062,.122,.079)
+  }else orb(body,red,0,.57,.825,.13,.088,.038)
+ }else if(id===2){
+  bulb(body,coral,0,.82,0,.74,.68,.79)
+  bulb(body,ivory,0,.615,.052,.69,.546,.739)
+  for(let j=0;j<13;j++){
+   const a=j*2*pi/13,x=Math.sin(a),y=Math.cos(a)
+   spike(body,gold,[.65*x,.82+.57*y,0],[1.01*x,.82+.943*y,0],.135)
+  }
+  for(const s of sides){
+   stare(s*.268,1,.688,s)
+   const fin=group(root,s*.58,.79,.17)
+   for(let j=0;j<3;j++)orb(fin,orange,s*.23,j*.086-.07,0,.33,.074,.145).rotation.z=s*(j-1)*.24
+   parts.push(t=>fin.rotation.y=s*Math.sin(t*6)*.68)
+   batch(fin)
+   for(let k=0;k<3;k++)orb(body,0xf89c29,s*(.52+k*.048),.71-.074*k,.553-k*.07,.053,.048,.048)
+  }
+  ring(body,red,0,.738,.797,.121,.057).scale.y=.72
+  orb(body,ink,0,.738,.795,.131,.081,.044)
+ }else if(id===9){
+  const stone=shape('meteor'+index,()=>{
+   const geom=new T.IcosahedronGeometry(.784,1),pos=geom.attributes.position
+   for(let j=0;j<pos.count;j++){
+    const x=pos.getX(j),y=pos.getY(j),z=pos.getZ(j)
+    const f=1+.19*Math.sin(15*x+index)*Math.sin(8*y-z)
+    pos.setXYZ(j,x*f,y*f,z*f)
+   }
+   geom.computeVertexNormals()
+   return geom
+  })
+  mesh(body,stone,0x735677,0,.81,0)
+  for(let k=0;k<6;k++){
+   const pit=group(body,0,.81,0)
+   pit.rotation.set(-k*.79,2.4*k,0)
+   const r=.143+.064*Math.sin(4*k)
+   ring(pit,coral,0,0,.69,r,.04)
+   orb(pit,orange,0,0,.695,r,.92*r,.043)
+  }
+  parts.push(t=>body.rotation.y=t*.66+index)
+ }else{
+  const fight=id===6,boss=fight&&index===2,prop=id===5
+  const tint=fight?[0x7734cb,0xbf2e81,0x48219e][index]:red
+  bulb(body,tint,0,.86,0,fight?.995:.85,fight?.9:.659,.74)
+  const mask=group(body,0,.919,.506)
+  mask.rotation.x=-.21
+  bulb(mask,fight?0xb764fe:orange,0,0,0,.853,.575,.445)
+  bulb(mask,ink,0,0,.054,.813,.553,.465)
+  for(const s of sides){
+   bulb(mask,0xffab24,s*.32,.095,.479,.112,.184,.05)
+   orb(mask,0xfff3a2,s*.316,.138,.523,.061,.096,.021)
+   orb(mask,boss?red:coral,s*.34,.269,.467,.243,.069,.061).rotation.z=.37*s
+   for(let j=0;j<2;j++)box(mask,0xec4167,s*(.482+.084*j),-.112,.441-.057*j,.043,.092,.032).rotation.z=-s*.22
+   if(fight){
+    spike(body,boss?gold:0xff7659,[s*.585,1.395,.096],[s*.894,2.048,.136],.258)
+    bulb(body,0x2c1d61,s*.71,.244,.173,.31,.223,.39)
+    bulb(body,0x352767,s*.987,.88,0,.29,.49,.48)
+    const speaker=group(body,s*1.098,.9,.213)
+    speaker.rotation.y=s*.57
+    for(let k=0;k<3;k++)ring(speaker,[gold,0x8f3edd,coral][k],0,0,.097*k,.36-k*.103,.053)
+    orb(speaker,ink,0,0,.12,.278,.288,.07)
+   }else{
+    bulb(body,0x23345d,s*.762,.809,0,.24,.324,.324)
+    ring(body,orange,s*.829,.85,.18,.188,.049)
+    bar(body,ink,[.37*s,.452,-.238],[.58*s,.139,.171],.069)
+    bar(body,gold,[.58*s,.172,-.277],[.58*s,.172,.316],.065)
+   }
+  }
+  if(fight){
+   for(let j=-2;j<=2;j++)box(mask,ivory,j*.088,-.191,.495,.056,.064+.084*Math.cos(j*1.3),.041)
+  }else if(prop){
+   cyl(body,ink,0,1.58,0,.095,.19,.38)
+   const fan=group(root,0,1.79,0)
+   for(let j=0;j<3;j++){
+    const blade=group(fan);blade.rotation.y=2*pi*j/3
+    orb(blade,red,.464,0,0,.57,.048,.106)
+    orb(blade,ivory,.886,0,0,.061,.051,.087)
+   }
+   orb(fan,gold,0,0,0,.184,.124,.184)
+   batch(fan);parts.push(t=>fan.rotation.y=t*13)
+  }else{
+   for(let i=0;i<3;i++)cyl(body,i===1?gold:ink,0,1.52+.121*i,0,.256,.263,.088)
+   orb(body,red,0,1.904,0,.144,.144,.144)
+  }
+ }
+ batch(body)
+ return {root,move(t){
+  if(!reduced.matches)for(const animate of parts)animate(t)
+  root.rotation.y=id===4?reduced.matches?0:t*2.7:.27*Math.sin(t*2.5)
+ }}
+}
+
 function objects(scene,id,state){
  const {bonus,gate,hero,threats,level}=state
  const fight=id===6,water=id===4
@@ -2745,7 +4205,13 @@ function objects(scene,id,state){
  const props=group(actors)
  const drawProps=(id<5?lakeProps:cityProps)(props,id,state)
  const seal=group(actors,bonus.x,bonus.y+1,bonus.z)
- box(seal,0xffc248,0,0,0,1.18,1.18,.21)
+ const jade=group(seal)
+ box(jade,0xffc248,0,0,0,1.18,1.18,.21)
+ box(jade,0x761811,0,0,-.096,1.02,1.02,.158)
+ ring(jade,0xffd777,0,.689,0,.148,.041)
+ for(let i=-2;i<=2;i++)bar(jade,0xe33016,[0,-.675,0],[i*.065,-1.046,0],.034)
+ orb(jade,0xffc735,0,-.683,0,.123,.147,.115)
+ batch(jade)
  sign(seal,'印',0,0,.12,1.05,1.05,'#be2939','#fff1c2')
  const exit=group(actors,gate.x,gate.y,gate.z)
  const beacon=group(exit,0,1.62,0)
@@ -2771,46 +4237,19 @@ function objects(scene,id,state){
   orb(cell,new T.MeshBasicMaterial({color:0xfff4a0}),0,0,0,.4,.4,.4)
   for(let j=0;j<3;j++)ring(cell,0xff9014,0,0,0,.57,.046).rotation.set(.76,j*2,0)
  }
- const threats3=threats.map(()=>{
-  const g=group(actors)
-  if(water){
-   for(let i=0;i<5;i++){
-    const o=ring(g,i%2?0xf2fafa:0x075198,0,.04+i*.043,0,.35+i*.26,.092)
-    o.rotation.set(1.57,0,.351*i)
-    o.scale.x=.82
-   }
-  }else if(fight){
-   orb(g,0x643fd4,0,.84,0,1,.89,.78)
-   orb(g,0x1c2352,0,.85,.46,.87,.57,.43)
-   for(const s of [-1,1]){
-    orb(g,0xffd65a,s*.31,.91,.856,.18,.27,.049).rotation.z=s*-.24
-    cyl(g,0xff7062,s*.64,1.59,0,.023,.265,.69,8).rotation.z=-s*.53
-    orb(g,0x683cc7,s*.82,.31,.22,.34,.32,.37)
-    orb(g,0xfa5873,s*1.04,.78,.162,.29,.38,.29)
-   }
-  }else{
-   mesh(g,new T.IcosahedronGeometry(.77,1),id===9?0x815f85:0xf85c42,0,.8,0)
-   ring(g,0xffbc28,0,.84,0,.79,.11).rotation.x=Math.PI/2
-   for(const s of [-1,1]){
-    orb(g,0x272649,s*.24,.89,.7,.092,.17,.091)
-    orb(g,0x352030,s*.24,1.11,.722,.231,.053,.076).rotation.z=.3*s
-   }
-  }
-  batch(g)
-  return g
- })
+ const threats3=threats.map((_,i)=>hazard(actors,id,i))
  actors.traverse(m=>{if(m.isMesh&&!m.material.map)m.castShadow=m.receiveShadow=true})
- const shade=new T.MeshBasicMaterial({color:0x182049,transparent:true,opacity:.26,depthWrite:false})
- const shadow=mesh(scene,new T.CircleGeometry(1,32),shade)
+ const shade=new T.MeshBasicMaterial({map:contactMap(),color:0x171638,transparent:true,opacity:.4,depthWrite:false})
+ const shadow=mesh(scene,new T.PlaneGeometry(2,2),shade)
  shadow.rotation.x=-Math.PI/2
  const wave=ring(scene,new T.MeshBasicMaterial({color:0x77ffff,transparent:true}),0,0,0,1,.05)
  wave.rotation.x=-Math.PI/2
  let at=-10,waveAt=-10
- const particles=[]
- for(let i=0;i<20;i++){
-  const o=mesh(scene,shape('spark',()=>new T.OctahedronGeometry(1)),new T.MeshBasicMaterial({color:0xffdd66}))
-  particles.push(o)
- }
+ const particles=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial(),20)
+ const spark=new T.Matrix4(),sparkColor=new T.Color()
+ particles.frustumCulled=false
+ particles.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ scene.add(particles)
  const origin=new T.Vector3()
  function effect(kind,obj){
   if(kind==='wave'){
@@ -2819,26 +4258,31 @@ function objects(scene,id,state){
   }
   if(!['get','bonus','win','hurt','hit','flap','air','paddle'].includes(kind))return
   at=state.time;origin.set(obj.x,obj.y+.94,obj.z)
-  particles.forEach((m,i)=>m.material.color.set(kind==='hurt'?0xff5644:['paddle','air'].includes(kind)?0x73ecff:i%2?0xfff4ab:0xffa800))
+  for(let i=0;i<particles.count;i++){
+   const color=kind==='hurt'?0xff5644:['paddle','air'].includes(kind)?0x73ecff:i%2?0xfff4ab:0xffa800
+   particles.setColorAt(i,sparkColor.set(color))
+  }
+  particles.instanceColor.needsUpdate=true
  }
  function draw(t,portrait,launch){
   const p=hero,clock=state.time
   const rising=launch>0,assembled=coreShip&&rising
   bird.root.visible=!assembled
   bird.root.position.set(p.x,p.y,p.z)
-  bird.root.rotation.y=portrait?Math.PI-.57+Math.sin(t*.65)*.15:p.yaw
+  bird.root.rotation.y=portrait?-.44+Math.sin(t*.65)*.085:p.yaw
   bird.root.scale.setScalar(p.inv>0?.94+.06*Math.cos(clock*22):1)
   bird.animate(t,p.speed,!p.ground&&!state.flying,p.action)
   const y=floorAt(level,p.x,p.z,p.y+.29)
-  shadow.position.set(p.x,Math.max(y,-1.5)+.065,p.z)
-  shadow.scale.set(.74,.59,1)
-  shade.opacity=.29/(1+.18*Math.max(0,p.y-y))
+  shadow.position.set(p.x,Math.max(y,-1.5)+.096,p.z)
+  shadow.scale.set(water?1.08:1.01,water?1.8:.88,1)
+  shade.opacity=.58/(1+.6*Math.max(0,p.y-y))
   shadow.visible=!assembled&&id!==9
   props.visible=!portrait
+  exit.visible=!portrait
   if(!portrait)drawProps(t)
   seal.visible=!bonus.got&&!portrait
   seal.rotation.y=Math.sin(t*2)*.75
-  seal.position.y=bonus.y+1+Math.sin(t*3)*.15
+  seal.position.y=bonus.y+1.25+Math.sin(t*3)*.15
   spinner.rotation.z=t*(state.ready?1:.13)
   glow.color.set(state.ready?0x51ff9f:0x6094b0)
   exitPlate.visible=state.ready&&!rising
@@ -2856,24 +4300,31 @@ function objects(scene,id,state){
    coreShip.root.rotation.y=-.73+Math.min(1,launch*3)*.73
    coreShip.root.rotation.x=lift*1.32
   }
-  for(const [i,g] of threats3.entries()){
+  for(const [i,model] of threats3.entries()){
+   const g=model.root
    const m=threats[i]
-   g.visible=m.hp>0
-   g.position.set(m.x,m.y+(water?0:.1+.14*Math.sin(t*5+i)),m.z)
-   g.rotation.y=water?t*3:Math.sin(t*3)*.49
+   g.visible=m.hp>0&&!portrait
+   if(!g.visible)continue
+   const elevation=clock?m.y:m.h??Math.max(0,floorAt(level,m.x,m.z))
+   g.position.set(m.x,elevation+(water?0:.1+.14*Math.sin(t*5+i)),m.z)
+   model.move(t)
    g.scale.setScalar(m.hit>0?.72:1)
   }
   const waveTime=clamp((clock-waveAt)/.39,0,1)
   wave.visible=fight&&waveTime<1
   wave.scale.setScalar(.4+4*waveTime)
   wave.material.opacity=1-waveTime
-  for(const [i,o] of particles.entries()){
-   const age=clock-at
-   o.visible=age<.66
-   if(!o.visible)continue
-   const r=age*(2+i%4)
-   o.position.set(origin.x+Math.cos(i*2.4)*r,origin.y+age*(4+i%5)-age*age*10,origin.z+Math.sin(i*2.4)*r)
-   o.scale.setScalar((.66-age)*.23)
+  const age=clock-at
+  particles.visible=age<.66&&!reduced.matches
+  if(particles.visible){
+   const size=(.66-age)*.23
+   for(let i=0;i<particles.count;i++){
+    const r=age*(2+i%4)
+    spark.makeScale(size,size,size)
+    spark.setPosition(origin.x+Math.cos(i*2.4)*r,origin.y+age*(4+i%5)-age*age*10,origin.z+Math.sin(i*2.4)*r)
+    particles.setMatrixAt(i,spark)
+   }
+   particles.instanceMatrix.needsUpdate=true
   }
  }
  return {draw,effect}
@@ -3255,6 +4706,7 @@ function cover(){
  text($('progress'),!canSave?'本次旅程仅在当前页面保留':journal.won===10?'十站已通关  ·  珍藏印章 '+stampCount()+' / 10':
    '第 '+number(journal.won)+' 站  ·  '+chapters[journal.won].name+(journal.won?'　已通关 '+journal.won+' / 10':'　全程 10 站'))
  resize()
+ if(reduced.matches&&frame)draw(0)
 }
 function begin(i){
  unlock()
@@ -3360,7 +4812,9 @@ function resize(){
  renderer.setSize(w,h,false)
  view.clearViewOffset()
  view.aspect=w/h
- if(phase==='cover'){
+ const onTitle=phase==='cover'||phase==='dialog'&&!$('cover').hidden
+ view.near=onTitle?2.8:.12
+ if(onTitle){
   const portrait=w<=h
   view.fov=portrait?48:41
   view.setViewOffset(w,h,portrait?0:-.204*w,portrait?.161*h:0,w,h)
@@ -3375,8 +4829,8 @@ function draw(dt){
  elements.draw(t,title,launch)
  if(title){
   const d=portrait?7.15:5.04
-  view.position.set(0,1.4+d*.175,p.z+d)
-  view.lookAt(0,1.04,p.z)
+  view.position.set(0,1.61+d*.057,p.z-d)
+  view.lookAt(0,1.12,p.z)
  }else{
   const focus=simulation.flying?p.y*.55:Math.max(p.y,-.2)
   viewY+=(focus-viewY)*(1-Math.exp(-dt*7))
@@ -3411,7 +4865,7 @@ function animate(now){
    journal.won=Math.max(journal.won,9);save();begin(9)
   }
  }else if(phase==='cover')clock+=dt
- if(phase!=='dialog'||frame===0)draw(dt)
+ if(phase!=='dialog'&&(phase!=='cover'||!reduced.matches))draw(dt)
  frame=requestAnimationFrame(animate)
 }
 function trouble(){

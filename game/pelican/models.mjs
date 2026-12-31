@@ -49,13 +49,20 @@ function ring(parent,color,x,y,z,r,tube){
 // smooth normals and don't need one draw per petal or roof tile.
 function batch(parent){
  const parts=[]
- let total=0
+ let total=0,orderCount=0
  parent.updateWorldMatrix(true,true)
- parent.traverse(m=>{if(m.isMesh){parts.push(m);total+=m.geometry.attributes.position.count}})
+ parent.traverse(m=>{
+  if(!m.isMesh)return
+  parts.push(m)
+  const count=m.geometry.attributes.position.count
+  total+=count
+  orderCount+=m.geometry.index?.count??count
+ })
  if(!parts.length)return
- const v=new Float32Array(total*3),n=new Float32Array(total*3),c=new Float32Array(total*3),ix=[]
+ const v=new Float32Array(total*3),n=new Float32Array(total*3),c=new Float32Array(total*3)
+ const ix=total>65535?new Uint32Array(orderCount):new Uint16Array(orderCount)
  const inverse=parent.matrixWorld.clone().invert(),local=new T.Matrix4(),normal=new T.Matrix3(),a=new T.Vector3()
- let base=0
+ let base=0,cursor=0
  for(const m of parts){
   local.multiplyMatrices(inverse,m.matrixWorld)
   normal.getNormalMatrix(local)
@@ -69,10 +76,13 @@ function batch(parent){
    if(color)a.fromBufferAttribute(color,i).toArray(c,j)
    else m.material.color.toArray(c,j)
   }
-  const reverse=local.determinant()<0,orders=reverse?[0,2,1]:[0,1,2]
+  const reverse=local.determinant()<0
   const indices=g.index?.array
-  for(let j=0;j<(indices?.length??position.count);j+=3){
-   for(const k of orders)ix.push(base+(indices?indices[j+k]:j+k))
+  const last=indices?.length??position.count
+  for(let j=0;j<last;j+=3){
+   ix[cursor++]=base+(indices?indices[j]:j)
+   ix[cursor++]=base+(indices?indices[j+(reverse?2:1)]:j+(reverse?2:1))
+   ix[cursor++]=base+(indices?indices[j+(reverse?1:2)]:j+(reverse?1:2))
   }
   base+=position.count
  }
@@ -80,7 +90,7 @@ function batch(parent){
  g.setAttribute('position',new T.BufferAttribute(v,3))
  g.setAttribute('normal',new T.BufferAttribute(n,3))
  g.setAttribute('color',new T.BufferAttribute(c,3))
- g.setIndex(ix)
+ g.setIndex(new T.BufferAttribute(ix,1))
  parent.clear()
  return mesh(parent,g,paint)
 }
@@ -101,6 +111,7 @@ function sign(parent,text,x,y,z,w,h,bg,fg){
 function clearScene(scene){
  const geometries=new Set(),materials=new Set()
  scene.traverse(m=>{
+  if(m.isInstancedMesh)m.dispose()
   if(m.geometry)geometries.add(m.geometry)
   if(m.material)materials.add(m.material)
   m.shadow?.dispose()

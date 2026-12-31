@@ -37,21 +37,22 @@ function lakeProps(parent,id,s){
   }
   const bud=group(root,x,1.02,-.68),flower=group(root,x,1.02,-.68)
   flower.rotation.x=.65
-  orb(bud,0xfffeed,0,.14,0,.49,.64,.49)
-  for(let j=0;j<5;j++){
+  // Interleaved petals and green bracts give the unlit flower its shape.
+  const profile=[[0,.02], [.125,.329], [.333,.494], [.61,.46], [.822,.32], [.942,.176], [1,0]]
+  shoreSurface(bud,profile.length,23,(i,t)=>{
+   const [y,w]=profile[i],fold=.91+.102*cos(6*t+2*y)
+   return [w*fold*cos(t),y-.3+.05*sin(6*t+y)*w,w*fold*sin(t),[0x4c901b,0x9bc045,0xffe0dc,0xfff9ee,0xfffef8,0xffe5ce,0xffcdbb][i]]
+  })
+  for(let j=0;j<7;j++){
    const calyx=group(bud)
-   calyx.rotation.y=j*tau/5
-   orb(calyx,0x90c837,.344,-.12,0,.181,.357,.239).rotation.z=-.55
+   calyx.rotation.y=j*tau/7
+   const blade=shoreSurface(calyx,5,6,(i,a)=>{
+    const r=[.035,.191,.207,.118,0][i]
+    return [r*cos(a),i*.154-.323,r*.393*sin(a)+.074*i+.176*sin(i*.72)+.04, [0x197547,0x3d934f,0x76b344,0x9fd34a,0xc5e866][i]]
+   })
+   blade.rotation.x=.323
   }
-  for(const [count,r,y,angle,color] of [[9,.59,0,.32,0xfffeff],[7,.36,.19,.72,0xfff1df]]){
-   for(let j=0;j<count;j++){
-    const petal=group(flower)
-    petal.rotation.y=j*tau/count+angle
-    orb(petal,color,r,y,0,.49,.154,.32).rotation.z=angle
-   }
-  }
-  orb(flower,gold,0,.41,0,.298,.175,.298)
-  for(let i=0;i<7;i++)orb(flower,0xffdf4b,.21*cos(i*tau/7),.54,.21*sin(i*tau/7),.07,.111,.07)
+  peonyHead(flower)
   for(const part of [base,target,bud,flower])batch(part)
   return (t,a)=>{
    target.visible=!g.got
@@ -103,7 +104,7 @@ function lakeProps(parent,id,s){
   }
  }
  function hatchling(root,g,i){
-  const net=group(root),fish=group(root),head=group(fish),tail=group(fish,-.53,0,0)
+  const net=group(root),fish=group(root)
   root.position.y=g.y+1
   for(const k of sides){
    hoop(net,0xe77b24,k*.89,1.44,.061)
@@ -113,24 +114,9 @@ function lakeProps(parent,id,s){
     if(k>0)orb(net,j%2?cream:red,1.44*cos(b),.9,1.44*sin(b),.129,.128,.129)
    }
   }
-  const skin=0x5ceae1
-  orb(head,skin,.06,0,0,.86,.423,.38)
-  orb(head,cream,.12,-.14,0,.74,.308,.333)
-  orb(head,skin,.55,.1,0,.43,.397,.363)
-  orb(head,skin,.96,.008,0,.5,.139,.209)
-  orb(head,cream,.99,-.064,0,.421,.112,.168)
-  for(const k of sides){
-   orb(head,gold,.63,.163,k*.307,.208,.218,.056)
-   orb(head,ink,.63,.163,k*.314,.168,.184,.067)
-   orb(head,0xfffaff,.663,.231,k*.37,.064,.067,.029)
-   for(const j of [0,1]){
-    orb(head,0x0289b9,.21-.62*j,-.123,k*(.517-.123*j),.146,.076,.372-.053*j).rotation.y=-k*.61
-   }
-  }
-  for(let j=0;j<4;j++)orb(head,j?0x0b739c:gold,.126-.168*j,.356-j*.014,0,.052,.104,.262)
-  orb(tail,skin,-.28,-.018,0,.541,.24,.207).rotation.z=.151
-  orb(tail,skin,-.71,-.136,0,.174,.32,.082).rotation.z=-.62
-  batch(net);batch(head);batch(tail)
+  const swim=lakeDragon(fish,true)
+  fish.scale.setScalar(.358)
+  batch(net)
   return (t,a)=>{
    root.visible=a<1
    net.scale.y=1-.96*a
@@ -140,7 +126,7 @@ function lakeProps(parent,id,s){
    fish.rotation.y=(side===1?0:PI)-side*.31+side*a*1.58
    fish.position.set(6*side*a,a*2+.129*sin(2*t+i),-a*a*9)
    fish.rotation.x=.26*side
-   tail.rotation.y=.55*sin(6*t+i)
+   swim(t*6+i)
   }
  }
  function lantern(root,g,i){
