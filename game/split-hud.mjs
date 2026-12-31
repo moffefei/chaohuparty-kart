@@ -2,13 +2,12 @@
 const panels=[]
 function fitSplitHud(){
  if(!splitActive||sharedView)return
- const rects=splitLayout(localCount,innerWidth,innerHeight)
+ const rects=splitLayout(localCount,canvas.clientWidth,canvas.clientHeight)
  for(const [i,p] of panels.entries()){
   const {left,top,width,height}=rects[i]
   Object.assign(p.node.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'})
  }
 }
-window.addEventListener('resize',fitSplitHud)
 export function mountSplitHud(){
  const root=$('splitCells')
  $('splitHud').classList.toggle('shared',sharedView)

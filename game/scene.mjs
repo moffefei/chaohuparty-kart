@@ -436,6 +436,7 @@ function renderRaceView(driver,shared=false){
   camera.projectionMatrix.elements[8]+=swing*attack.side*.24
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
  }
+ if(mobilePlay&&state.running&&!shared)frameLandscape(camera,kart.position,cockpit)
  showShore(rear,driver)
  driftArt(driver)
  blockadeArt(state.running&&!state.done&&!driver.drone?blockade:null)
@@ -484,20 +485,50 @@ function renderRaceView(driver,shared=false){
  try{renderer.render(world,camera)}
  finally{kart.visible=true;world.fog.density=density}
 }
-const mobilePlay=document.documentElement.hasAttribute('data-mobile')||location.pathname.endsWith('/mobile.html')||matchMedia('(pointer:coarse)').matches
-if(mobilePlay)document.documentElement.setAttribute('data-mobile','1')
+const mobilePlay=document.documentElement.hasAttribute('data-mobile')||location.pathname.endsWith('/mobile.html')||matchMedia('(any-pointer:coarse)').matches
+const resolution=mobilePlay?mobileResolution():null
+if(mobilePlay){
+ document.documentElement.setAttribute('data-mobile','1')
+ protectGameGestures($('game'))
+}
 function scenePixelRatio(w,h){
- if(mobilePlay)return Math.min(devicePixelRatio,1.25,Math.sqrt(850000/(w*h)))
+ if(mobilePlay)return mobilePixelRatio(w,h,devicePixelRatio,splitActive,resolution.level)
  return kart&&splitActive?Math.min(devicePixelRatio,1.4,Math.sqrt(1400000/(w*h))):Math.min(devicePixelRatio,1.75,Math.sqrt(2200000/(w*h)))
 }
+function adjustResolution(dt){
+ if(!mobilePlay)return
+ if(dt===0){
+  resolution.restore()
+ }else if(!resolution.sample(dt))return
+ const w=canvas.clientWidth,h=canvas.clientHeight
+ if(w&&h&&renderer&&!renderer.getContext().isContextLost()){
+  const next=scenePixelRatio(w,h)
+  if(renderer.getPixelRatio()!==next)renderer.setPixelRatio(next)
+ }
+}
 export async function initScene(){
- renderer=new T.WebGLRenderer({canvas,antialias:!mobilePlay,alpha:false,powerPreference:'high-performance'})
+ renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
+ let width=0,height=0
  function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight
-  renderer.setPixelRatio(scenePixelRatio(w,h))
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
-  if(kart&&kart.userData.guard)draw()
+  if(!w||!h)return
+  const ratio=scenePixelRatio(w,h)
+  if(width===w&&height===h&&renderer.getPixelRatio()===ratio)return
+  if(mobilePlay&&width&&(width>height)!==(w>h)){
+   held.clear();clearPad()
+  }
+  width=w;height=h
+  renderer.setDrawingBufferSize(w,h,ratio)
+  camera.aspect=w/h;camera.updateProjectionMatrix()
+  if(splitActive)fitSplitHud()
+  if(ready)draw()
  }
+ // Safari can finish rotation or change toolbar height after window.resize.
+ // Observe the actual CSS box, including while scenery is still loading.
+ if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas)
+ window.addEventListener('resize',resize)
+ window.addEventListener('pageshow',resize)
+ window.visualViewport?.addEventListener('resize',resize)
  resize()
  const loader=new T.TextureLoader()
  const treeImg=await loader.loadAsync(assets.tree)
@@ -527,5 +558,5 @@ export async function initScene(){
    o.castShadow=true;o.receiveShadow=true
   }
  })
- window.addEventListener('resize',resize)
+ resize()
 }

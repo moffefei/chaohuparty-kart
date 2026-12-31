@@ -38,6 +38,13 @@
 #phoneLink #roomError{color:#9c3700}
 #pedal{display:none;color:#08204e;background:#ffcf45;box-shadow:0 4px #b66a0e;min-width:64px;font-size:16px;font-weight:900}
 #steer button,#weapons button{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+/* Keep the gaps between fingers, nested icons and disabled actions in the
+   same gesture region. Scrollable menus and reading dialogs stay separate. */
+html[data-mobile] #game{-webkit-user-select:none;-webkit-touch-callout:none}
+html[data-mobile] #splitDrivers select{font-size:16px}
+html[data-mobile] #game :is(#view,#steer,#weapons,#onLake),
+html[data-mobile] #game.running :is(button,button *){touch-action:none}
+html[data-mobile] :is(#lobby,#departure,#pitOptions,#splitBreak) :is(button,a,select){touch-action:pan-y}
 #pedal:active{background:#76ffde}
 @media(pointer:coarse),(max-width:850px){#weapons #pedal{display:flex}}
 @media(max-aspect-ratio:11/10) and (min-height:501px){
@@ -105,9 +112,22 @@ html[data-mobile] #weapons #pedal{display:flex}
  #pitOptions #pitHint{margin:0}
  html[data-mobile] #pitOptions .pitBottom{grid-row:3/5;align-self:start}
 }
-@media(orientation:landscape) and (pointer:coarse){
- #game #steer{left:max(var(--pad),env(safe-area-inset-left))}
- #game #weapons{right:max(var(--pad),env(safe-area-inset-right))}
+@media(orientation:landscape) and (max-height:520px){
+ /* Only the controls need a safe inset. Keep the 3D scene edge to edge. */
+ html[data-mobile] #game{
+  --pad:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --top:max(10px,env(safe-area-inset-top));
+  --bot:max(10px,env(safe-area-inset-bottom))
+ }
+ html[data-mobile] #lobby .panel{padding-left:max(var(--gap),env(safe-area-inset-left))}
+ html[data-mobile] #lobby #spec{right:max(2%,env(safe-area-inset-right))}
+ html[data-mobile] #trip{--edge:var(--pad)}
+ html[data-mobile] :is(#shelf,#splitSetup,#pitOptions,#splitBreak,#sprintDialog,#roster){
+  max-width:calc(100vw - max(12px,env(safe-area-inset-left) + env(safe-area-inset-right)))
+ }
+}
+@media(orientation:landscape) and (max-height:420px){
+ html[data-mobile] #lobby #garageDifficulty{right:max(2%,env(safe-area-inset-right))}
 }
 @media(max-aspect-ratio:11/10) and (min-height:501px){
  #lobby .panel,#lobby #spec{flex-shrink:0}

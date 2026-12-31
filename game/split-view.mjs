@@ -29,10 +29,10 @@ export function drawSplit(){
   showFlags(state.s)
   chooseLivery(state.id)
   renderRaceView(state,true)
-  projectSeats()
+  projectSeats(w,h)
   return
  }
- const rects=splitRects()
+ const rects=splitLayout(localCount,w,h)
  const scale=renderer.getPixelRatio()
  const px=n=>Math.round(n*scale)/scale
  renderer.clear()

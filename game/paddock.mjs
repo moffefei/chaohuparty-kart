@@ -206,7 +206,7 @@ export function raceArt(s,time,driver=state,shared=false){
 }
 export function garageView(){
  const rect=$('showcar').getBoundingClientRect()
- const w=innerWidth,h=innerHeight
+ const {width:w,height:h,left,top}=canvas.getBoundingClientRect()
  const fov=39
  const dist=Math.max(3.93*h/Math.max(1,rect.height),5.68*h/Math.max(1,rect.width))/.725
  // A compact portrait preview can place the eye behind the trees.
@@ -214,7 +214,7 @@ export function garageView(){
  const p=at(state.s,0,1.18),r=yaw(state.s)
  const offset=V(-.72,.237,-.618).normalize().multiplyScalar(dist).applyAxisAngle(V(0,1,0),r)
  camera.position.copy(p).add(offset);camera.lookAt(p)
- camera.projectionMatrix.elements[8]=1-(rect.left*2+rect.width)/w
- camera.projectionMatrix.elements[9]=(rect.top*2+rect.height)/h-1
+ camera.projectionMatrix.elements[8]=1-((rect.left-left)*2+rect.width)/w
+ camera.projectionMatrix.elements[9]=((rect.top-top)*2+rect.height)/h-1
  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 }

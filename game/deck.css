@@ -117,7 +117,7 @@
  #collection{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
  #types{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:10px}
  #cardQuery{grid-column:1/-1}
- #shelf #types select{font-size:14px;padding:0 5px}
+ #shelf #types select{padding:0 5px}
  #book #card{gap:10px 14px;padding:12px}
 }
 @media(max-width:570px){
@@ -151,7 +151,7 @@
  #shelf[open]{display:block}
  #shelf header{padding:0 0 4px}
  #types{display:flex;gap:5px;padding-top:5px}
- #shelf #types>*{flex:1;font-size:14px;padding:0 5px}
+ #shelf #types>*{flex:1;padding:0 5px}
  #shelf #types input{flex:1.55}
  #albumHint{padding:4px 0;font-size:13px}
  #collection{overflow:visible;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -163,6 +163,6 @@
 }
 @media(max-width:360px){
  #shelf h2{font-size:18px}
- #shelf #types select{font-size:13px;padding-left:2px;padding-right:0}
+ #shelf #types select{padding-left:2px;padding-right:0}
  #shelf header button{font-size:13px;padding:0 6px}
 }

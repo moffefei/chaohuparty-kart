@@ -24,7 +24,7 @@ export function framePack(){
  const blend=sharedRig?1-Math.exp(-elapsed*(reduce?3.8:6.2)):1
  const smooth=(old,target)=>old===undefined?target:old+(target-old)*blend
  const mid=smooth(sharedRig?.x,(left+right)/2)
- camera.fov=52
+ camera.fov=mobilePlay?landscapeFov(52,camera.aspect):52
  camera.near=.12
  camera.updateProjectionMatrix()
  const ty=Math.tan(camera.fov*pi/360),tx=ty*camera.aspect
@@ -84,8 +84,7 @@ export function mountShared(root){
  }
  sharedInfo(orderNow())
 }
-export function projectSeats(){
- const w=innerWidth,h=innerHeight
+export function projectSeats(w,h){
  const narrow=w<=520||h<430,tw=narrow?32:42,th=narrow?23:30
  const visible=[]
  for(const [i,c] of cars.entries()){

@@ -947,6 +947,7 @@ main:not(.running) #fairMark{display:none}
 }
 @media(max-width:540px) and (min-height:521px),(max-width:459px){
  #game.running #bottom.carried{left:auto;right:var(--pad);bottom:calc(var(--bot) + 78px);transform:none}
+ #game.running.annual #bottom.carried{bottom:calc(var(--bot) + 122px)}
 }
 @media(max-height:520px) and (min-width:460px){
  #game.running #bottom.carried{bottom:auto;top:var(--top);left:calc(50% - 55px)}
@@ -1389,7 +1390,7 @@ main:not(.running) #fairMark{display:none}
  #collection{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
  #types{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:10px}
  #cardQuery{grid-column:1/-1}
- #shelf #types select{font-size:14px;padding:0 5px}
+ #shelf #types select{padding:0 5px}
  #book #card{gap:10px 14px;padding:12px}
 }
 @media(max-width:570px){
@@ -1423,7 +1424,7 @@ main:not(.running) #fairMark{display:none}
  #shelf[open]{display:block}
  #shelf header{padding:0 0 4px}
  #types{display:flex;gap:5px;padding-top:5px}
- #shelf #types>*{flex:1;font-size:14px;padding:0 5px}
+ #shelf #types>*{flex:1;padding:0 5px}
  #shelf #types input{flex:1.55}
  #albumHint{padding:4px 0;font-size:13px}
  #collection{overflow:visible;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -1435,7 +1436,7 @@ main:not(.running) #fairMark{display:none}
 }
 @media(max-width:360px){
  #shelf h2{font-size:18px}
- #shelf #types select{font-size:13px;padding-left:2px;padding-right:0}
+ #shelf #types select{padding-left:2px;padding-right:0}
  #shelf header button{font-size:13px;padding:0 6px}
 }
 
@@ -1479,6 +1480,13 @@ main:not(.running) #fairMark{display:none}
 #phoneLink #roomError{color:#9c3700}
 #pedal{display:none;color:#08204e;background:#ffcf45;box-shadow:0 4px #b66a0e;min-width:64px;font-size:16px;font-weight:900}
 #steer button,#weapons button{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+/* Keep the gaps between fingers, nested icons and disabled actions in the
+   same gesture region. Scrollable menus and reading dialogs stay separate. */
+html[data-mobile] #game{-webkit-user-select:none;-webkit-touch-callout:none}
+html[data-mobile] #splitDrivers select{font-size:16px}
+html[data-mobile] #game :is(#view,#steer,#weapons,#onLake),
+html[data-mobile] #game.running :is(button,button *){touch-action:none}
+html[data-mobile] :is(#lobby,#departure,#pitOptions,#splitBreak) :is(button,a,select){touch-action:pan-y}
 #pedal:active{background:#76ffde}
 @media(pointer:coarse),(max-width:850px){#weapons #pedal{display:flex}}
 @media(max-aspect-ratio:11/10) and (min-height:501px){
@@ -1546,9 +1554,22 @@ html[data-mobile] #weapons #pedal{display:flex}
  #pitOptions #pitHint{margin:0}
  html[data-mobile] #pitOptions .pitBottom{grid-row:3/5;align-self:start}
 }
-@media(orientation:landscape) and (pointer:coarse){
- #game #steer{left:max(var(--pad),env(safe-area-inset-left))}
- #game #weapons{right:max(var(--pad),env(safe-area-inset-right))}
+@media(orientation:landscape) and (max-height:520px){
+ /* Only the controls need a safe inset. Keep the 3D scene edge to edge. */
+ html[data-mobile] #game{
+  --pad:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --top:max(10px,env(safe-area-inset-top));
+  --bot:max(10px,env(safe-area-inset-bottom))
+ }
+ html[data-mobile] #lobby .panel{padding-left:max(var(--gap),env(safe-area-inset-left))}
+ html[data-mobile] #lobby #spec{right:max(2%,env(safe-area-inset-right))}
+ html[data-mobile] #trip{--edge:var(--pad)}
+ html[data-mobile] :is(#shelf,#splitSetup,#pitOptions,#splitBreak,#sprintDialog,#roster){
+  max-width:calc(100vw - max(12px,env(safe-area-inset-left) + env(safe-area-inset-right)))
+ }
+}
+@media(orientation:landscape) and (max-height:420px){
+ html[data-mobile] #lobby #garageDifficulty{right:max(2%,env(safe-area-inset-right))}
 }
 @media(max-aspect-ratio:11/10) and (min-height:501px){
  #lobby .panel,#lobby #spec{flex-shrink:0}
@@ -2949,6 +2970,111 @@ const map={"centerline":[[-625.175752,-437.793714],[-622.804629,-438.694575],[-6
   }
 ]
 , logoSrc='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAxNiIgaGVpZ2h0PSI4NjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIiB2aWV3Qm94PSIwLjAwIDAuMDAgMjAxNi4wMCA4NjQuMDAiPgo8cGF0aCBmaWxsPSIjMDA1Y2ZkIiBkPSJNIDM3OS40MyAzODguMDEKICBRIDM4OS40NiAzODguNDQgNDEyLjU1IDM5Mi42NgogIEMgNDM1LjkxIDM5Ni45MyA0NTYuMjggNDAzLjczIDQ3NS41MCA0MTcuNTAKICBDIDQ5Ny42OSA0MzMuMzkgNTEzLjAyIDQ1Ni43NyA1MTYuNzggNDg0LjAyCiAgQyA1MjMuODYgNTM1LjM4IDQ5MS4xNSA1ODEuMDAgNDQ5LjgyIDYwNy42MwogIFEgNDEzLjQ3IDYzMS4wNiAzNzEuMjQgNjQxLjU1CiAgQyAzMjYuMzcgNjUyLjcwIDI3Ny42OSA2NTIuMDkgMjMzLjIxIDYzOC4wNAogIEMgMTk5LjAwIDYyNy4yNCAxNjQuNjIgNjA1Ljc5IDE0OS42NiA1NzEuNjcKICBDIDEzOS4xNCA1NDcuNjkgMTM5Ljk5IDUxOC43NiAxNDkuMzAgNDk0LjMxCiAgQyAxNjEuMDQgNDYzLjQ1IDE4NS4yNCA0MzguNzIgMjExLjgzIDQxOS44MwogIFEgMjI4LjA3IDQwOC4yOSAyNDUuNTYgMzk1LjMzCiAgUSAyNTEuNDUgMzkwLjk2IDI2MC41MCAzODIuMDEKICBDIDI3My45MCAzNjguNzYgMjgzLjQ5IDM1MS4yNiAyODAuMTQgMzMyLjM2CiAgUSAyNzYuMjEgMzEwLjE2IDI1Ny4yMyAyOTguNTEKICBRIDI0NS42NSAyOTEuNDAgMjMxLjk3IDI4OC4zMAogIEMgMjExLjUzIDI4My42NyAxODAuMzQgMjc4LjA4IDE3Ni40NCAyNTIuMjkKICBDIDE3NC42MSAyNDAuMjQgMTgxLjU0IDIyOS4yNyAxOTAuNzcgMjIxLjczCiAgQyAyMDUuMTYgMjA5Ljk2IDIyNC4wMiAyMDQuNjMgMjQyLjUwIDIwMi4xOAogIEMgMjcxLjQzIDE5OC4zMyAzMDAuNTQgMjAwLjk0IDMyOC43MyAyMDcuODAKICBDIDM1My4wMyAyMTMuNzEgMzc2Ljc4IDIyNC4wMCAzOTUuMjAgMjQxLjA1CiAgQyA0MDQuNzIgMjQ5Ljg1IDQxMy4wMiAyNjAuMzEgNDE3LjcyIDI3Mi43OQogIEMgNDI4LjYxIDMwMS43NSA0MjQuNDQgMzMxLjA0IDQwNy41OSAzNTYuODAKICBRIDM5NS41OSAzNzUuMTUgMzc5LjMyIDM4Ny42NAogIEEgMC4yMSAwLjIwIC02MS43IDAgMCAzNzkuNDMgMzg4LjAxCiAgWgogIE0gMzk0LjMwIDU1NC41OQogIEMgNDIyLjE1IDUzNS4yNSA0NDcuMjggNDk1LjczIDQxOS43OCA0NjQuMTQKICBRIDQxMS45NCA0NTUuMTIgNDAyLjk5IDQ1MC4yMgogIFEgMzc1LjQwIDQzNS4xMSAzNDIuOTMgNDM1LjI5CiAgQyAzMDIuODcgNDM1LjUxIDI2MS44MiA0NTAuMTYgMjM1LjU0IDQ4MC41OAogIEMgMjI3LjkwIDQ4OS40MiAyMjMuMjcgNDk4Ljk4IDIyMC44OCA1MTAuMTYKICBDIDIxNy4xNCA1MjcuNzIgMjIyLjE5IDU0My43OCAyMzUuMjQgNTU1LjU0CiAgQyAyNDcuNDkgNTY2LjU3IDI2My41NiA1NzMuNDYgMjc5LjU2IDU3Ni42OAogIEMgMzE5Ljg1IDU4NC43OCAzNjAuNTMgNTc4LjA1IDM5NC4zMCA1NTQuNTkKICBaIj48L3BhdGg+CjxwYXRoIGZpbGw9IiMwMDVjZmQiIGQ9Ik0gMTM2OC45Mzk0IDQyOS40NjE1CiAgQSA5Ni45NiA5NS4xNiAtMC4yIDAgMSAxMjcyLjMxMjIgNTI0Ljk1OTQKICBBIDk2Ljk2IDk1LjE2IC0wLjIgMCAxIDExNzUuMDIwNiA0MzAuMTM4NQogIEEgOTYuOTYgOTUuMTYgLTAuMiAwIDEgMTI3MS42NDc4IDMzNC42NDA2CiAgQSA5Ni45NiA5NS4xNiAtMC4yIDAgMSAxMzY4LjkzOTQgNDI5LjQ2MTUKICBaCiAgTSAxMjI1LjY1ODcgNDI2LjMwMjUKICBBIDQ2LjQwIDQ1LjkyIC0xNzUuOSAwIDAgMTI2OC42NTY4IDQ3NS40MjI1CiAgQSA0Ni40MCA0NS45MiAtMTc1LjkgMCAwIDEzMTguMjIxMyA0MzIuOTM3NQogIEEgNDYuNDAgNDUuOTIgLTE3NS45IDAgMCAxMjc1LjIyMzIgMzgzLjgxNzUKICBBIDQ2LjQwIDQ1LjkyIC0xNzUuOSAwIDAgMTIyNS42NTg3IDQyNi4zMDI1CiAgWiI+PC9wYXRoPgo8cGF0aCBmaWxsPSIjMDA1Y2ZkIiBkPSJNIDE1NzQuNTEyOCA0MjguNjEzMgogIEEgOTcuMTQgOTUuMTEgLTAuNyAwIDEgMTQ3OC41NDIwIDUyNC45MDI5CiAgQSA5Ny4xNCA5NS4xMSAtMC43IDAgMSAxMzgwLjI0NzIgNDMwLjk4NjgKICBBIDk3LjE0IDk1LjExIC0wLjcgMCAxIDE0NzYuMjE4MCAzMzQuNjk3MQogIEEgOTcuMTQgOTUuMTEgLTAuNyAwIDEgMTU3NC41MTI4IDQyOC42MTMyCiAgWgogIE0gMTQzMS44ODQ4IDQyMS4xMjgwCiAgQSA0Ni4yNyA0Ni4wOSAtMTY5LjUgMCAwIDE0NjguOTgwOCA0NzQuODc4MgogIEEgNDYuMjcgNDYuMDkgLTE2OS41IDAgMCAxNTIyLjg3NTIgNDM3Ljk5MjAKICBBIDQ2LjI3IDQ2LjA5IC0xNjkuNSAwIDAgMTQ4NS43NzkyIDM4NC4yNDE4CiAgQSA0Ni4yNyA0Ni4wOSAtMTY5LjUgMCAwIDE0MzEuODg0OCA0MjEuMTI4MAogIFoiPjwvcGF0aD4KPHBhdGggZmlsbD0iIzAwNWNmZCIgZD0iTSA3NjguMzEgNDI3LjI4CiAgQyA3ODEuODQgNDM2LjY4IDc4Ny43MiA0NTIuMDEgNzg2LjgyIDQ2Ny45OAogIEMgNzg1LjI4IDQ5NS4zMiA3NjcuMTIgNTE0LjAyIDc0MS4xNyA1MTkuODMKICBRIDczMy40NyA1MjEuNTUgNzEzLjY2IDUyMS40NQogIFEgNjg1LjQxIDUyMS4zMCA2MjkuMTcgNTIxLjM2CiAgQSA2LjY2IDYuMjUgNTAuMCAwIDEgNjI3LjY2IDUyMS4xOAogIFEgNjE5LjI2IDUxOS4xMSA2MTUuODIgNTEyLjEyCiAgUSA2MTQuNDMgNTA5LjI4IDYxNC40NiA0OTcuNTYKICBRIDYxNC42MiA0MzEuNTUgNjE0LjQwIDM2MC4xNAogIFEgNjE0LjM3IDM0OC42NSA2MTUuODggMzQ1LjYwCiAgUSA2MTguNDUgMzQwLjQxIDYyMy44NyAzMzcuOTcKICBRIDYyNi45OCAzMzYuNTggNjM0LjgzIDMzNi41OAogIFEgNjc3LjgyIDMzNi42MSA3MjEuNTAgMzM2LjU2CiAgUSA3MjkuMjkgMzM2LjU1IDczNS41NiAzMzcuNjgKICBDIDc2Ni44MSAzNDMuMjggNzg4LjA0IDM2OS43OSA3ODIuMTQgNDAxLjk2CiAgQyA3ODAuMzggNDExLjU3IDc3NC44NyA0MTkuNjMgNzY4LjIyIDQyNi40MAogIEEgMC41OCAwLjU4IDAuMCAwIDAgNzY4LjMxIDQyNy4yOAogIFoKICBNIDY2Ni4xMSAzODMuNDkKICBMIDY2Ni4xMSA0MDMuNDMKICBBIDEuNjkgMS42OSAwLjAgMCAwIDY2Ny44MCA0MDUuMTIKICBMIDcxNi4xNSA0MDUuMTIKICBBIDEzLjEyIDExLjM0IDAuMCAwIDAgNzI5LjI3IDM5My43OAogIEwgNzI5LjI3IDM5My4xNAogIEEgMTMuMTIgMTEuMzQgLTAuMCAwIDAgNzE2LjE1IDM4MS44MAogIEwgNjY3LjgwIDM4MS44MAogIEEgMS42OSAxLjY5IDAuMCAwIDAgNjY2LjExIDM4My40OQogIFoKICBNIDY2Ni4wOSA0NTAuNDUKICBMIDY2Ni4wNSA0NzQuMjEKICBBIDAuOTIgMC45MiAwLjAgMCAwIDY2Ni45NyA0NzUuMTMKICBMIDcyMC45MSA0NzUuMjMKICBBIDEzLjM4IDEyLjcxIDAuMSAwIDAgNzM0LjMxIDQ2Mi41NAogIEwgNzM0LjMxIDQ2Mi4zNgogIEEgMTMuMzggMTIuNzEgMC4xIDAgMCA3MjAuOTUgNDQ5LjYzCiAgTCA2NjcuMDEgNDQ5LjUzCiAgQSAwLjkyIDAuOTIgMC4wIDAgMCA2NjYuMDkgNDUwLjQ1CiAgWiI+PC9wYXRoPgo8cGF0aCBmaWxsPSIjMDA1Y2ZkIiBkPSJNIDg1NC42MSAzODUuMzIKICBMIDg1NC42MSA0MDMuNTYKICBBIDAuNTAgMC40OSAwLjYgMCAwIDg1NS4xMCA0MDQuMDUKICBRIDg5NS45MyA0MDQuMzAgOTE2LjUwIDQwNC41MQogIFEgOTI3LjAxIDQwNC42MiA5MzAuNjcgNDEyLjY3CiAgQyA5MzMuMjMgNDE4LjMwIDkzMS45NSA0MjYuMjEgOTMyLjI1IDQzMi45OQogIEMgOTMyLjU4IDQ0MC4yMSA5MjkuOTggNDQ2LjI5IDkyMy4zOCA0NDkuMzcKICBRIDkyMC4zNiA0NTAuNzggOTEzLjQzIDQ1MC43MwogIFEgODgwLjkxIDQ1MC41MSA4NTUuMDUgNDUwLjg5CiAgQSAwLjQ2IDAuNDYgMC4wIDAgMCA4NTQuNjAgNDUxLjM1CiAgTCA4NTQuNjAgNDcyLjI3CiAgQSAwLjUxIDAuNTEgMC4wIDAgMCA4NTUuMTEgNDcyLjc4CiAgUSA4ODQuODIgNDcyLjg3IDkyMi41MCA0NzIuODgKICBDIDkzMS41OSA0NzIuODggOTM4Ljg3IDQ3NS4xMiA5NDEuNDUgNDg0LjY5CiAgQSA1LjcyIDUuMzYgLTU0LjAgMCAxIDk0MS42NCA0ODYuMjEKICBRIDk0MS41OSA0OTMuNjUgOTQxLjcyIDQ5OS44MAogIFEgOTQxLjkyIDUwOC43MiA5NDAuNDMgNTEyLjAxCiAgUSA5MzcuNjMgNTE4LjIxIDkzMS40MiA1MjAuMzUKICBRIDkyOC42MCA1MjEuMzIgOTE4Ljk3IDUyMS4zMAogIFEgODcyLjQ2IDUyMS4yMiA4MjAuMDAgNTIxLjI4CiAgQyA4MTIuODQgNTIxLjI5IDgwNS45NiA1MTcuMjMgODAzLjQxIDUxMC40MAogIFEgODAyLjU0IDUwOC4wNSA4MDIuNTIgNTAyLjkyCiAgUSA4MDIuMjggNDM2LjE0IDgwMi41MCAzNTQuNzYKICBRIDgwMi41MyAzNDIuMDMgODEyLjcyIDMzOC4wNQogIFEgODE2LjQ1IDMzNi41OCA4MjMuOTYgMzM2LjU5CiAgUSA4NzUuMTEgMzM2LjYwIDkyNS44MyAzMzYuNjIKICBRIDkzOC4xMCAzMzYuNjMgOTQxLjQ2IDM0OC42MgogIEEgNS41NyA1LjM0IDM5LjEgMCAxIDk0MS42NiAzNTAuMjIKICBRIDk0MS41NCAzNTQuNzIgOTQxLjcyIDM2Mi4zMgogIEMgOTQxLjk0IDM3MS44MSA5NDEuNDUgMzc5LjIxIDkzMi41NyAzODMuMDcKICBRIDkyOS4zMCAzODQuNTAgOTIwLjIyIDM4NC40NAogIFEgODg5LjAxIDM4NC4yNSA4NTUuNDIgMzg0LjUwCiAgQSAwLjgyIDAuODIgMC4wIDAgMCA4NTQuNjEgMzg1LjMyCiAgWiI+PC9wYXRoPgo8cGF0aCBmaWxsPSIjMDA1Y2ZkIiBkPSJNIDk3My4xMCAzMzYuNDcKICBMIDk5NS41OCAzMzYuNDcKICBBIDE0Ljk1IDE0Ljk1IDAuMCAwIDEgMTAxMC41MyAzNTEuNDIKICBMIDEwMTAuNTMgNTA2LjA3CiAgQSAxNC45NSAxNC45NSAwLjAgMCAxIDk5NS41OCA1MjEuMDIKICBMIDk3My4xMCA1MjEuMDIKICBBIDE0Ljk1IDE0Ljk1IDAuMCAwIDEgOTU4LjE1IDUwNi4wNwogIEwgOTU4LjE1IDM1MS40MgogIEEgMTQuOTUgMTQuOTUgMC4wIDAgMSA5NzMuMTAgMzM2LjQ3CiAgWiI+PC9wYXRoPgo8cGF0aCBmaWxsPSIjMDA1Y2ZkIiBkPSJNIDExMDYuMzcgMzg5LjY5CiAgUSAxMTE0LjQyIDM3Ny4xMSAxMTM1Ljc5IDM0NC4wMgogIEMgMTE0MC42NSAzMzYuNTAgMTE0Ny40NyAzMzYuNDkgMTE1Ny4wMyAzMzYuNjAKICBRIDExNjQuNzYgMzM2LjY5IDExNzEuNTYgMzM2LjU5CiAgUSAxMTc3Ljk4IDMzNi40OSAxMTgwLjcxIDMzNy44MwogIEMgMTE4Ny41NCAzNDEuMTggMTE4OS41NCAzNDkuMjcgMTE4Ni40NCAzNTUuOTgKICBRIDExODUuMDEgMzU5LjA2IDExODIuNTYgMzYyLjc5CiAgUSAxMTU2LjI1IDQwMi43NCAxMTMyLjEyIDQ0MC40MAogIEEgMi4yNyAyLjI0IC0yOS4wIDAgMCAxMTMxLjc2IDQ0MS42MgogIFEgMTEzMS42NCA0NzguNDggMTEzMS43NiA1MDUuNzQKICBDIDExMzEuNzggNTEyLjE2IDExMjcuOTEgNTE4LjM0IDExMjEuNzggNTIwLjU0CiAgUSAxMTE5LjMxIDUyMS40MiAxMTE0LjYyIDUyMS4zOAogIFEgMTEwNS40MyA1MjEuMzEgMTA5My4xMyA1MjEuMzQKICBBIDUuNzAgNS40MiAtMzUuNyAwIDEgMTA5MS42MSA1MjEuMTMKICBRIDEwODQuMTMgNTE5LjEwIDEwODAuOTAgNTEyLjI1CiAgUSAxMDc5LjUwIDUwOS4yOCAxMDc5LjU0IDUwMi4wOAogIFEgMTA3OS42OCA0NzUuNTQgMTA3OS40MCA0NDEuMzgKICBBIDEuODQgMS43OSAtNjIuMSAwIDAgMTA3OS4xMyA0NDAuNDYKICBRIDEwNTIuNzMgMzk5LjM1IDEwMjguNzUgMzYyLjY5CiAgUSAxMDI0LjExIDM1NS41OSAxMDIzLjY5IDM1Mi41OQogIEMgMTAyMi41MiAzNDQuMTkgMTAyOC4xNCAzMzYuNjUgMTAzNy4xOCAzMzYuNjQKICBRIDEwNDguMjMgMzM2LjYyIDEwNTguODIgMzM2LjUzCiAgQyAxMDY2LjcyIDMzNi40NyAxMDcyLjE2IDMzNy43MiAxMDc2LjMwIDM0NC4yMgogIFEgMTA5MC45OSAzNjcuMzAgMTEwNS42NCAzODkuNjkKICBBIDAuNDQgMC40MyA0NC43IDAgMCAxMTA2LjM3IDM4OS42OQogIFoiPjwvcGF0aD4KPHBhdGggZmlsbD0iIzAwNWNmZCIgZD0iTSAxNjEwLjYzIDUyMS4zMgogIEEgMC4zNSAwLjM1IDAuMCAwIDEgMTYxMC4zMCA1MjAuODUKICBRIDE2NDEuMzggNDM4LjAzIDE2NzQuNzkgMzUwLjg0CiAgUSAxNjc3LjgwIDM0Mi45OCAxNjc5Ljk4IDM0MC45MgogIFEgMTY4NC4wMiAzMzcuMTEgMTY5MC4zMSAzMzYuODQKICBRIDE2OTYuNTIgMzM2LjU3IDE3MTkuMDIgMzM2LjU2CiAgUSAxNzI3LjUxIDMzNi41NiAxNzMxLjIzIDMzOC4zMQogIFEgMTczNi45MSAzNDAuOTkgMTczOS40OCAzNDcuNzQKICBRIDE3NzQuNzMgNDQwLjI0IDE3OTguMTQgNTA0LjA0CiAgQyAxNzk5LjkxIDUwOC44OCAxODAwLjU4IDUxMi4yMCAxNzk3LjE4IDUxNS45NQogIFEgMTc5My44MiA1MTkuNjUgMTc5Mi4wNCA1MjAuNDkKICBRIDE3ODkuNTkgNTIxLjY1IDE3ODUuNTEgNTIxLjU5CiAgUSAxNzc1Ljc5IDUyMS40NCAxNzY2Ljc3IDUyMS42MAogIFEgMTc1OC4yNSA1MjEuNzYgMTc1NC45MyA1MjAuMTUKICBDIDE3NDkuNTcgNTE3LjU2IDE3NDcuMTggNTEzLjUwIDE3NDUuMDcgNTA3LjU5CiAgUSAxNzQyLjM1IDQ5OS45NSAxNzM5LjM0IDQ5Mi44NgogIEEgMC45MiAwLjkyIDAuMCAwIDAgMTczOC41MCA0OTIuMzEKICBMIDE2NzYuMTYgNDkyLjMxCiAgQSAwLjg3IDAuODQgOS42IDAgMCAxNjc1LjM1IDQ5Mi44NwogIFEgMTY3MS4wMiA1MDQuODMgMTY2Ny45MSA1MTIuMzYKICBRIDE2NjUuNjEgNTE3LjkyIDE2NjAuNTQgNTIwLjE1CiAgUSAxNjU3LjI2IDUyMS41OSAxNjQ5Ljc2IDUyMS41MQogIFEgMTYyOS42MCA1MjEuMzAgMTYxMC42MyA1MjEuMzIKICBaCiAgTSAxNjkxLjE1IDQ0NS44OQogIEEgMC4zOSAwLjM5IDAuMCAwIDAgMTY5MS41MiA0NDYuNDIKICBMIDE3MjIuOTMgNDQ2LjM2CiAgQSAwLjM5IDAuMzkgMC4wIDAgMCAxNzIzLjMwIDQ0NS44NAogIEwgMTcwNy41MiA0MDMuMjIKICBBIDAuMzkgMC4zOSAwLjAgMCAwIDE3MDYuNzggNDAzLjIyCiAgTCAxNjkxLjE1IDQ0NS44OQogIFoiPjwvcGF0aD4KPHJlY3QgZmlsbD0iIzAwNWNmZCIgeD0iMTgxMS40NiIgeT0iMzM2LjY2IiB3aWR0aD0iNTIuMjQiIGhlaWdodD0iMTg0Ljc4IiByeD0iMTQuNjQiPjwvcmVjdD4KPC9zdmc+Cg==',markSrc='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQ0OCIgaGVpZ2h0PSIxNDQ4IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgdmlld0JveD0iMC4wMCAwLjAwIDE0NDguMDAgMTQ0OC4wMCI+CjxwYXRoIGZpbGw9IiMwMDYyZjciIGQ9Ik0gODQxLjExIDY0NS4xNwogIFEgODUxLjgyIDY0NS42NCA4NjAuOTkgNjQ2LjMwCiAgQyA5NTYuNjggNjUzLjIyIDEwNTguMDYgNjg3LjY3IDExMTMuMjAgNzcxLjgzCiAgUSAxMTUxLjM0IDgzMC4wNCAxMTQ4LjgzIDkwMy4zMAogIEMgMTE0NS45MCA5ODguNTggMTA5OC4zMCAxMDYzLjA1IDEwMzMuNjEgMTExNi40OAogIFEgMTAwNy43NyAxMTM3LjgzIDk3NS45MCAxMTU2LjI2CiAgQyA5MDkuNDMgMTE5NC43MSA4MzQuNzQgMTIxNy45NyA3NTguMjIgMTIyNS45OQogIEMgNzAwLjY3IDEyMzIuMDEgNjQyLjYwIDEyMzAuODIgNTg1LjM5IDEyMjEuNjIKICBDIDUwMy41MyAxMjA4LjQ2IDQyMi40MCAxMTc1LjQzIDM2NS40MSAxMTEzLjYzCiAgQyAzMzQuNjcgMTA4MC4zMCAzMTYuOTEgMTA0MS4xMSAzMTAuNTkgOTk1Ljk2CiAgQyAyOTguMjQgOTA3LjcxIDM0My44NiA4MjIuMjkgNDA2LjQyIDc2My42NgogIEMgNDI5Ljc1IDc0MS43OSA0NTUuMDYgNzIyLjIwIDQ4MS42MCA3MDQuMDMKICBDIDUwNS4yMSA2ODcuODUgNTMwLjc3IDY3MS43MyA1NTEuNTkgNjU2LjM0CiAgQyA1NzUuMzUgNjM4Ljc2IDU5OC4zNyA2MTguNjUgNjE0LjcwIDU5NC4yMgogIEMgNjQzLjQxIDU1MS4yOSA2NDQuODAgNDkwLjQwIDYwNy42NiA0NTIuMDYKICBDIDU5Mi40MiA0MzYuMzIgNTczLjI2IDQyNS45MyA1NTIuNzQgNDE5LjI1CiAgQyA1MzMuMzIgNDEyLjkyIDUxMy4zOSA0MDkuMzYgNDk0LjUyIDQwNC43NAogIEMgNDY2LjU3IDM5Ny44OSA0MzMuNTggMzg0LjYwIDQxOC41NCAzNTguMDMKICBDIDQwNi4wMSAzMzUuOTAgNDA3LjUxIDMwOS42NyA0MjEuMDkgMjg4LjM4CiAgQyA0MzEuMTUgMjcyLjYxIDQ0Ny4yNCAyNTkuNjcgNDY0LjExIDI1MC41OQogIEMgNDg5LjMzIDIzNy4wMyA1MTcuNDAgMjI4Ljk3IDU0NS45MSAyMjQuNjMKICBRIDU4OC42OSAyMTguMTMgNjI3LjU3IDIxOS4wNAogIFEgNjY2Ljk4IDIxOS45NyA3MDkuMTIgMjI2LjkxCiAgQyA3NzEuMjEgMjM3LjEyIDgzMC4zNSAyNTYuOTYgODgwLjU2IDI5My4xNAogIFEgOTE2LjIyIDMxOC44NCA5MzguMDEgMzU1LjQ1CiAgQyA5NjQuMjIgMzk5LjUwIDk2OC42OSA0NTMuODYgOTUzLjIzIDUwMi43NQogIFEgOTQwLjMzIDU0My41NCA5MTMuMDggNTc3Ljg2CiAgUSA4ODIuMjcgNjE2LjY4IDg0MS4wMiA2NDQuODQKICBBIDAuMTggMC4xOCAwLjAgMCAwIDg0MS4xMSA2NDUuMTcKICBaCiAgTSA5MTcuMDYgNzk2LjQ1CiAgQyA4ODMuOTMgNzY5LjQ1IDg0MS41MiA3NTUuNTIgNzk4Ljk2IDc1MC45MwogIEMgNzI2LjE3IDc0My4wOCA2NTIuMDIgNzU3LjMyIDU4Ny43NCA3OTEuNTkKICBDIDUyNy4wMyA4MjMuOTQgNDYyLjY2IDg4OS4wOSA0NzUuOTMgOTY0Ljg0CiAgQyA0NzguMjkgOTc4LjMyIDQ4My40NiA5OTEuMDEgNDkwLjcxIDEwMDIuNTMKICBDIDUxMS4yOSAxMDM1LjI1IDU0Ni44MiAxMDU2LjQ0IDU4Mi44NCAxMDY4LjE0CiAgQyA2MzEuODggMTA4NC4wNyA2ODUuMTUgMTA4NS44NSA3MzYuNDggMTA3OC4yMQogIEMgNzk3LjMyIDEwNjkuMTUgODU3LjI3IDEwNDQuMTMgOTAzLjUzIDEwMDIuODIKICBDIDkzMC4yNyA5NzguOTMgOTUxLjkwIDk0Ni40MyA5NTkuMDkgOTExLjMyCiAgQyA5NjguMTYgODY3LjAzIDk1MS43NSA4MjQuNzMgOTE3LjA2IDc5Ni40NQogIFoiPjwvcGF0aD4KPC9zdmc+Cg=='
+// Above 16:9, keep the horizontal angle of view stable instead of exposing
+// the far edges of a wide-angle lens. Never change the projection aspect.
+export function landscapeFov(fov,aspect){
+ if(aspect<=16/9)return fov
+ return Math.atan(Math.tan(fov*Math.PI/360)*(16/9)/aspect)*360/Math.PI
+}
+
+// Move along the optical axis so the subject keeps its screen position and
+// scale. In the driver's seat the subject is the steering wheel, up close.
+export function frameLandscape(camera,subject,cockpit=false){
+ if(camera.aspect<=16/9)return
+ const forward=camera.getWorldDirection(subject.clone())
+ const depth=cockpit ? .82 : subject.clone().sub(camera.position).dot(forward)
+ const factor=camera.aspect/(16/9)
+ const retreat=depth*(factor-1)
+ camera.position.addScaledVector(forward,-retreat)
+ // A backward move along a pitched lens also raises the eye. Lower it in
+ // camera space and shift the frame to preserve the road and overhead signs.
+ const drop=cockpit?0:Math.min(.2,Math.max(0,-forward.y))*retreat
+ if(drop)camera.translateY(-drop)
+ const m=camera.projectionMatrix.elements
+ const x=m[8],y=m[9]
+ camera.fov=landscapeFov(camera.fov,camera.aspect)
+ camera.updateProjectionMatrix()
+ // Preserve off-axis framing for jets, shoreline views and group rides.
+ m[8]=x;m[9]=y+(drop?drop*m[5]/(depth*factor):0)
+ camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+}
+
+// The HUD stays in CSS pixels. A shared buffer covers every seat, including
+// four-way split screen, so the limit is per device, not per player.
+export function mobilePixelRatio(w,h,dpr,split,level=0){
+ const budget=split?1800000:2800000
+ const top=Math.min(dpr,3,Math.sqrt(budget/Math.max(1,w*h)))
+ return top*[1,.84,.69][level]
+}
+
+// Count only sustained slow play, not a single shader compilation, pause,
+// background tab or a 30 Hz iPhone in Low Power Mode. Recover more slowly.
+export function mobileResolution(){
+ let level=0,elapsed=0,frames=0
+ function reset(){
+  elapsed=frames=0
+ }
+ return {
+  get level(){return level},
+  restore(){level=0;reset()},
+  sample(seconds){
+   if(!(seconds>0)||seconds>.2){reset();return false}
+   elapsed+=seconds
+   frames++
+   const frameTime=elapsed/frames
+   if(elapsed<2.4)return false
+   if(frameTime>.039&&level<2){level++;reset();return true}
+   if(frameTime>=.025||!level){reset();return false}
+   if(elapsed<6)return false
+   level--;reset();return true
+  }
+ }
+}
+
+export function protectGameGestures(game){
+ // WebKit can promote two simultaneous button presses to a page pinch,
+ // even with touch-action on each button. Keep single taps and scrolling.
+ const controls='.pitModal,#roster,#result'
+ function controlSurface(event){
+  const target=event.target
+  if(target instanceof Element){
+   if(target.closest('dialog'))return !!target.closest(controls)
+   if(game.contains(target))return true
+  }
+  // A gesture may be dispatched to the document itself in Safari.
+  return !document.querySelector('dialog[open]')
+ }
+ function blockZoom(event){
+  if(event.cancelable&&controlSurface(event))event.preventDefault()
+ }
+ const capture={capture:true,passive:false}
+ document.addEventListener('gesturestart',blockZoom,capture)
+ document.addEventListener('gesturechange',blockZoom,capture)
+ document.addEventListener('touchmove',event=>{
+  if(event.touches.length>1)blockZoom(event)
+ },capture)
+
+ // A player can zoom a card and return to a magnified layout viewport.
+ // Keep the fixed game inside the visible area without resetting reading zoom.
+ const viewport=window.visualViewport
+ if(!viewport)return
+ const surfaces=[game,...document.querySelectorAll(controls)]
+ function fit(){
+  let transform=''
+  if(viewport.scale>1.01){
+   // The game and its modal dialogs share the layout viewport's centre.
+   const x=viewport.offsetLeft+(viewport.width-game.clientWidth)/2
+   const y=viewport.offsetTop+(viewport.height-game.clientHeight)/2
+   transform='translate('+x+'px,'+y+'px) scale('+(1/viewport.scale)+')'
+  }
+  for(const el of surfaces)el.style.transform=transform
+ }
+ viewport.addEventListener('resize',fit)
+ viewport.addEventListener('scroll',fit)
+ window.addEventListener('pageshow',fit)
+ fit()
+}
+
 // Fictional rides on the existing centreline. Chainage stays horizontal so
 // gates, fork offsets, the ten distance labels and all race modes still agree.
 export const courseFeatures=[
@@ -3451,6 +3577,7 @@ function renderRaceView(driver,shared=false){
   camera.projectionMatrix.elements[8]+=swing*attack.side*.24
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
  }
+ if(mobilePlay&&state.running&&!shared)frameLandscape(camera,kart.position,cockpit)
  showShore(rear,driver)
  driftArt(driver)
  blockadeArt(state.running&&!state.done&&!driver.drone?blockade:null)
@@ -3499,20 +3626,50 @@ function renderRaceView(driver,shared=false){
  try{renderer.render(world,camera)}
  finally{kart.visible=true;world.fog.density=density}
 }
-const mobilePlay=document.documentElement.hasAttribute('data-mobile')||location.pathname.endsWith('/mobile.html')||matchMedia('(pointer:coarse)').matches
-if(mobilePlay)document.documentElement.setAttribute('data-mobile','1')
+const mobilePlay=document.documentElement.hasAttribute('data-mobile')||location.pathname.endsWith('/mobile.html')||matchMedia('(any-pointer:coarse)').matches
+const resolution=mobilePlay?mobileResolution():null
+if(mobilePlay){
+ document.documentElement.setAttribute('data-mobile','1')
+ protectGameGestures($('game'))
+}
 function scenePixelRatio(w,h){
- if(mobilePlay)return Math.min(devicePixelRatio,1.25,Math.sqrt(850000/(w*h)))
+ if(mobilePlay)return mobilePixelRatio(w,h,devicePixelRatio,splitActive,resolution.level)
  return kart&&splitActive?Math.min(devicePixelRatio,1.4,Math.sqrt(1400000/(w*h))):Math.min(devicePixelRatio,1.75,Math.sqrt(2200000/(w*h)))
 }
+function adjustResolution(dt){
+ if(!mobilePlay)return
+ if(dt===0){
+  resolution.restore()
+ }else if(!resolution.sample(dt))return
+ const w=canvas.clientWidth,h=canvas.clientHeight
+ if(w&&h&&renderer&&!renderer.getContext().isContextLost()){
+  const next=scenePixelRatio(w,h)
+  if(renderer.getPixelRatio()!==next)renderer.setPixelRatio(next)
+ }
+}
 export async function initScene(){
- renderer=new T.WebGLRenderer({canvas,antialias:!mobilePlay,alpha:false,powerPreference:'high-performance'})
+ renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
+ let width=0,height=0
  function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight
-  renderer.setPixelRatio(scenePixelRatio(w,h))
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
-  if(kart&&kart.userData.guard)draw()
+  if(!w||!h)return
+  const ratio=scenePixelRatio(w,h)
+  if(width===w&&height===h&&renderer.getPixelRatio()===ratio)return
+  if(mobilePlay&&width&&(width>height)!==(w>h)){
+   held.clear();clearPad()
+  }
+  width=w;height=h
+  renderer.setDrawingBufferSize(w,h,ratio)
+  camera.aspect=w/h;camera.updateProjectionMatrix()
+  if(splitActive)fitSplitHud()
+  if(ready)draw()
  }
+ // Safari can finish rotation or change toolbar height after window.resize.
+ // Observe the actual CSS box, including while scenery is still loading.
+ if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas)
+ window.addEventListener('resize',resize)
+ window.addEventListener('pageshow',resize)
+ window.visualViewport?.addEventListener('resize',resize)
  resize()
  const loader=new T.TextureLoader()
  const treeImg=await loader.loadAsync(assets.tree)
@@ -3542,7 +3699,7 @@ export async function initScene(){
    o.castShadow=true;o.receiveShadow=true
   }
  })
- window.addEventListener('resize',resize)
+ resize()
 }
 
 // Cut an aperture in the lake at the tunnel. There is no per-fragment
@@ -7142,7 +7299,7 @@ export function raceArt(s,time,driver=state,shared=false){
 }
 export function garageView(){
  const rect=$('showcar').getBoundingClientRect()
- const w=innerWidth,h=innerHeight
+ const {width:w,height:h,left,top}=canvas.getBoundingClientRect()
  const fov=39
  const dist=Math.max(3.93*h/Math.max(1,rect.height),5.68*h/Math.max(1,rect.width))/.725
  // A compact portrait preview can place the eye behind the trees.
@@ -7150,8 +7307,8 @@ export function garageView(){
  const p=at(state.s,0,1.18),r=yaw(state.s)
  const offset=V(-.72,.237,-.618).normalize().multiplyScalar(dist).applyAxisAngle(V(0,1,0),r)
  camera.position.copy(p).add(offset);camera.lookAt(p)
- camera.projectionMatrix.elements[8]=1-(rect.left*2+rect.width)/w
- camera.projectionMatrix.elements[9]=(rect.top*2+rect.height)/h-1
+ camera.projectionMatrix.elements[8]=1-((rect.left-left)*2+rect.width)/w
+ camera.projectionMatrix.elements[9]=((rect.top-top)*2+rect.height)/h-1
  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 }
 
@@ -12883,6 +13040,7 @@ function garage(){
  if(grid)grid.visible=false
  $('game').classList.add('garage');$('game').classList.remove('running')
  $('startLight').hidden=$('warning').hidden=$('count').hidden=$('hint').hidden=true
+ adjustResolution(0)
  $('start').focus({preventScroll:true});selectTeam(chosen)
 }
 function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
@@ -13269,6 +13427,11 @@ function step(dt){
 }
 function tick(now){
  let dt=Math.min(.24,Math.max(0,(now-last)/1000));last=now
+ if(mobilePlay&&dt>0&&!document.hidden&&!book.open&&!shelf.open&&!logbook.open&&
+   (onTrip?journey&&!journey.paused&&!journey.finished:
+    state.running&&!state.done&&!pitOptions.open&&(!splitActive||splitReady&&!splitBreak.open))){
+  adjustResolution(dt)
+ }
  if(splitActive||splitSetup.open)pollSplit(now,dt)
  else pollController(now,dt)
  if(splitActive)splitTick(dt)
@@ -16892,7 +17055,7 @@ export function parkTripArt(){
 }
 function composeRide(spot,s,x,centre,boxH,boxW,yawOffset){
  camera.fov=39
- const h=innerHeight,w=innerWidth
+ const {height:h,width:w,left,top}=canvas.getBoundingClientRect()
  const p=at(s,x,centre)
  const dist=Math.max(boxH*h/spot.height,boxW*h/spot.width)/.70
  camera.near=Math.max(.07,dist-4.35)
@@ -16900,8 +17063,8 @@ function composeRide(spot,s,x,centre,boxH,boxW,yawOffset){
  const angle=yaw(s)+yawOffset
  const offset=V(-Math.sin(angle),.245,-Math.cos(angle)).normalize().multiplyScalar(dist)
  camera.position.copy(p).add(offset);camera.lookAt(p)
- camera.projectionMatrix.elements[8]=1-(spot.left*2+spot.width)/w
- camera.projectionMatrix.elements[9]=(spot.top*2+spot.height)/h-1
+ camera.projectionMatrix.elements[8]=1-((spot.left-left)*2+spot.width)/w
+ camera.projectionMatrix.elements[9]=((spot.top-top)*2+spot.height)/h-1
  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 }
 export function paintTrip(){
@@ -17029,6 +17192,7 @@ export function paintTrip(){
   camera.lookAt(facing.lerp(aim,k))
  }
  if(run&&path&&!wideLog)frameFishing(path,s)
+ if(mobilePlay&&run&&!wideLog)frameLandscape(camera,vehicle.position)
  const anchor=shoreAt(path,s+5)
  sun.target.position.copy(anchor);sun.position.copy(anchor).add(V(-37,52,28))
 
@@ -17986,7 +18150,7 @@ export function framePack(){
  const blend=sharedRig?1-Math.exp(-elapsed*(reduce?3.8:6.2)):1
  const smooth=(old,target)=>old===undefined?target:old+(target-old)*blend
  const mid=smooth(sharedRig?.x,(left+right)/2)
- camera.fov=52
+ camera.fov=mobilePlay?landscapeFov(52,camera.aspect):52
  camera.near=.12
  camera.updateProjectionMatrix()
  const ty=Math.tan(camera.fov*pi/360),tx=ty*camera.aspect
@@ -18046,8 +18210,7 @@ export function mountShared(root){
  }
  sharedInfo(orderNow())
 }
-export function projectSeats(){
- const w=innerWidth,h=innerHeight
+export function projectSeats(w,h){
  const narrow=w<=520||h<430,tw=narrow?32:42,th=narrow?23:30
  const visible=[]
  for(const [i,c] of cars.entries()){
@@ -18131,10 +18294,10 @@ export function drawSplit(){
   showFlags(state.s)
   chooseLivery(state.id)
   renderRaceView(state,true)
-  projectSeats()
+  projectSeats(w,h)
   return
  }
- const rects=splitRects()
+ const rects=splitLayout(localCount,w,h)
  const scale=renderer.getPixelRatio()
  const px=n=>Math.round(n*scale)/scale
  renderer.clear()
@@ -18180,13 +18343,12 @@ export function leaveSplitView(){
 const panels=[]
 function fitSplitHud(){
  if(!splitActive||sharedView)return
- const rects=splitLayout(localCount,innerWidth,innerHeight)
+ const rects=splitLayout(localCount,canvas.clientWidth,canvas.clientHeight)
  for(const [i,p] of panels.entries()){
   const {left,top,width,height}=rects[i]
   Object.assign(p.node.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'})
  }
 }
-window.addEventListener('resize',fitSplitHud)
 export function mountSplitHud(){
  const root=$('splitCells')
  $('splitHud').classList.toggle('shared',sharedView)
@@ -18290,7 +18452,6 @@ $('viewShared').onclick=()=>selectView(true)
 $('viewMulti').onclick=()=>selectView(false)
 $('cancelSplit').onclick=()=>splitSetup.close()
 const activeSeats=()=>localSeats.slice(0,localCount)
-export const splitRects=()=>splitLayout(localCount,innerWidth,innerHeight).slice(0,localCount)
 const seatViews=localSeats.map((seat,i)=>{
  const row=document.createElement('div'),tag=document.createElement('b'),logo=new Image(),pick=document.createElement('select'),device=document.createElement('span')
  row.style.setProperty('--seat',seatColors[i])

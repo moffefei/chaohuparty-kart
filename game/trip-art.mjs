@@ -119,7 +119,7 @@ export function parkTripArt(){
 }
 function composeRide(spot,s,x,centre,boxH,boxW,yawOffset){
  camera.fov=39
- const h=innerHeight,w=innerWidth
+ const {height:h,width:w,left,top}=canvas.getBoundingClientRect()
  const p=at(s,x,centre)
  const dist=Math.max(boxH*h/spot.height,boxW*h/spot.width)/.70
  camera.near=Math.max(.07,dist-4.35)
@@ -127,8 +127,8 @@ function composeRide(spot,s,x,centre,boxH,boxW,yawOffset){
  const angle=yaw(s)+yawOffset
  const offset=V(-Math.sin(angle),.245,-Math.cos(angle)).normalize().multiplyScalar(dist)
  camera.position.copy(p).add(offset);camera.lookAt(p)
- camera.projectionMatrix.elements[8]=1-(spot.left*2+spot.width)/w
- camera.projectionMatrix.elements[9]=(spot.top*2+spot.height)/h-1
+ camera.projectionMatrix.elements[8]=1-((spot.left-left)*2+spot.width)/w
+ camera.projectionMatrix.elements[9]=((spot.top-top)*2+spot.height)/h-1
  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 }
 export function paintTrip(){
@@ -256,6 +256,7 @@ export function paintTrip(){
   camera.lookAt(facing.lerp(aim,k))
  }
  if(run&&path&&!wideLog)frameFishing(path,s)
+ if(mobilePlay&&run&&!wideLog)frameLandscape(camera,vehicle.position)
  const anchor=shoreAt(path,s+5)
  sun.target.position.copy(anchor);sun.position.copy(anchor).add(V(-37,52,28))
 

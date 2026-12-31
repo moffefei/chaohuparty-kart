@@ -40,7 +40,6 @@ $('viewShared').onclick=()=>selectView(true)
 $('viewMulti').onclick=()=>selectView(false)
 $('cancelSplit').onclick=()=>splitSetup.close()
 const activeSeats=()=>localSeats.slice(0,localCount)
-export const splitRects=()=>splitLayout(localCount,innerWidth,innerHeight).slice(0,localCount)
 const seatViews=localSeats.map((seat,i)=>{
  const row=document.createElement('div'),tag=document.createElement('b'),logo=new Image(),pick=document.createElement('select'),device=document.createElement('span')
  row.style.setProperty('--seat',seatColors[i])

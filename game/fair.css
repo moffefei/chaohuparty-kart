@@ -12,6 +12,7 @@ main:not(.running) #fairMark{display:none}
 }
 @media(max-width:540px) and (min-height:521px),(max-width:459px){
  #game.running #bottom.carried{left:auto;right:var(--pad);bottom:calc(var(--bot) + 78px);transform:none}
+ #game.running.annual #bottom.carried{bottom:calc(var(--bot) + 122px)}
 }
 @media(max-height:520px) and (min-width:460px){
  #game.running #bottom.carried{bottom:auto;top:var(--top);left:calc(50% - 55px)}

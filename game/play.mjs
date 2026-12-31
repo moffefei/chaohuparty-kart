@@ -191,6 +191,7 @@ function garage(){
  if(grid)grid.visible=false
  $('game').classList.add('garage');$('game').classList.remove('running')
  $('startLight').hidden=$('warning').hidden=$('count').hidden=$('hint').hidden=true
+ adjustResolution(0)
  $('start').focus({preventScroll:true});selectTeam(chosen)
 }
 function start(i=annual||tour||familyMode?0:sprintStage,passing=false){
@@ -577,6 +578,11 @@ function step(dt){
 }
 function tick(now){
  let dt=Math.min(.24,Math.max(0,(now-last)/1000));last=now
+ if(mobilePlay&&dt>0&&!document.hidden&&!book.open&&!shelf.open&&!logbook.open&&
+   (onTrip?journey&&!journey.paused&&!journey.finished:
+    state.running&&!state.done&&!pitOptions.open&&(!splitActive||splitReady&&!splitBreak.open))){
+  adjustResolution(dt)
+ }
  if(splitActive||splitSetup.open)pollSplit(now,dt)
  else pollController(now,dt)
  if(splitActive)splitTick(dt)
