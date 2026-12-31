@@ -11,7 +11,9 @@
 
 网页 App 无需原生签名。首页二维码用于在手机上打开游戏，想让手机充当电脑的手柄，请用下文的桌面联机包。
 
-开发时运行 `npm ci`、`npm run build:pwa` 和 `python3 -B pwa/check.py`（检查需要 Python Playwright 和 Chrome）。运行 `python3 -B pwa/check_touch.py` 检查横竖屏切换、高清画布、双指控车、暂停和阅读缩放。另在 iPhone Safari 和主屏幕模式检查实际镜头与安全区。本地预览用 `python3 -m http.server 8080 --bind 127.0.0.1 --directory pwa/dist`。发布只上传 `pwa/dist` 内的静态文件到独立项目 `chaohuparty-kart` 的 HTTPS 根目录。按文件内容生成离线缓存版本，整包校验通过后才可用。更新代码仓库与发布网站是两个独立步骤。
+联网时，网页版按天汇总首页打开、离线下载、游玩和完赛次数。统计不使用玩家标识、跟踪 Cookie 或设备指纹。离线游玩不会补报，统计服务不可用也能继续玩。详见[统计口径和部署说明](pwa/STATS.md)。
+
+开发时运行 `npm ci`、`npm run build:pwa` 和 `python3 -B pwa/check.py`（检查需要 Python Playwright 和 Chrome）。运行 `python3 -B pwa/check_touch.py` 检查横竖屏切换、高清画布、双指控车、暂停和阅读缩放。运行 `python3 -B pwa/check_stats.py` 用本地接口检查匿名计数。另在 iPhone Safari 和主屏幕模式检查实际镜头与安全区。本地预览用 `python3 -m http.server 8080 --bind 127.0.0.1 --directory pwa/dist`。发布只上传 `pwa/dist` 内的游戏、统计页、API 和配置到独立 Vercel 项目 `chaohuparty-kart` 的 HTTPS 根目录。按文件内容生成离线缓存版本，整包校验通过后才可用。更新代码仓库与发布网站是两个独立步骤。
 
 ## 手机 App · 1.0.0
 

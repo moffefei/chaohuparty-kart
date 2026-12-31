@@ -55,6 +55,7 @@ main h1 span { color:#ffda69; text-shadow:0 .022em #ffb331,-.015em .055em #d96b1
 #status:not(:empty)::before { display:inline-block; content:""; width:8px; height:8px; margin:0 10px 2px 2px; border-radius:50%; background:#ffda89 }
 #status.ready::before { background:#58e8ba; box-shadow:0 0 0 4px #58e8ba24 }
 .state button { padding:0 6px; border:none; background:transparent; text-decoration:underline; color:#ffda89; white-space:nowrap }
+.privacy { margin:0; color:#c3d8ed; font-size:13px; font-weight:500; line-height:1.5 }
 #scan {
   position:absolute; right:3vw; bottom:var(--bottom); padding:4px 4px 8px;
   border-radius:14px; background:white; color:#0c2652; font-weight:800;

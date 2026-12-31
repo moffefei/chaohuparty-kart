@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#09182e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>游玩统计 · 飞驰巢湖</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#09182e;--blue:#0057e5;--gold:#ffda89;--line:#dae3ef;--muted:#4b607b;
+ font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+ color:var(--ink);background:#f1f5fa;font-variant-numeric:tabular-nums}
+body,h1,h2,p,dl,dd{margin:0}
+h1{font-size:1.65rem;line-height:1.35}
+h2{font-size:1.17rem;line-height:1.45}
+button,input{font:inherit;color:inherit;border:1px solid transparent;border-radius:9px;min-height:44px}
+button{font-weight:650;cursor:pointer;min-width:44px;padding:0 15px;background:var(--blue);color:white;touch-action:manipulation}
+button:hover{filter:brightness(.92)}
+button:disabled{cursor:wait;opacity:.7}
+:focus-visible{outline:3px solid #0062ff;outline-offset:3px}
+header :focus-visible{outline-color:var(--gold)}
+.wrap{width:min(1100px,calc(100% - 2 * clamp(16px,4vw,48px)));margin-inline:auto}
+.row,.actions,.name,.split,.picks,.key{display:flex;align-items:center;gap:12px}
+.split{justify-content:space-between;flex-wrap:wrap}
+header{background:var(--ink);color:white}
+header .wrap{padding-block:12px}
+.name{font-weight:800;font-size:1.08rem;gap:14px;white-space:nowrap}
+.name img{width:128px;filter:brightness(0) invert(1);margin-inline:-15px}
+.name span{border-left:1px solid #ffffff40;padding-left:14px}
+.actions button{padding:0 12px;background:transparent;font-size:.92rem;border-color:#52647c}
+.actions button:hover{background:#21344d}
+.actions{gap:8px}
+#exit{border-color:transparent;color:#d4e1f2}
+.flag{display:inline-block;width:33px;height:15px;transform:skew(-12deg);background:repeating-conic-gradient(currentColor 0 25%,transparent 0 50%) 0 0/16px 16px;color:var(--blue);margin:0 11px 1px 2px}
+.live{border-top:1px solid #30415b;padding-block:24px!important}
+.live .flag{color:var(--gold)}
+.live h1{font-size:1.15rem;color:#dce9fc}
+#active{font:800 clamp(36px,5vw,58px)/1.1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:var(--gold);overflow-wrap:anywhere}
+.live .row{align-items:baseline;margin-top:8px}
+.time{font-size:.9rem;text-align:right;color:#c6d5ea;line-height:1.8}
+.time strong{display:block;color:white;font-size:1rem}
+.panel{background:white;border-radius:15px;border:1px solid var(--line);padding:clamp(16px,2.2vw,26px)}
+#gate{width:min(408px,100%);margin:clamp(30px,14vh,160px) auto 24px;padding:clamp(20px,4vw,32px);box-shadow:0 10px 32px #112e5910;border-top:4px solid var(--blue)}
+label{display:block;font-weight:650;margin:24px 0 8px}
+input{width:100%;padding:10px 12px;border-color:#8598b1}
+#gate button{display:block;width:100%;margin-top:18px;min-height:48px}
+#gate p{font-size:.91rem;color:var(--muted);margin-top:12px}
+#gate #error,.warn{color:#a12913}
+.warn{background:#fff4d8;border:1px solid #f1cd79;padding:10px 16px;border-radius:10px;margin-top:16px}
+#board{padding-bottom:44px}
+#board>section{margin-top:18px}
+#range{margin-block:20px 0}
+.picks{gap:0;border:1px solid #c9d6e7;border-radius:11px;background:white;padding:3px}
+.picks button{color:#324762;background:white;font-size:.94rem}
+.picks [aria-pressed=true]{color:white;background:var(--blue)}
+#range p,.note,dt,summary{color:var(--muted)}
+.note,#range p,dt,details{font-size:.92rem}
+#range p{margin-top:4px}
+#totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 16px}
+dd{font-size:clamp(1.65rem,3vw,2.2rem);font-weight:750;line-height:1.3;margin-top:4px;overflow-wrap:anywhere}
+dd.small{font-size:1.18rem}
+#extras{margin-top:20px;border-top:1px solid var(--line);padding-top:15px;display:flex;flex-wrap:wrap;gap:8px 26px}
+#extras div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#extras dd{font-size:1rem;margin:0}
+.keys{display:flex;flex-wrap:wrap;gap:12px 20px}
+.key{font-weight:650;gap:7px;font-size:.94rem;overflow-wrap:anywhere}
+.key::before{content:'';width:12px;height:12px;border-radius:2px;flex:none;background:var(--blue)}
+.key+ .key::before{background:#ffbe36;border:1px solid #ca8500}
+#chart{margin:24px 0 18px;display:grid;grid-template-columns:auto 1fr;gap:12px;color:var(--muted);font-size:.82rem}
+#plot{min-width:0}
+#plot svg{display:block;width:100%;height:160px;background:repeating-linear-gradient(#dde6f1 0 1px,transparent 1px 50%);border-bottom:1px solid #b5c4d7}
+#labels{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;padding-top:8px;text-align:center;white-space:nowrap}
+#labels span{grid-row:1;min-width:0;justify-self:center}
+#labels .edge:first-child{justify-self:start}
+#labels .edge:last-child{justify-self:end}
+#scale{height:160px;display:flex;flex-direction:column;justify-content:space-between;align-items:end;line-height:1}
+#facts{font-size:.95rem;color:#324762;margin-top:10px}
+#days{max-height:min(520px,68vh);margin-top:18px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+table{width:100%;border-spacing:0;font-size:.92rem;text-align:right;white-space:nowrap}
+th,td{padding:12px;border-bottom:1px solid var(--line);background:white}
+thead{position:sticky;top:0;z-index:2}
+thead th{background:#eaf1fa;color:#334b6c}
+th:first-child{position:sticky;left:0;text-align:left;border-right:1px solid var(--line)}
+tbody tr:hover>*{background:#f5f9ff}
+tbody tr:last-child>*{border-bottom:0}
+summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:700}
+details{margin-top:12px;line-height:1.8}
+details p{margin-bottom:8px}
+@media(max-width:720px){
+ #totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #totals:has(.small){grid-template-columns:1fr;gap:8px}
+ #totals:has(.small) div{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;justify-content:space-between}
+ #totals:has(.small) dd{font-size:1.1rem}
+ .note::before{content:"左右滑动查看 · "}
+ .time{text-align:left}
+ .live{gap:8px;padding-block:18px!important}
+ .live .row{margin:0}
+ .time strong{display:inline;margin-right:8px}
+ .name img{width:116px}
+ .name span{padding-left:10px}
+ .actions button{padding:0 8px}
+ .actions{gap:2px}
+ #range{align-items:stretch}
+ .picks{width:100%}
+ .picks button{flex:1;padding:0 4px}
+ #extras{display:grid;gap:7px}
+ #extras div{justify-content:space-between}
+ #board>section{margin-top:14px}
+ #scale,#plot svg{height:134px}
+ #labels{font-size:.76rem}
+ .time strong{display:block}
+ #range p{font-size:.86rem;text-wrap:balance}
+}
+@media(max-width:385px){
+ .name img{width:99px}
+ .name{gap:10px;font-size:1rem}
+ .actions button{padding:0 6px}
+ #chart{gap:5px}
+ .keys{gap:6px 14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap split">
+    <div class="name"><img src="/logo.svg" alt="BEIYOO AI"><span>飞驰巢湖</span></div>
+    <div id="actions" class="actions" hidden>
+      <button id="refresh">刷新</button><button id="exit">退出</button>
+    </div>
+  </div>
+  <section id="live" class="wrap split live" hidden>
+    <div>
+      <h1><span class="flag"></span>上一分钟活跃页面</h1>
+      <div class="row"><strong id="active"></strong><span>页</span></div>
+    </div>
+    <p class="time"><strong id="stamp"></strong>北京时间 · 每分钟自动刷新</p>
+  </section>
+</header>
+<main class="wrap">
+  <form class="panel" id="gate" autocomplete="off">
+    <h1><span class="flag"></span>游玩统计</h1>
+    <label for="pass">访问口令</label>
+    <input id="pass" type="password" required maxlength="256" autocomplete="off"
+           spellcheck="false" autocapitalize="off" aria-describedby="error">
+    <p id="error" role="alert" hidden></p>
+    <button type="submit" id="enter">查看统计</button>
+    <p>仅限管理员查看，关闭页面后需重新输入。</p>
+    <noscript>请启用 JavaScript 后再查看。</noscript>
+  </form>
+  <div id="board" hidden>
+    <p id="warning" class="warn" role="alert" hidden></p>
+    <div class="split" id="range">
+      <div><h2>游玩概览</h2><p id="period"></p></div>
+      <div role="group" aria-label="统计时段" class="picks">
+        <button data-span="1">今天</button>
+        <button data-span="7">近 7 天</button>
+        <button data-span="30">近 30 天</button>
+      </div>
+    </div>
+    <section class="panel" aria-label="时段汇总">
+      <dl id="totals"></dl><dl id="extras"></dl>
+    </section>
+    <section class="panel">
+      <div class="split">
+        <h2>竞速与骑行</h2>
+        <div class="keys"><span class="key" id="race"></span><span class="key" id="ride"></span></div>
+      </div>
+      <div id="chart" hidden>
+        <div id="scale"></div>
+        <div id="plot">
+          <svg id="bars" aria-hidden="true" viewBox="0 0 900 160" preserveAspectRatio="none"></svg>
+          <div id="labels"></div>
+        </div>
+      </div>
+      <p id="facts"></p>
+    </section>
+    <section class="panel">
+      <div class="split"><h2 id="tableLabel">每日明细</h2><p class="note">单位为次，里程以公里计</p></div>
+      <div id="days" tabindex="0" role="region" aria-labelledby="tableLabel">
+        <table>
+          <thead><tr><th scope="col">日期</th><th scope="col">首页打开</th><th scope="col">扫码入口</th>
+            <th scope="col">离线下载</th><th scope="col">竞速开始</th><th scope="col">骑行出发</th>
+            <th scope="col">竞速完赛</th><th scope="col">骑行抵达</th><th scope="col">里程</th>
+            <th scope="col">离线更新</th><th scope="col">确认安装</th><th scope="col">桌面启动</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <details>
+      <summary>统计口径与隐私说明</summary>
+      <p id="since"></p>
+      <p>扫码入口指带有二维码标记的首页打开次数，包括转发的带标记链接。下载完成按浏览器首次保存整套离线游戏计，清除缓存后重新下载可能再次计入。更新单列。</p>
+      <p>只有部分浏览器会上报添加到桌面成功。桌面启动按独立窗口模式打开首页计，不能据此推算真实安装人数。</p>
+      <p>开玩按竞速起步或骑行出发计。活跃页面按上一完整分钟内正在游玩的页面估算，同屏多人计一页。仅统计联网时收到的汇总事件，离线不补报，不对玩家去重。</p>
+    </details>
+  </div>
+</main>
+<script type="module">
+const el = id => document.getElementById(id)
+const dayKeys = ['open','qr','download','update','install','launch','race','ride','raceFinish','rideFinish','metres']
+const ranges = document.querySelectorAll('[data-span]')
+const number = value => value.toLocaleString('zh-CN')
+const km = value => (value/1000).toLocaleString('zh-CN',{maximumFractionDigits:3})
+const date = value => value.slice(5).replace('-','/')
+const starts = day => day.race + day.ride
+const isDay = value => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value)
+const count = value => Number.isSafeInteger(value) && value >= 0
+let key = '', data = null, span = 7, timer, request
+
+function node(tag, value) {
+  const element = document.createElement(tag)
+  element.textContent = value
+  return element
+}
+
+function metrics(id, pairs) {
+  el(id).replaceChildren(...pairs.map(([label, text]) => {
+    const group = document.createElement('div')
+    const value = node('dd',text)
+    if (text.length > 9) value.className = 'small'
+    group.append(node('dt',label),value)
+    return group
+  }))
+}
+
+function plot(days) {
+  const max = Math.max(0,...days.map(starts))
+  el('chart').hidden = !max || days.length < 2
+  if (el('chart').hidden) return
+  const ceiling = Math.ceil(max / 2) * 2
+  const step = 900/days.length
+  const bars = []
+  for (const [i,day] of days.entries()) {
+    let y = 160
+    for (const mode of ['race','ride']) {
+      const height = 160*day[mode]/ceiling
+      y -= height
+      const rect = document.createElementNS('http://www.w3.org/2000/svg','rect')
+      rect.setAttribute('x',(i+.19)*step)
+      rect.setAttribute('width',step*.62)
+      rect.setAttribute('y',y)
+      rect.setAttribute('height',height)
+      rect.setAttribute('fill',mode==='race'?'#0057e5':'#ffbe36')
+      bars.push(rect)
+    }
+  }
+  el('bars').replaceChildren(...bars)
+  const ticks = Math.min(days.length,4)
+  el('labels').style.gridTemplateColumns = 'repeat('+days.length+',minmax(0,1fr))'
+  const labels = Array.from({length:ticks},(_,i) => {
+    const index = Math.round((days.length-1)*i/(ticks-1))
+    const label = node('span',date(days[index].day))
+    label.style.gridColumn = String(index+1)
+    if (days.length>5) label.className = 'edge'
+    return label
+  })
+  el('labels').replaceChildren(...labels)
+  const scale = new Intl.NumberFormat('zh-CN',{notation:'compact',maximumFractionDigits:1})
+  el('scale').replaceChildren(...[ceiling,ceiling/2,0].map(n=>node('span',scale.format(n))))
+}
+
+function render() {
+  const days = data.days.slice(-span).filter(day=>day.day>=data.since)
+  const totals = {}
+  for (const field of dayKeys) totals[field] = days.reduce((total,day)=>total+day[field],0)
+  const stamp = new Date(data.asOf).toLocaleString('zh-CN',{
+    timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+  })
+  el('stamp').textContent = stamp+' 更新'
+  el('active').textContent = el('warning').hidden ? number(data.active) : '—'
+  el('since').textContent = '统计从 '+data.since+' 开始，按北京时间分日。此前的访问没有记录。'
+  el('period').textContent = !days.length ? '暂无可用日期' :
+    (days.length===1 ? days[0].day : days[0].day+' 至 '+days.at(-1).day) +
+    (days.length<span ? ' · 已记录 '+days.length+' 天' : '')
+  for (const button of ranges) button.setAttribute('aria-pressed', String(+button.dataset.span===span))
+  metrics('totals', [
+    ['扫码入口打开',number(totals.qr)],['离线下载完成',number(totals.download)],
+    ['开始游玩',number(starts(totals))],['完赛与抵达',number(totals.raceFinish+totals.rideFinish)]
+  ])
+  metrics('extras', [
+    ['首页打开',number(totals.open)],['离线包更新',number(totals.update)],
+    ['浏览器确认安装',number(totals.install)],['桌面启动',number(totals.launch)],['累计公里',km(totals.metres)]
+  ])
+  el('race').textContent = '竞速 '+number(totals.race)+' 局'
+  el('ride').textContent = '骑行 '+number(totals.ride)+' 次'
+  plot(days)
+  el('facts').textContent = !starts(totals) ? '这段时间还没有收到开玩记录。' :
+    '竞速完赛 '+number(totals.raceFinish)+' 局，骑行抵达终点 '+number(totals.rideFinish)+' 次。'
+  el('rows').replaceChildren(...days.slice().reverse().map(day=>{
+    const row = document.createElement('tr')
+    const heading = node('th',date(day.day))
+    heading.scope = 'row'
+    row.append(heading,...[day.open,day.qr,day.download,day.race,day.ride,day.raceFinish,day.rideFinish].map(v=>node('td',number(v))),node('td',km(day.metres)),
+      ...[day.update,day.install,day.launch].map(v=>node('td',number(v))))
+    return row
+  }))
+}
+
+function message(id, text='') {
+  el(id).hidden = !text
+  el(id).textContent = text
+}
+function signedIn(status) {
+  el('gate').hidden = status
+  for (const id of ['actions','live','board']) el(id).hidden = !status
+}
+function loading(busy) {
+  el('enter').disabled = el('refresh').disabled = el('pass').disabled = busy
+  el('enter').textContent = busy ? '正在验证…' : '查看统计'
+  el('refresh').textContent = busy ? '刷新中…' : '刷新'
+}
+function logout(reason='') {
+  clearTimeout(timer)
+  request?.abort()
+  request = data = null
+  span = 7
+  key = el('pass').value = ''
+  signedIn(false)
+  loading(false)
+  for (const id of ['active','stamp','totals','extras','rows','race','ride','bars','scale','labels','facts','period','since']) el(id).replaceChildren()
+  document.querySelector('details').open = false
+  message('warning')
+  message('error',reason)
+}
+function schedule() {
+  clearTimeout(timer)
+  if (data && !document.hidden) timer = setTimeout(refresh,60000)
+}
+async function refresh() {
+  if (request || !key) return
+  const controller = new AbortController()
+  request = controller
+  const timeout = setTimeout(()=>controller.abort(),12000)
+  loading(true)
+  message('error')
+  try {
+    if (!navigator.onLine) throw Error()
+    const response = await fetch('/api/summary',{
+      method:'POST', headers:{Authorization:'Bearer '+key}, credentials:'omit',
+      cache:'no-store', referrerPolicy:'no-referrer', redirect:'error', signal:controller.signal
+    })
+    if (request!==controller) return
+    if (response.status===401 || response.status===403) {
+      logout('访问口令不正确或已失效，请重新输入。')
+      el('pass').focus()
+      return
+    }
+    if (!response.ok) throw Error()
+    const result = await response.json()
+    if (request!==controller) return
+    if (!count(result.active) || !isDay(result.since) || !Number.isFinite(Date.parse(result.asOf)) ||
+      !Array.isArray(result.days) || result.days.length>30 ||
+      !result.days.every(d=>isDay(d.day) && dayKeys.every(field=>count(d[field])))) throw Error()
+    const first = !data
+    if (first && result.days.filter(d=>d.day>=result.since).length===1) span = 1
+    data = result
+    message('warning')
+    render()
+    signedIn(true)
+    if (first) { el('days').scrollTo(0,0); window.scrollTo(0,0) }
+  } catch {
+    if (request!==controller) return
+    const error = navigator.onLine ? '暂时无法读取统计，请稍后重试。' : '网络已断开，请联网后重试。'
+    if (data) {
+      message('warning',error+'当前显示上次成功获取的数据。')
+      el('active').textContent = '—'
+    } else {
+      key = ''
+      message('error',error)
+    }
+  } finally {
+    clearTimeout(timeout)
+    if (request===controller) {
+      request = null
+      loading(false)
+      schedule()
+    }
+  }
+}
+el('gate').addEventListener('submit',event=>{
+  event.preventDefault()
+  if (request) return
+  key = el('pass').value.trim()
+  el('pass').value = ''
+  if (!key) return message('error','请输入访问口令。')
+  refresh()
+})
+for (const button of ranges) button.onclick = ()=>{
+  span = +button.dataset.span
+  el('days').scrollTo(0,0)
+  if (data) render()
+}
+el('refresh').onclick = refresh
+el('exit').onclick = ()=>{logout();el('pass').focus()}
+window.addEventListener('pagehide',()=>logout())
+document.addEventListener('visibilitychange',()=>{
+  clearTimeout(timer)
+  if (!document.hidden && data) refresh()
+})
+</script>
+</body>
+</html>

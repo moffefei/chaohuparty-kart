@@ -9,9 +9,20 @@ const guide = el('guide')
 const address = document.querySelector('#address input')
 address.value = url
 
-// Always share the launch URL, without any session, search or game fragment.
+// One common QR marker for all posters and share sheets. Strip it before
+// sharing, refreshing or adding the page to a phone's home screen.
+const fromQr = location.hash === '#qr'
+if (fromQr) history.replaceState(null, '', url)
+function countHome() {
+  if (document.visibilityState !== 'visible') return
+  document.removeEventListener('visibilitychange', countHome)
+  kartCount(fromQr ? 'qr' : standalone.matches || navigator.standalone === true ? 'launch' : 'open')
+}
+document.addEventListener('visibilitychange', countHome)
+countHome()
+
 import('./qr.js').then(({phoneQr}) => {
-  const qr = phoneQr(url)
+  const qr = phoneQr(url + '#qr')
   document.querySelector('#scan img').src = qr
   document.querySelector('#address img').src = qr
   el('scan').hidden = false
@@ -64,7 +75,10 @@ window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault()
   installPrompt = event
 })
-window.addEventListener('appinstalled', () => { el('install').hidden = true })
+window.addEventListener('appinstalled', () => {
+  el('install').hidden = true
+  kartCount('install')
+}, {once:true})
 el('install').addEventListener('click', async () => {
   const prompt = installPrompt
   if (prompt) {

@@ -12,7 +12,10 @@ async function populate() {
 }
 
 self.addEventListener('install', event => {
-  event.waitUntil(populate().catch(async error => {
+  const updating = !!self.registration.active
+  event.waitUntil(populate().then(() => {
+    kartCount(updating ? 'update' : 'download')
+  }).catch(async error => {
     await caches.delete(CACHE)
     throw error
   }))
