@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>飞驰巢湖 · 经典卡丁车版</title>
+  <meta name="description" content="环巢湖 156.516 公里，十站道具赛。和家人一起开卡丁车，也可以慢慢骑行看烟花。">
+  <meta name="theme-color" content="#09182e">
+  <meta name="apple-mobile-web-app-title" content="飞驰巢湖">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <picture>
+    <source media="(orientation:portrait) and (max-aspect-ratio: 2/3)" srcset="/portrait.webp" width="1080" height="2340">
+    <img src="/cover.webp" width="2400" height="1350" fetchpriority="high" alt="">
+  </picture>
+  <header>
+    <img src="/logo.svg" alt="BEIYOO AI" width="168" height="72">
+    <button id="share" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></svg>分享
+    </button>
+  </header>
+  <main>
+    <div class="edition">经典卡丁车版</div>
+    <h1>飞驰<span>巢湖</span></h1>
+    <p class="pitch">环湖十站，和家人一起冲线！</p>
+    <div class="actions">
+      <a id="play" href="/play.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4a2 2 0 0 1 3-1l13 8q1 1 0 2L8 21a2 2 0 0 1-3-1Z"/></svg><span>开始游戏</span>
+      </a>
+      <button id="install" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>添加到主屏幕
+      </button>
+    </div>
+    <div class="state">
+      <span role="status" id="status"></span>
+      <button id="retry" hidden>重试</button>
+      <button id="update" hidden>更新游戏</button>
+    </div>
+    <noscript>请在浏览器中启用 JavaScript 后再打开游戏。</noscript>
+  </main>
+  <aside id="scan" hidden>
+    <img width="112" height="112" alt="游戏首页二维码">
+    手机扫码玩
+  </aside>
+  <dialog id="guide" aria-labelledby="guide-title" closedby="any">
+    <form method="dialog">
+      <img src="/icon-180.png" width="52" height="52" alt="">
+      <h1 id="guide-title">添加到主屏幕</h1>
+      <button aria-label="关闭" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </form>
+    <p id="embedded" hidden>请复制下方链接，粘贴到手机浏览器打开，再点「添加到主屏幕」。iPhone 请用 Safari。</p>
+    <div id="steps">
+      <section id="ios">
+        <h2>iPhone 和 iPad</h2>
+        <ol>
+          <li>用 Safari 打开本页，轻点浏览器工具栏的「共享」。如果看不到，先点「…」。</li>
+          <li>选「添加到主屏幕」。若列表没有展开，先点「查看更多」。</li>
+          <li>若有「作为网页 App 打开」选项，请打开它，再点「添加」。</li>
+        </ol>
+      </section>
+      <section id="android">
+        <h2>安卓手机</h2>
+        <p>用 Chrome 打开本页，点右上角菜单，选「添加到主屏幕」或「安装应用」，再按提示确认。</p>
+      </section>
+      <p class="tip">添加后，先联网从桌面图标打开一次。看到「可离线玩」再断网。</p>
+    </div>
+    <div id="address">
+      <img width="160" height="160" alt="游戏首页二维码" hidden>
+      <input type="text" readonly aria-label="游戏链接">
+      <button id="copy">复制链接</button>
+      <p id="feedback" role="status"></p>
+    </div>
+  </dialog>
+</body>
+</html>

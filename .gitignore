@@ -8,6 +8,7 @@ __pycache__/
 .env*
 mobile/content/
 mobile/dist/
+pwa/dist/
 *.jks
 *.keystore
 *.p12
