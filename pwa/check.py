@@ -115,6 +115,13 @@ def check(chrome, folder, url):
     assert response.ok and response.from_service_worker
     page.wait_for_function(ready)
     assert page.locator('#play').get_attribute('href').endswith('play.html')
+    assert page.locator('#adventure').get_attribute('href') == '/pelican.html'
+    page.tap('#adventure')
+    page.wait_for_selector('#cover #start:visible')
+    page.tap('#start')
+    page.wait_for_selector('#playing:visible')
+    assert page.locator('#name').text_content() == '银屏山'
+    assert page.locator('#door').get_attribute('href') == '/'
     offline_game()
     context.close()
     print('Update applied on request, offline home and game passed')

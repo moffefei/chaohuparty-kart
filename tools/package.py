@@ -8,7 +8,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'release'
 DESKTOP = (
-    'drive.html', 'HELP.txt', 'Start-Windows.bat', 'Start-macOS.command', 'play.py',
+    'drive.html', 'pelican.html', 'HELP.txt', 'Start-Windows.bat', 'Start-macOS.command', 'play.py',
     'phone.py', 'pad.html', 'Phone-Windows.bat', 'Phone-macOS.command',
 )
 CREDITS = (
@@ -76,7 +76,8 @@ def main():
     stem = 'ChaohuParty-' + version
     package(stem, {**desktop, **credits}, folder=stem + '/')
     (OUTPUT / 'mobile.html').write_bytes(mobile)
-    package('ChaohuParty-Mobile-' + version, {'index.html': mobile, **credits})
+    adventure = desktop['pelican.html'].replace(b'href="drive.html"', b'href="index.html"')
+    package('ChaohuParty-Mobile-' + version, {'index.html': mobile, 'pelican.html': adventure, **credits})
 
 
 if __name__ == '__main__':

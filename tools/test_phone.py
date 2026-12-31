@@ -72,10 +72,12 @@ class PhoneTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, patch.object(phone, "ROOT", Path(d)):
             root = Path(d)
             (root / "drive.html").write_bytes(b"drive")
+            (root / "pelican.html").write_bytes(b"adventure")
             (root / "pad.html").write_bytes(b"pad")
             (root / "private").write_bytes(b"private")
             self.assertEqual(self.request(self.lan, "/pad.html"), b"pad")
             self.assertEqual(self.request(self.host, "/drive.html"), b"drive")
+            self.assertEqual(self.request(self.lan, "/pelican.html"), b"adventure")
             self.assertEqual(self.request(self.lan, "/mobile.html"), b"drive")
             (root / "mobile.html").write_bytes(b"mobile")
             self.assertEqual(self.request(self.lan, "/mobile.html"), b"mobile")

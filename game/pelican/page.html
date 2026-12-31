@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09182e">
+<title>鹈鹕闯关 · 飞驰巢湖</title>
+<link rel="icon" href="@@mark@@">
+<style>@@skin@@</style>
+</head>
+<body>
+<main id="island">
+ <canvas id="world" aria-label="鹈鹕阿鹕的合肥与巢湖探险"></canvas>
+ <div id="cover" hidden>
+  <div id="signature"><img alt="BEIYOO AI" src="@@logo@@"><span>飞驰巢湖</span></div>
+  <div id="title">
+   <div class="eyebrow"><i></i> 合肥 · 巢湖大冒险</div>
+   <h1>鹈鹕<span>闯关</span></h1>
+   <p>翻过银屏山，飞向星辰大海！</p>
+   <div class="row">
+    <button id="start" class="gold">出发 <span>➜</span></button>
+    <button id="route">选关</button>
+   </div>
+   <div id="progress"></div>
+  </div>
+  <a class="home" id="door" href="@@home@@">返回首页</a>
+ </div>
+ <section id="playing" hidden aria-label="闯关">
+  <header>
+   <button id="pause" aria-label="暂停游戏与查看地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+   <div id="station"><small id="number"></small><strong id="name"></strong></div>
+   <div id="scores"><b id="lives" aria-label="体力"></b><span id="count"></span></div>
+  </header>
+  <div id="tip" aria-live="polite"></div>
+  <div id="oxygen" hidden>氧气 <meter min="0" max="1" low=".25" optimum="1" value="1" aria-label="剩余氧气"></meter></div>
+  <div id="compass" aria-hidden="true"><i></i><span></span></div>
+  <div id="keys"></div>
+  <div id="pad">
+    <button id="stick" aria-label="移动摇杆，也可按方向键或 WASD"><i></i></button>
+    <button id="alt"></button>
+    <button id="act"></button>
+  </div>
+ </section>
+ <div id="takeoff" hidden>小太阳点火，升空！</div>
+ <section id="boot" aria-live="polite"><h2>正在前往银屏山…</h2>
+   <p>需要支持 WebGL 2 的浏览器。加载失败时请重新打开。</p>
+   <a class="home" href="@@home@@">返回首页</a>
+ </section>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+ <div class="eyebrow" id="chapter"></div>
+ <h2 id="sheetTitle"></h2>
+ <div id="copy"></div>
+ <div id="buttons"></div>
+</dialog>
+<script type="importmap">@@imports@@</script>
+<script type="module">
+import * as T from 'three'
+@@program@@
+</script>
+</body>
+</html>

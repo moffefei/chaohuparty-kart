@@ -1,4 +1,5 @@
 import {validateCards} from './validate-cards.mjs'
+import {buildPelican} from './pelican/build.mjs'
 import {geographicTrack} from './geo/track.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -23,3 +24,4 @@ const html=read('template.html').replace('@@trip@@',read('trip.html')).replace('
 if(/@@\w+@@/.test(html)||/待审|内部试玩|data:video|file:\/\/\//.test(html))throw Error('Unexpected input in public build')
 fs.writeFileSync('../drive.html',html)
 console.log('Built drive.html ('+Buffer.byteLength(html)+' bytes)')
+buildPelican({three,core,logo:insert.logo,mark:insert.mark,license:read(lib+'LICENSE')})

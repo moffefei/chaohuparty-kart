@@ -6,6 +6,12 @@
 #garagePhone svg{width:17px}
 #garageLinks{position:absolute;top:var(--top);right:var(--pad);display:flex;gap:8px}
 #garageLinks #library{position:static}
+#garageLinks #islandLink{display:grid;place-items:center;min-height:44px;padding:0 13px;background:#0b5261f5;color:white;border-radius:14px;white-space:nowrap;text-decoration:none;font-size:15px;font-weight:850}
+.roomHost #garageLinks #islandLink{display:none}
+@media(max-width:705px),(max-height:490px){
+ #garageLinks #islandLink{padding:0 8px;font-size:13px}
+ #garageLinks #library{padding-inline:8px;gap:3px}
+}
 #padStatus{right:var(--pad);top:calc(var(--top) + 54px);min-height:32px;font-size:13px}
 #lobby .panel{gap:clamp(8px,1.4vh,18px)}
 #pitOptions,#phoneLink{background:#f0f5ff;color:#081e49;padding:clamp(14px,2.3vw,26px);width:min(468px,95vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}

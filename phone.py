@@ -15,7 +15,7 @@ import time
 import webbrowser
 
 ROOT = Path(__file__).resolve().parent
-PAGES = ("/drive.html", "/mobile.html", "/pad.html")
+PAGES = ("/drive.html", "/mobile.html", "/pad.html", "/pelican.html")
 HOST_API = ("/api/state", "/api/host", "/api/reset")
 # Release controls promptly on packet loss. Give returning tabs a little longer
 # to resume their seat, unless all the other seats have already been claimed.

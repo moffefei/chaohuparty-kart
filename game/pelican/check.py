@@ -1,0 +1,118 @@
+"""Exercise the standalone build offline with real key events, touch and WebGL."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from playwright.sync_api import sync_playwright
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def check(browser, tmp, evidence):
+    # Expose the read-only coordinates needed by the test driver in a disposable
+    # copy. The game still runs on requestAnimationFrame and its own input loop.
+    body = (ROOT/'pelican.html').read_text()
+    assert body.count('function animate(now){') == 1
+    body = body.replace('function animate(now){', '''
+    window.tickPilot=()=>{
+      const s=simulation,p=s.hero
+      const pending=[...s.gems,s.bonus].filter(g=>!g.got).sort((a,b)=>b.z-a.z||planar(a,p)-planar(b,p))
+      const g=pending[0]||s.gate
+      const m=index===6&&s.threats[s.gems.indexOf(g)]
+      const target=m||g
+      const x=target.x-p.x,z=target.z-p.z,y=target.y-p.y
+      const close=m&&planar(p,m)<3
+      const jump=p.ground||p.jumps===1&&p.vy<1&&y>.55
+      const want={
+        ArrowLeft:!close&&x<-.45,ArrowRight:!close&&x>.45,
+        ArrowUp:!close&&z<-.45,ArrowDown:!close&&z>.45,
+        Space:s.flying?y>.32:index===4||index!==6&&(!jump||!keys.has('Space')),
+        KeyE:m&&planar(p,m)<4||s.flying&&y<-.32
+      }
+      for(const [code,on] of Object.entries(want))if(!!on!==keys.has(code))
+       window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code,bubbles:true}))
+    }
+    window.readAdventure=()=>[index,phase,simulation.taken,simulation.bonus.got,simulation.hero.x,simulation.hero.y,simulation.hero.z]
+    function animate(now){
+      if(window.pilot&&phase==='run')window.tickPilot()
+    ''')
+    file=Path(tmp)/'verify.html'
+    file.write_text(body)
+    context=browser.new_context(offline=True,viewport={'width':960,'height':600},has_touch=True)
+    page=context.new_page()
+    errors=[]
+    page.on('pageerror',lambda err:errors.append(str(err)[:150]))
+    page.set_default_timeout(22000)
+    page.goto(file.as_uri())
+    page.wait_for_selector('#start:visible')
+    page.click('#route')
+    assert page.locator('#levels button:disabled').count()==9
+    page.keyboard.press('Escape')
+    page.click('#start')
+    client=context.new_cdp_session(page)
+    def contact(kind,*points):
+        client.send('Input.dispatchTouchEvent',dict(type='touch'+kind,touchPoints=[
+            dict(id=i+1,x=x,y=y) for i,(x,y) in enumerate(points)]))
+    def centre(name):
+        r=page.locator('#'+name).bounding_box()
+        assert min(r['width'],r['height'])>=44
+        return r['x']+r['width']/2,r['y']+r['height']/2
+    x,y=centre('stick')
+    a,b=centre('act')
+    contact('Start',(x,y-30),(a,b))
+    page.wait_for_function('readAdventure()[5]>.35 && readAdventure()[6]<4.85')
+    contact('End')
+    page.tap('#pause')
+    before=page.evaluate('readAdventure()')
+    page.wait_for_timeout(320)
+    assert page.evaluate('readAdventure()')==before
+    page.get_by_text('重新挑战',exact=True).click()
+    def snap(name):
+        if evidence:
+            page.screenshot(path=evidence/(name+'.jpg'),type='jpeg',quality=87)
+    for n in range(10):
+        page.wait_for_function("n=>readAdventure()[0]===n&&readAdventure()[1]==='run'",arg=n)
+        snap(f'stage-{n+1}')
+        page.evaluate('window.pilot=true')
+        try:
+            page.wait_for_selector('#sheet[open]')
+        except Exception:
+            print('Game state',page.evaluate('readAdventure()'),errors,flush=True)
+            snap('failed')
+            raise
+        page.evaluate('window.pilot=false')
+        state=page.evaluate('readAdventure()')
+        print('Stage',n+1,state[:4],flush=True)
+        assert state[:4]==[n,'dialog',3,True]
+        snap(f'finish-{n+1}')
+        page.locator('#buttons button.gold').click()
+        if n==8:
+            page.get_by_text('安装能源并升空',exact=True).click()
+            page.wait_for_selector('#takeoff:visible')
+            page.wait_for_timeout(420)
+            snap('install')
+            page.wait_for_timeout(1700)
+            snap('takeoff')
+    page.reload()
+    page.click('#route')
+    assert page.locator('#levels button.stamped:enabled').count()==10
+    page.get_by_text('我的印册',exact=True).click()
+    page.locator('#album button').nth(4).click()
+    assert '陷巢州' in page.locator('#copy').inner_text()
+    page.get_by_text('返回',exact=True).click()
+    page.locator('#levels button').nth(2).click()
+    page.locator('#buttons button.gold').click()
+    assert page.locator('#name').text_content()=='巢湖水下'
+    assert not errors,errors
+    context.close()
+    print('WebGL, touch, pause, 10 stages, launch and offline save passed')
+
+
+if __name__=='__main__':
+    out=Path(sys.argv[1]) if len(sys.argv)>1 else None
+    if out:
+        out.mkdir(parents=True,exist_ok=True)
+    args=['--mute-audio','--disable-background-networking']
+    if sys.platform=='darwin':
+        args.append('--use-angle=metal')
+    with TemporaryDirectory() as tmp,sync_playwright() as p,p.chromium.launch(channel='chrome',args=args) as browser:
+        check(browser,tmp,out)

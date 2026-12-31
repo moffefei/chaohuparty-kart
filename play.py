@@ -5,7 +5,7 @@ from pathlib import Path
 import webbrowser
 
 ROOT = Path(__file__).resolve().parent
-PAGES = {"/": "drive.html", "/drive.html": "drive.html", "/HELP.txt": "HELP.txt"}
+PAGES = {"/": "drive.html", "/drive.html": "drive.html", "/pelican.html": "pelican.html", "/HELP.txt": "HELP.txt"}
 
 
 class GameHandler(BaseHTTPRequestHandler):

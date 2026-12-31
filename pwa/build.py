@@ -32,11 +32,14 @@ def play_page():
 <meta name="theme-color" content="#09182e">
 <style>
 [data-phone]{display:none!important}
+#garageLinks #islandLink{order:1}
+#garageLinks #library{order:2}
 #garageLinks .home{display:grid;place-items:center;width:46px;background:#081e49e8;border-radius:14px;color:white}
 .home svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 @media(max-aspect-ratio:11/10) and (min-height:501px){
   #garageLinks{left:11px;justify-content:space-between;pointer-events:none}
   #garageLinks>*{pointer-events:auto}
+  #garageLinks #islandLink{margin-right:auto}
   #lobby #padStatus{left:64px}
 }
 </style>
@@ -90,6 +93,7 @@ def build():
     files = {name: (HERE / name).read_bytes() for name in ASSETS}
     files['app.js'] = COUNTER.encode('utf-8') + files['app.js']
     files['play.html'] = play_page()
+    files['pelican.html'] = game.content('pelican.html').replace(b'href="drive.html"', b'href="/"')
     files['logo.svg'] = game.content('brand/beiyoo-ai.svg')
     files['qr.js'] = game.content('game/phone-qr.mjs')
     for name in game.CREDITS:

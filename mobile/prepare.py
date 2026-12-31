@@ -9,6 +9,8 @@ import package as game
 
 def native_page():
     html = game.mobile_page(game.content('drive.html')).decode('utf-8')
+    # These single-page native shells only serve index.html.
+    html = html.replace('<a id="islandLink" href="pelican.html#garage">鹈鹕闯关</a>', '')
     # Keep the normal browser troubleshooting instructions out of the app.
     start = html.index('<h2 id="bootHeading">')
     end = html.index('</section>', start)

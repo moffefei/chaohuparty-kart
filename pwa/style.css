@@ -155,3 +155,28 @@ dialog .tip { margin:18px 0 0; padding:12px; border-left:4px solid #0062ff; back
   .actions svg { width:17px }
   .state { margin-top:5px }
 }
+
+.playways { display:flex; gap:12px }
+.playways #play { padding-inline:clamp(18px,2vw,40px) }
+#adventure { display:flex; align-items:center; justify-content:center; border-radius:18px;
+  padding:0 clamp(14px,1.6vw,35px); background:linear-gradient(#8ef8dd,#3ad9cb);
+  color:#07304c; font-weight:900; font-size:clamp(18px,1.54vw,25px); gap:7px;
+  text-shadow:none; box-shadow:0 5px #007c91,0 12px 30px #02163766; border:1px solid #ddfff8;
+  text-decoration:none; touch-action:manipulation; min-height:46px; white-space:nowrap }
+#adventure:active{filter:brightness(.9)}
+@media (min-aspect-ratio:6/5) and (max-width:1199px),(min-aspect-ratio:6/5) and (max-height:580px) {
+ .actions{flex-direction:column;align-items:flex-start;gap:15px}
+ #install{min-height:44px;font-size:15px;padding-inline:16px;border-radius:13px}
+ .state{margin-top:3px}
+}
+@media (max-aspect-ratio:6/5) {
+ .actions{flex-direction:column}
+ .playways{width:min(100%,392px);gap:12px}
+ .playways #play,#adventure{width:auto;flex:1;padding-inline:4px;font-size:clamp(16px,4.7vw,20px);gap:6px}
+ #install{width:min(100%,392px);min-height:46px}
+}
+@media (min-aspect-ratio:6/5) and (max-height:520px){
+ .playways{gap:9px}
+ .playways #play,#adventure{min-height:46px;padding-inline:12px;font-size:16px;border-radius:13px}
+ #install{position:absolute;right:calc(var(--gutter) + 112px);top:calc(var(--top) + 2px);font-size:14px;border-radius:24px;padding-inline:13px}
+}
