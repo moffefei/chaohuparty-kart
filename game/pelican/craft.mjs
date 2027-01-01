@@ -1,6 +1,6 @@
 // The centre pivot lets a stunt rotate around the rider, not the ground.
 function chaseCraft(scene,c){
- const {air,id,slide}=c, plane=air&&id!==9
+ const {air,id,slide}=c, plane=air&&id!==9&&!c.deep
  const root=group(scene),pivot=group(root,0,air?0:.82,0),frame=group(pivot,0,air?-.51:-.82,0)
  const shell=group(frame),body=group(shell),wheels=[]
  const rider=makeHero(id===9?'ship':id===4?'kayak':id===2?'swim':'rider')
@@ -95,7 +95,7 @@ function chaseCraft(scene,c){
    orb(body,white,k*.511,.22,.914,.11,.103,.147)
   }
   bar(body,white,[-.54,.616,-.456],[.54,.616,-.456],.048)
- }else if(id===2)rider.root.position.y=.29
+ }else if(c.deep){rider.root.position.y=-.24;rider.root.scale.setScalar(1.21)}
  coat(body)
  root.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true})
  const decal=new T.MeshBasicMaterial({map:contactMap(),color:0x121738,transparent:true,opacity:.64,depthWrite:false})
@@ -106,7 +106,7 @@ function chaseCraft(scene,c){
   const flip=s.trick&&slide&&!reduced.matches?smooth(s.flight/.78)*Math.PI*2:0
   root.position.set(c.cx(s.d)+s.x,c.base(s.d)+s.y,-s.d)
   root.rotation.set(0,-yaw-Math.atan2(s.vx,Math.max(15,s.speed))*.65,0)
-  const pitch=air?Math.atan2(s.vy,19)*.77+smooth((s.d-c.length+56)/42)*.84:
+  const pitch=air?Math.atan2(s.vy,19)*.77+(c.deep?0:smooth((s.d-c.length+56)/42)*.84):
     slope+(s.ground?.078*shake:Math.atan2(s.vy,26))
   pivot.rotation.set(pitch+flip,0,tilt-roll*(reduced.matches?.4:1),'ZXY')
   shell.position.y=-.128*shake

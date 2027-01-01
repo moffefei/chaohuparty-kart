@@ -1,7 +1,15 @@
+import {summitPilot} from './summit-pilot.mjs'
+import {tidesPilot} from './tides-pilot.mjs'
+import {reactorPilot} from './reactor-pilot.mjs'
+
 // Verification only, never bundled. Drives the same controls in the node
 // simulation and the browser. It can read positions but cannot change state.
 export function steer(s,goal,aHeld,bHeld){
  const {hero:p,level:{quest,mode}}=s
+ const pilot=['bloom','kite','lantern'].includes(quest)?summitPilot:
+  ['rescue','slalom','flock'].includes(quest)?tidesPilot:reactorPilot
+ const controls=pilot(s,goal,aHeld,bHeld)
+ if(controls)return controls
  const i=s.gems.indexOf(goal)
  const m=mode==='fight'&&s.threats[i]
  const target=m||goal

@@ -118,13 +118,14 @@ function lakeProps(parent,id,s){
   fish.scale.setScalar(.358)
   batch(net)
   return (t,a)=>{
-   root.visible=a<1
-   net.scale.y=1-.96*a
-   net.position.y=-1.4*a
+   const line=s.lines[i],side=g.x<0?1:-1
+   net.scale.y=1-.96*a-.19*line.draw*(1-a)
+   net.position.y=-1.4*a+line.dir*.41*line.draw*(1-a)
    net.visible=a<.61
-   const side=g.x<0?1:-1
-   fish.rotation.y=(side===1?0:PI)-side*.31+side*a*1.58
-   fish.position.set(6*side*a,a*2+.129*sin(2*t+i),-a*a*9)
+   const u=a*a*(3-2*a)
+   fish.rotation.y=(side===1?0:PI)-side*(.31+.86*u)
+   fish.position.set((s.hero.x+side*2.16-g.x)*u,
+    (s.hero.y+.18-g.y)*u+.129*sin(2*t+i)+.8*sin(PI*u),(s.hero.z+1.04-g.z)*u)
    fish.rotation.x=.26*side
    swim(t*6+i)
   }

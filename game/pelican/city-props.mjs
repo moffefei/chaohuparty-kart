@@ -57,7 +57,7 @@ function cityProps(parent,id,s){
   const cord=cyl(root,ink,0,0,0,.043,.043,1,8)
   const delta=new T.Vector3(),eye=new T.Vector3()
   updates.push(t=>{
-   root.visible=!g.got
+   root.visible=!g.got&&!g.lifted
    if(g.got)return
    const q=g.charge,lift=q*q,scale=1-.68*lift
    progress(q)

@@ -77,11 +77,11 @@ h2{font-weight:900;font-size:clamp(24px,3.4vw,34px);line-height:1.24;margin:10px
 #buttons{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
 #buttons button{flex:1;white-space:nowrap;padding-inline:13px}
 #buttons .gold{flex-basis:100%;margin-bottom:5px;font-size:18px;min-height:53px}
-#levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:14px}
-#levels button{justify-content:flex-start;text-align:left;padding:7px 10px;gap:7px;background:#133863;font-size:15px;line-height:1.25}
-#levels b{font-size:14px;color:#ffdb78}
+:is(#levels,#drills){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:14px}
+:is(#levels,#drills) button{justify-content:flex-start;text-align:left;padding:7px 10px;gap:7px;background:#133863;font-size:15px;line-height:1.25}
+:is(#levels,#drills) b{font-size:14px;color:#ffdb78}
 #levels .stamped{border-color:#ffce58}
-#levels small{display:block;font-size:12px;margin-top:3px;color:#cae3ff;font-weight:550}
+:is(#levels,#drills) small{display:block;font-size:12px;margin-top:3px;color:#cae3ff;font-weight:550}
 #levels .stamped::after,#levels .gilded::after{margin-left:auto;color:#ffdc92;font-size:13px}
 #levels .stamped::after{content:'印'}
 #levels .gilded::after{content:'羽'}
@@ -92,7 +92,7 @@ h2{font-weight:900;font-size:clamp(24px,3.4vw,34px);line-height:1.24;margin:10px
 #album button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #album button:disabled{background:#0c3466;color:#d9eaff;box-shadow:none;border:1px dashed #c6deff}
 #sheet:has(#album) #copy p{min-height:6.48em}
-#sheet:has(#levels) #buttons .gold{flex-basis:auto;margin:0}
+#sheet:has(#levels,#drills) #buttons .gold{flex-basis:auto;margin:0}
 @media(pointer:coarse),(max-width:850px){
  #keys{display:none}
  #pad{display:block}
@@ -109,7 +109,7 @@ h2{font-weight:900;font-size:clamp(24px,3.4vw,34px);line-height:1.24;margin:10px
 }
 @media(max-width:520px){
  :root{--side:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
- #levels button{font-size:14px;padding:7px;gap:5px}
+ :is(#levels,#drills) button{font-size:14px;padding:7px;gap:5px}
  #buttons button{padding-inline:9px}
  #pad #stick{width:min(31vw,142px)}
  #pad #alt{bottom:calc(var(--bottom) + 57px);right:calc(var(--side) + 68px)}
@@ -177,12 +177,12 @@ h2{font-weight:900;font-size:clamp(24px,3.4vw,34px);line-height:1.24;margin:10px
 }
 @media(max-width:375px){
  dialog{padding:16px}
- #sheet:has(#levels){max-height:95dvh}
- #sheet:has(#levels) h2{margin:6px 0}
- #sheet:has(#levels) #copy p{margin:6px 0;line-height:1.4}
- #sheet:has(#levels) #buttons{margin-top:9px}
- #levels{gap:5px}
- #levels button{font-size:13px;min-height:44px;padding:5px}
+ #sheet:has(#levels,#drills){max-height:95dvh}
+ #sheet:has(#levels,#drills) h2{margin:6px 0}
+ #sheet:has(#levels,#drills) #copy p{margin:6px 0;line-height:1.4}
+ #sheet:has(#levels,#drills) #buttons{margin-top:9px}
+ :is(#levels,#drills){gap:5px}
+ :is(#levels,#drills) button{font-size:13px;min-height:44px;padding:5px}
  #buttons{margin-top:15px}
  #buttons .gold{min-height:46px}
  #copy p{font-size:15px;line-height:1.5}
@@ -213,6 +213,32 @@ h2{font-weight:900;font-size:clamp(24px,3.4vw,34px);line-height:1.24;margin:10px
 @media(max-width:540px) and (orientation:landscape){
  .rushing #tip{top:calc(var(--top) + 69px);max-width:90vw;min-height:0}
 }
+
+#modes{display:flex;gap:6px;padding:4px;background:#031833;border-radius:17px}
+#modes button{flex:1;padding:0 4px;background:none;border-color:transparent;color:#c8defc;font-size:16px}
+#modes [aria-pressed=true]{background:#ffda89;color:#09182e}
+#drills button{scroll-margin:6px}
+#drills button:focus-visible{outline-offset:0}
+#sheet:has(#drills) #buttons{margin-top:14px}
+#sheet:has(#drills) #buttons button{background:#123866;color:white;border-color:#6683aa;box-shadow:none;min-height:44px}
+@media(min-width:560px) and (max-height:540px){
+ #sheet:has(#drills){width:min(900px,96vw);padding-inline:16px}
+ #sheet:has(#drills) .eyebrow{float:right;padding-top:5px}
+ #drills{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px}
+ #drills button{padding:6px 4px;gap:4px;font-size:14px}
+}
+@media(min-width:560px) and (max-width:759px) and (max-height:540px){
+ #sheet:has(#drills){padding:8px 10px;max-height:96dvh}
+ #drills button{padding:4px;display:grid;grid-template-columns:1fr;gap:1px;text-align:center}
+ #drills small{margin-top:1px}
+ #sheet:has(#drills) #buttons{margin-top:8px}
+ #sheet:has(#drills) #buttons button{margin:0}
+}
+@media(max-width:370px){
+ #drills button{gap:3px;padding-inline:3px}
+ #drills b{font-size:12px}
+ #drills small{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -223,7 +249,7 @@ h2{font-weight:900;font-size:clamp(24px,3.4vw,34px);line-height:1.24;margin:10px
   <div id="title">
    <div class="eyebrow"><i></i> 合肥 · 巢湖大冒险</div>
    <h1>鹈鹕<span>闯关</span></h1>
-   <p>越野、飞滑、穿云，再探十座箱庭。</p>
+   <p>穿环竞速，解开十站机关。</p>
    <div class="row">
     <button id="start" class="gold">出发 <span>➜</span></button>
     <button id="route">选关</button>
@@ -271,110 +297,1532 @@ import * as T from 'three'
 export const chapters = [
   {
     name:'银屏山', title:'绝壁上的白牡丹', mode:'walk', seal:'银屏牡丹', next:'翻越山顶',
-    quest:'bloom', activity:'跳落开花', unit:'花开', gold:'花开三朵，起跳不超过 6 次',
-    tip:'跳落在金色花台上，唤醒白牡丹。',
-    intro:'阿鹕从银屏山脚出发。看到花苞了吗？从上方落在花台上，看看山崖会发生什么。',
+    quest:'bloom', activity:'花台连跳', unit:'花开', gold:'花开三朵，起跳不超过 6 次',
+    tip:'跳上花台，借花弹起，按住跳跃滑向下一台。',
+    intro:'银屏山的瀑布从高崖上飞流直下。跳到第一朵牡丹上，借花弹起，按住跳跃飘向下一层。没够到就回到开过的花台再跳一次。',
     note:'为什么有人把银屏山写成了银瓶山？当地有一种说法，山上的巨石泛着银光，轮廓就像一只花瓶。地图上记得找“银屏山”。',
     story:'巢湖城南的银屏山，仙人洞口峭壁上生长着野生白牡丹。每年谷雨前后，人们抬头赏花，把一片清静留给山崖。',
-    finds:['山脚的第一朵开了', '仙人洞前也开花了', '满山春色，向山顶出发'],
-    platforms:[[0,4,0,13,9],[-3,-2,1,9,5],[3,-4,2,8,6],[-4,-8,2.8,8,5],[2,-10,3,8,6],[3,-15,4,9,6],[-4,-15,4.6,6,6],[-3,-20,5,9,5],[2,-23,6,10,6]],
-    targets:[[-3.1,-1.55],[4,-9],[-4,-15.4]],bonus:[-6,-8], traps:[[0,-13,1.5]]
+    finds:['弹起来了！向右前方滑翔', '再向左前方，飞过瀑布', '满山花开，飞向山顶'],
+    platforms:[[0,4,0,13,9],[-2.7,-2,.9,8,5.8],[3,-8.5,5.1,8,6.6],[-3.2,-9,5.1,4.9,4.9],[-3,-15.1,9.3,8.2,6.5],[2.8,-15.9,9.3,4.7,5.2],[0,-22.6,13.5,11,7.2]],
+    targets:[[-2.6,-1.7],[3,-8.5],[-2.7,-15.3]],bonus:[-4.1,-8.3], traps:[[2.9,-15.6,1.4]]
   },
   {
     name:'环巢湖大道', title:'逐风筝过断桥', mode:'walk',seal:'湖岸长风',next:'潜入巢湖',
-    quest:'kite', activity:'借风滑翔', unit:'风筝', gold:'连续穿过三只风筝，中途不落地',
-    tip:'空中按住跳跃滑翔，穿过风筝下的风圈。',
-    intro:'山风吹到断桥，三只风筝正随风摇摆。踩蓝色风柱起飞，穿圈还能再借一阵风。',
+    quest:'kite', activity:'收线御风', unit:'风筝', gold:'连续穿过三只风筝，中途不落地',
+    tip:'踩风柱起飞，按住收线上升，松开下降。',
+    intro:'断桥上，燕子风筝可以带着你飞。走到蓝色风柱上，或跳起后按住收线，左右转向穿过三个风圈。第二圈很高，第三圈要放线下降。',
     story:'环巢湖旅游大道把沿湖的村镇、湿地和码头串在一起。顺着湖岸走，路的一侧是开阔水面，另一侧是江淮丘陵。',
     note:'古人常把巢湖叫作“八百里巢湖”。这是对浩渺湖面的形容，骑行时可别把它当成环湖公路的里程表。',
-    finds:['借到风了，继续滑翔', '跟上湖风', '风筝越过了水湾'],
+    finds:['按住收线，飞向高处', '松开收线，降向左前方', '到岸了，滑向终点'],
     platforms:[[0,3,0,11,11],[-4,-7,.5,7,6],[4,-8,1,7,6],[1,-14,.3,9,5],[-2,-21,0,10,9]],
-    targets:[[-3.5,-5.8,2.6],[3,-10,2.8],[-2,-16,2.2]],bonus:[5,-8],traps:[[-2,-19,2.7]],springs:[[0,-1],[-4,-9],[3,-12]]
+    targets:[[-3.5,-5.8,3.1],[3,-11,6.7],[-2,-17,2.1]],bonus:[5,-8,5.8],traps:[[-2,-19,2.7]],springs:[[0,-1],[-4,-9],[3,-12]]
   },
   {
-    name:'巢湖水下',title:'古海里的泡泡救援',mode:'swim',seal:'鱼龙化石',next:'浮上姥山岛',
-    quest:'rescue', activity:'气泡救援', unit:'救援', gold:'全程氧气不低于 70%',
-    tip:'先游进气泡柱，再把气泡送到小鱼龙身边。',
-    intro:'水下时光裂隙里，两只小鱼龙缠在网里。每次带一颗气泡，调整深度靠近它们。',
+    name:'巢湖水下',title:'古海里的缆网救援',mode:'swim',seal:'鱼龙化石',next:'浮上姥山岛',
+    quest:'rescue', activity:'浮潜解网', unit:'救援', gold:'全程氧气不低于 70%',
+    tip:'游进贝壳上的气泡柱，带气泡去解网。',
+    intro:'游进贝壳上方的气泡柱，再贴近绳网。挂好气泡后，跟着箭头上浮提网或下潜松锚。两只小鱼龙会陪你游到出口。',
     story:'早三叠世，这一带曾是海洋。巢湖发现的鱼龙化石记录了古代海生爬行动物的生活。刚才游过的鱼龙是复原想象。',
     note:'在巢湖的早三叠世岩层里，研究人员还发现过一种小小的海生节肢动物，名叫巢湖安琪虾。它和鱼龙生活在同一片古海里。',
-    finds:['第一只小鱼龙自由了', '两只小鱼龙游回了古海'],
-    targets:[[4,-7,4.75],[-3,-17,.55]],bonus:[6,-14,3],traps:[[0,-4,3,1.1],[0,-13,4,2.2]],air:[[-4,-2],[3,-12],[-2,-21]],exit:1
+    finds:['提网成功，带新气泡去松锚', '锚松了，带两只小鱼龙回家'],
+    targets:[[4,-7,2.45],[-3,-17,3.65]],bonus:[6,-14,3],traps:[[0,-4,3,1.1],[0,-13,4,2.2]],air:[[-4,-2],[3,-12],[-2,-21]],exit:1
   },
   {
     name:'姥山岛',title:'七层八角，灯火相传',mode:'walk',seal:'文峰塔影',next:'登上皮划艇',
-    quest:'lantern', activity:'按序点灯', unit:'塔灯', gold:'一次点对三盏塔灯',
-    tip:'在塔灯旁点灯，按四层、续三层、七层的顺序。',
-    intro:'文峰塔先建四层，后来又续三层。按这个顺序点亮两盏灯，最后去点七层总灯。',
+    quest:'lantern', activity:'对准灯芯', unit:'塔灯', gold:'一次点对三盏塔灯',
+    tip:'走到四层灯旁，等火珠进入金框再按点灯。',
+    intro:'文峰塔先建四层，后来又续三层。等游动的火珠进入金框时点灯，让木桥从湖面升起。按四层、续三层、七层的顺序照亮全塔。',
     story:'姥山岛的文峰塔始建于明代，历经续建，塔身七层八角。旧时舟船行在湖面上，远远就能望见这座塔。',
     note:'明朝崇祯年间，文峰塔先建了四层。两个多世纪后，清代的人们又续建三层。一座塔，藏着两朝的工匠故事。',
-    finds:['明代先建四层', '清代又续三层', '七层八角，塔灯照亮归航路'],
-    platforms:[[0,2,0,13,12],[-5,-6,.7,6,9],[4,-6,1.1,7,10],[-1,-11,1.6,8,7],[5,-15,2.2,6,7],[-4,-17,2.7,7,7],[0,-22,3,12,8]],
-    targets:[[4,-6],[-5,-5],[-3,-17]],bonus:[6,-16],traps:[[0,-10,2.1],[2,-21,2]]
+    finds:['四层亮了，过桥去续三层', '又亮三层，沿栈桥去点总灯', '七层八角，塔灯照亮归航路'],
+    platforms:[[0,3,0,13,10],[-5,-5.6,.85,6,7],[4.6,-5.6,.85,6.3,7],[4.5,-15.8,1.15,7,6.2],[-4,-15.9,.95,7,6.6],[0,-23.1,1.15,11,5]],
+    targets:[[4.6,-5.6],[-5,-5.6],[-3.7,-15.9]],bonus:[5,-16],traps:[[3.2,-14.4,1.45],[3,-22.7,1.35]]
   },
   {
-    name:'中庙水道',title:'中庙水上回旋赛',mode:'kayak',seal:'中庙帆影',next:'换乘无人机',
-    quest:'slalom', activity:'划艇竞速', unit:'旗门', gold:'12 秒内穿过旗门并抵达中庙',
-    tip:'按顺序划过三道旗门，留意横流。',
-    intro:'姥山岛的发令旗升起来了！按住划桨加速，过弯可以刹船。漏过的旗门可以回头补。',
+    name:'中庙水道',title:'中庙冲浪过闸',mode:'kayak',seal:'中庙帆影',next:'换乘无人机',
+    quest:'slalom', activity:'越浪开闸', unit:'旗门', gold:'12 秒内穿过旗门并抵达中庙',
+    tip:'按住划桨冲浪，腾空越过一号索。',
+    intro:'一号、三号门要按住划桨借浪飞越浮索。二号门前按住刹船，停稳后闸杆升起。漏门可以回头补。',
     story:'中庙坐落在临湖的岩石上，隔水与姥山岛相望。历史上庙宇曾多次修葺，水路把香客和过往的商旅带到这里。',
     note:'当地有个“陷巢州”的民间传说。焦姥、女儿焦姑和一只跑丢的鞋，分别化成了湖里的姥山、姑山和鞋山。你在水上看到了几座岛？',
-    finds:['第一门，向左转', '第二门，借浪右转', '最后冲刺，划向中庙'],
+    finds:['向左，靠近二号门刹船', '向右，按住划桨冲浪', '越浪成功，冲向中庙'],
     targets:[[3,0,0],[-4,-9,0],[4,-18,0]],bonus:[-6,-17,0],traps:[[0,-5,2],[1,-12,2.2],[-1,-19,2.2]]
   },
   {
     name:'合肥融创乐园',title:'乐园上空的快递员',mode:'plane',seal:'徽州飞檐',next:'降落地铁站',
-    quest:'hoist', activity:'悬停吊运', unit:'吊运', gold:'两次起吊都不中断',
-    tip:'对准彩环，松开方向和升降，悬停吊起礼物。',
-    intro:'乐园的两箱礼物等着起飞。对准高低不同的彩环，稳住六轴飞行器，把礼物一起带到地铁站。',
+    quest:'hoist', activity:'花篮投递', unit:'投递', gold:'两次起吊都不中断',
+    tip:'飞进彩环，松开方向和升降，吊起礼物。',
+    intro:'乐园的花车等着收礼物。飞进彩环悬停吊起一箱，飞到同色花篮上方，等吊绳稳住再降低。红篮在左，紫篮在右。',
     story:'乐园用徽州古韵、梨园春秋等主题讲述安徽故事。试着从空中找一找白墙黛瓦和起伏的马头墙。',
     note:'在“梨园春秋”里，梨园说的是戏曲。把剧场、街巷和过山车放在一起，是这家乐园讲安徽故事的方式。',
-    finds:['第一箱已固定，下一箱更高', '礼物装好，飞向地铁站'],
+    finds:['红花篮收到了！', '紫花篮收到了！'],
     targets:[[3,-2,2.25],[-4,-15,5.2]],bonus:[6,-9,2.5],traps:[[0,-4,3,1.6],[0,-14,4,3]],exit:2
   },
   {
     name:'合肥地铁 1 号线',title:'地下站台大作战',mode:'fight',seal:'红线车票',next:'出站去水库',
-    quest:'echo', activity:'声波决战', unit:'回声怪', gold:'跃过一次首领的冲击波',
-    tip:'靠近按住声波，首领放出红环时跳起。',
-    intro:'两只回声怪和一只戴皇冠的首领闯进地下站台。用声波反击，留心从地面扫来的红环。',
+    quest:'echo', activity:'跳波破盾', unit:'回声怪', gold:'两次破盾都没被红环击中',
+    tip:'靠近按住声波。跳过红环能破盾。',
+    intro:'回声怪占领了地下站台。按住声波打退小怪。首领身上有两重扩音盾，跳过红环震碎一重，趁机靠近反击。半血时还会再开一次盾。',
     story:'合肥轨道交通 1 号线在滨湖新区沿庐州大道一带走地下。游戏中的回声怪来自幻想，站台外的红白列车才是这里的主角。',
     note:'地铁沿着庐州大道从地下穿过。“庐州”是合肥的古称。今天坐着列车穿过新区时，脚下的这条路还留着老城的名字。',
     finds:['第一只回声怪退场', '第二只回声怪退场', '首领退场，站台恢复平静'],
     platforms:[[0,-8,0,17.5,35]],targets:[[-3,0],[4,-9],[-3,-17]],bonus:[6,-19],traps:[]
   },
   {
-    name:'董铺水库',title:'带小白鹭回家',mode:'walk',seal:'科学岛桥',next:'前往大科学城',
-    quest:'flock', activity:'带队护送', unit:'幼鹭', gold:'带队过桥，全程不跌落',
-    tip:'靠近小白鹭按呼唤，带它们飞到桥头。',
-    intro:'水库的两只幼鹭落了单。找到它们，呼唤它们一起飞。等两只都跟上，再从长桥前往科学岛。',
+    name:'董铺水库',title:'和小白鹭搭桥',mode:'walk',seal:'科学岛桥',next:'前往大科学城',
+    quest:'flock', activity:'合飞搭桥', unit:'幼鹭', gold:'带队过桥，全程不跌落',
+    tip:'跳到右岸，呼唤第一只幼鹭。',
+    intro:'呼唤右岸的幼鹭，到左边的风台按合飞。飞越芦苇荡时向右转，落在另一只幼鹭的岛上。呼唤它，一起搭桥回家。',
     story:'坐落在董铺水库畔的科学岛，其实是一座三面环水的半岛。一座长桥把它与外界连在一起，岛上有许多大型科学实验装置。',
     note:'科学岛上有热到上亿度的等离子体，也有研究强磁场的实验室。水库边的一条长桥，每天连着很多不同的科学问题。',
-    finds:['一只幼鹭跟上了', '小队到齐，带它们去桥头'],
-    platforms:[[0,5,0,12,7],[4,-1,.5,6,5],[-3,-6,.7,7,5],[4,-11,.3,7,5],[-3,-16,.4,7,5],[0,-22,1,11,8]],
-    targets:[[4,-1],[4,-11]],bonus:[-5,-16],traps:[[0,-20,2.7]],springs:[[2,3],[3,-2],[-2,-7],[3,-12]]
+    finds:['去左岸风台，和幼鹭合飞', '浮桥升起了，带队去桥头'],
+    platforms:[[0,5,0,12,7],[4,-1,.5,6,5],[-3,-4.5,.8,7,5],[3.5,-13,.8,7,5],[-4,-15.3,.8,6.7,5.2],[0,-23,.8,11,7]],
+    targets:[[4,-1],[3.5,-13]],bonus:[-5,-16],traps:[[0,-21,2.7]],springs:[[2,3]]
   },
   {
     name:'合肥未来大科学城',title:'给飞船装上小太阳',mode:'walk',seal:'聚变之光',next:'领取太空飞船',
-    quest:'circuit', activity:'旋转光路', unit:'光路', gold:'连通三条光路，全程不受伤',
-    tip:'站上转盘，点按旋转，把箭头转向前方。',
-    intro:'发射台还没通电。每次转动四分之一圈，让三座转盘的箭头都对准前方的接口，再去领取飞船。',
+    quest:'circuit', activity:'磁环接力', unit:'光路', gold:'连通三条光路，全程不受伤',
+    tip:'转盘箭头朝前时弹起，穿过磁环。',
+    intro:'从左边开始，站稳后点按旋转。箭头对准前方时转盘会弹起你，朝右前方穿过磁环，给下一台送电。没穿过可以跳起来再试。',
     story:'合肥科学岛的 EAST 是研究核聚变的实验装置。未来大科学城也在探索聚变科技。阿鹕的小型聚变能源和飞船属于科幻故事。',
     note:'未来大科学城有个外形很像“橘子瓣”的大型科研部件。真实的聚变研究需要庞大设施，只有在阿鹕的故事里，它才缩成一颗能带走的小太阳。',
-    finds:['一条光路接通', '又一条光路接通', '发射台通电，可以领取飞船了'],
+    finds:['弹射！向右前方穿磁环', '接着向右前方穿磁环', '发射台通电，可以领取飞船了'],
     platforms:[[0,4,0,14,9],[4,-3,.9,8,7],[-5,-4,1.5,6,8],[0,-9,1,10,6],[-4,-15,1.8,7,7],[5,-14,2,6,8],[0,-22,1,13,9]],
     targets:[[-5,-3],[0,-9],[5,-15]],bonus:[-5,-16],traps:[[1,-5,2],[0,-19,4]],springs:[[-2,1]]
   },
   {
     name:'太空探索',title:'借一把星球的引力',mode:'ship',seal:'星海航迹',next:'穿过星门',
-    quest:'orbit', activity:'引力弹射', unit:'弹射', gold:'两次都在入轨后 2 秒内弹射',
-    tip:'靠近行星入轨，再按弹射飞向下一站。',
-    intro:'阿鹕第一次飞出地球。小行星能把飞船吸进轨道。等引力蓄满，按弹射加速，借两颗行星的力量打开星门。',
+    quest:'orbit', activity:'星帆变轨', unit:'弹射', gold:'两次都在入轨后 2 秒内弹射',
+    tip:'靠近行星入轨，弹射后穿过星帆。',
+    intro:'接近行星后松开升高键，等引力蓄满再按弹射。第一次向下飞进星帆，第二次向上钻过星帆。展开两对太阳帆，开启回家的星门。',
     story:'从一朵石缝里的白牡丹，到一颗发光的人造星。阿鹕飞出了地球，舷窗里那片蓝色的湖泊，仍然是回家的路标。',
     note:'阿鹕的航海日志写道，“从星空回望故乡，巢湖像一只亮晶晶的眼睛。我想把这枚星海印章带回山脚，送给那朵白牡丹。”',
-    finds:['借力成功，驶向第二颗行星', '星门坐标锁定，加速回家'],
-    targets:[[-4,-1,4.5],[3,-15,.9]],bonus:[-6,-9,3.5],traps:[[0,-4,4,3],[0,-12,5,1],[1,-20,4,4]],exit:2
+    finds:['降低飞船，穿过下方星帆', '升高飞船，穿过上方星帆'],
+    targets:[[-4,-1,4.5],[3,-15,.9]],bonus:[-6,-9,3.5],traps:[[0,-4,4,3],[0,-12,5,1],[3.8,-20,2.85,4]],exit:2
   }
 ]
+
+// Side lengths are the actual walking surfaces. The same boards that rise
+// above the lake are inserted into this expedition's private collision map.
+const islandBridges=[
+ [-.28,-5.6,.85,3.86,2.82],
+ [-4.5,-10.84,.9,2.82,3.71],
+ [-1.78,-19.89,1.05,2.82,1.59]
+]
+export function summitQuest(s,{mark,emit,planar}){
+ const {hero:p,gems,level}=s
+ const near=(g,r,h)=>planar(g,p)<r&&Math.abs(p.y-g.y)<h
+ s.focus=()=>gems[s.taken]
+ if(level.quest==='bloom'){
+  // A normal double jump tops out below each of the three 4.2m cliff
+  // faces. A flower can launch again even after the checkpoint is earned.
+  let airborne=false
+  function pad(){
+   return gems.find(g=>near(g,1.86,.41))
+  }
+  s.focus=()=>{
+   const next=gems[s.taken]||s.gate
+   if(p.ground&&p.y<next.y-4){
+    return gems.find(g=>g.got&&g.y>=p.y-.25)||next
+   }
+   return next
+  }
+  return (dt,input,prev)=>{
+   const g=pad()
+   // A missed jump settles back onto the flower rather than bouncing
+   // forever. Jump again from a flower to retry without clearing it twice.
+   if(g&&(!g.got&&prev.landed||g.got&&input.tap&&p.jumps===1)){
+    const i=gems.indexOf(g)
+    if(i===s.taken)mark(i)
+    else emit('flap',g,'再借一次花力！')
+    g.burst=s.time
+    p.vy=18.6;p.ground=false;p.jumps=1;p.action=1
+    airborne=true
+   }else if(p.ground)airborne=false
+   if(s.jumps>6)s.gold=false
+   const returning=s.focus().got
+   s.blockExit=Boolean(s.ready&&returning)
+   s.verb=returning?'再跳':s.ready?'':airborne?'滑翔':'花台'
+   s.cue=returning?'回到开过的花台，跳起再借力':
+    airborne?'按住跳跃滑翔，左右调整落点':'跳起来，落在牡丹花心上'
+  }
+ }
+ if(level.quest==='kite'){
+  s.alt='收线'
+  s.tether=false
+  s.wind=0
+  return (dt,input,prev)=>{
+   if(s.taken&&!s.ready&&prev.landed)s.gold=false
+   if(p.ground||s.ready)s.tether=false
+   else if(input.b||input.tapB)s.tether=true
+   if(s.ready){s.verb='';return}
+   const reeling=s.tether&&input.b
+   for(const [i,g] of gems.entries()){
+    if(!g.got)g.x=g.homeX+Math.sin(s.time*1.03+i*2.7)*1.17
+   }
+   // Pay out the line to descend. The open wing limits the fall speed.
+   // Gusts affect the paper kite and the flyer together.
+   s.wind=Math.sin(s.time*1.64+p.z*.21)
+   if(s.tether){
+    const lift=reeling?Math.min(5.7,5*(8.25-p.y)):-3.7
+    p.vy=Math.max(-4.7,Math.min(8.6,p.vy+(lift-p.vy)*(1-Math.exp(-dt*11))+dt*23.5))
+    if(p.y>1.35)p.x=Math.min(8.3,Math.max(-8.3,p.x+1.42*dt*s.wind))
+   }
+   const g=gems[s.taken]
+   const dy=g.y-p.y
+   s.cue=p.ground?'起跳后按住收线，也可以踩风柱':
+    !s.tether?'按住收线，展开燕子风筝':
+    dy>1.15?'按住收线向上飞':dy< -1.15?'松开收线，降低高度':'左右对准，飞入风圈'
+   s.verb=p.ground?'跳跃':!s.tether||dy>1.15?'收线':dy< -1.15?'放线':'穿圈'
+   if(s.tether&&near(g,1.97,1.7)){
+    mark(s.taken)
+    p.action=1
+   }
+  }
+ }
+ // The fire bead and the alignment window are entirely simulation-driven.
+ // Each failed cast widens this lantern's window without skipping the task.
+ s.spark=-1
+ s.window=.55
+ const labels=['四层','续三层','七层']
+ let phase=-Math.PI/2,misses=0
+ return (dt,input)=>{
+  if(s.ready)return
+  const g=gems[s.taken]
+  const inReach=near(g,2.03,1.6)
+  g.charge=inReach?1:0
+  if(inReach)phase+=(1.57+.24*s.taken)*dt
+  else phase=-Math.PI/2
+  s.spark=Math.sin(phase)
+  s.window=Math.min(.92,.56-.05*s.taken+.13*misses)
+  s.aligned=inReach&&Math.abs(s.spark)<=s.window
+  s.verb=inReach?(s.aligned?'点灯':'等候'):labels[s.taken]
+  s.cue=inReach?(s.aligned?'对准了！按点灯':'等火珠进入金框再点灯'):'到「'+labels[s.taken]+'」灯旁，准备点灯'
+  s.urgent=inReach&&s.aligned?s.cue:''
+  if(!input.tapB)return
+  const i=gems.findIndex(a=>!a.got&&near(a,2.03,1.6))
+  if(i<0)return
+  if(i!==s.taken||!s.aligned){
+   s.gold=false
+   if(i===s.taken)misses++
+   emit('miss',p,i===s.taken?'再等一等，火珠要进金框':'先去点「'+labels[s.taken]+'」灯')
+   return
+  }
+  mark(i)
+  s.verb=''
+  s.urgent=''
+  phase=-Math.PI/2;misses=0
+  s.spark=-1;s.aligned=false
+  g.lit=s.time
+  level.platforms.push(islandBridges[i])
+ }
+}
+
+// One batch for rock and falls, then a single instanced foam pass. The
+// cascade curves out over each rock lip and spreads into a shallow pool.
+function peonyFalls(parent,s){
+ const {sin,cos,PI}=Math
+ const still=group(parent)
+ // A broken strata profile covers the tall faces below the landings.
+ // Draw only the exposed front, keeping the rock lip inside the climb.
+ const granite=shape('granite',()=>new T.DodecahedronGeometry(1))
+ const palette=[0x867572,0x6f6468,0x847574,0xa38c7a,0x988679]
+ for(const [x,z,y,w,d] of s.level.platforms){
+  if(y<4)continue
+  const u=z+d/2
+  const rows=Math.ceil((y+1.36)/.84)
+  for(let i=0;i<rows;i++){
+   const count=Math.ceil(w/1.57)+i%2
+   for(let j=0;j<count;j++){
+    const a=i*117+j*28.7+x
+    const X=x+w*((j+.5)/count-.5),Y=y-.95-i*.84+.142*sin(a)
+    const ledge=mesh(still,granite,palette[(3*i+7*j)%5],X,Y,u-.074)
+    ledge.rotation.set(.16*sin(a),.036*cos(4*a),.11*sin(8*a))
+    ledge.scale.set(w/count*(.87+.1*sin(a)),.77+.14*cos(a),.32+.061*cos(a))
+    if(sin(a*2)>.53){
+     orb(still,0x438043,X,Y+.41,u+.09,.57,.18,.164)
+     orb(still,0x70a92c,X+.19,Y+.51,u+.1,.29,.126,.151)
+     if(i<4)for(let k=0;k<5;k++){
+      const leaf=mesh(still,foldedLeaf(),k%2?0x33944b:0x7fbe32,
+       X+.18*sin(k*4),Y+.38-k*.21,u+.247)
+      leaf.scale.set(.31,.21,.39);leaf.rotation.set(1.76,.44*sin(k*4),.06,'YXZ')
+     }
+    }
+   }
+  }
+ }
+ const falls=[[.29,5.1,-5.2],[-.35,9.3,-11.85],[3.19,13.5,-19]]
+ for(const [x,y,z] of falls){
+  const fan=group(still,x,y,z)
+  orb(fan,0x10a4c0,0,-.01,-.86,1.3,.072,1.25)
+  orb(fan,0x63e2ed,0,.042,-.69,1.05,.034,.92)
+  for(let j=-6;j<=6;j++){
+   const f=j/6
+   const color=[0xa2ffef,0x26c9df,0x0aa8ce,0x4adddc,0x65edeb][(j+6)%5]
+   shoreSurface(fan,14,7,(i,a)=>{
+    const t=i/13
+    const w=1+.15*t+.09*sin(j*4)
+    return [f*w+.155*cos(a),.06-t*t*4.25,
+      .46+t*.47-.69*Math.exp(-14*t)+.17*sin(a)+.09*cos(6*f),
+      i===13?0xd5ffff:i<2?0x94fff9:color]
+   })
+   for(const side of [-1,1]){
+    const r=mesh(fan,granite,[0x68717b,0x96928c,0x51605a][(j+6)%3],
+     side*(1.68+.21*sin(j)),.15-.34*(j+6),-.11)
+    r.scale.set(.6+.24*sin(11*j),.51+.13*cos(j*5),.52+.23*sin(j*3))
+    r.rotation.set(j,j*.34,0)
+    if(j%2)orb(fan,0x438950,r.position.x,r.position.y+.22,.1,.46,.18,.42)
+   }
+  }
+  for(let i=0;i<28;i++){
+   const a=i*2.4
+   orb(fan,i%2?0xf6ffff:0x91faff,1.33*cos(a),-4.19+.15*cos(i),.9+.38*sin(a),
+    .25+.15*cos(i),.18+.1*sin(i),.29)
+  }
+  for(let i=0;i<3;i++)orb(fan,i===0?0x038bb6:0x27cace,0,-4.21+i*.036,1.13,
+   1.53-i*.22,.049,.97-.22*i)
+ }
+ batch(still)
+ const spray=new T.InstancedMesh(new T.SphereGeometry(1,6,4),new T.MeshBasicMaterial({color:0xd3fffe}),falls.length*28)
+ spray.frustumCulled=false
+ spray.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ parent.add(spray)
+ const mat=new T.Matrix4()
+ const pads=s.gems.map(g=>{
+  const p=group(parent,g.x,g.y+.24,g.z)
+  for(let i=0;i<10;i++){
+   const leaf=group(p)
+   leaf.rotation.y=i*PI/5
+   orb(leaf,i%2?0xffdcdc:0xfff6de,0,0,.73,.32,.09,.72).rotation.x=-.15
+   orb(leaf,0xffb024,0,.082,.4,.115,.043,.36)
+  }
+  cyl(p,0xff9012,0,.056,0,.46,.51,.16,16)
+  for(let i=0;i<7;i++)orb(p,0xffe455,.35*cos(i*.9),.144,.35*sin(i*.9),.082,.075,.082)
+  batch(p)
+  const petals=group(parent,g.x,g.y,g.z)
+  for(let i=0;i<24;i++){
+   const a=i*2.4,r=1+sin(i)*.39
+   const petal=orb(petals,[0xff7497,0xfffce9,0xffb727][i%3],r*cos(a),.6+cos(i*.9)*.4,r*sin(a),
+    .056,.047,.108)
+   petal.rotation.set(a,a*1.3,i*.37)
+  }
+  batch(petals)
+  return t=>{
+   const u=Math.min(1,(s.time-(g.burst??-3))/.95)
+   p.scale.y=1+(reduced.matches?0:.6*sin(PI*u)*cos(u*8))
+   petals.visible=u<1&&!reduced.matches
+   if(petals.visible){
+    petals.position.y=g.y+5.1*u-2*u*u
+    petals.scale.setScalar(1+2.2*u-3.2*u**5)
+    petals.rotation.y=t*1.66
+   }
+  }
+ })
+ return t=>{
+  if(reduced.matches)t=0
+  for(const pad of pads)pad(t)
+  spray.castShadow=false
+  let index=0
+  for(const [x,y,z] of falls)for(let j=0;j<28;j++){
+   const u=(j*.3348+t*(j%2?1.55:.81))%1
+   mat.makeScale(.039,j%2?.25:.078,.05)
+   mat.setPosition(x+1.19*sin(5*j),j%2?y-u*u*4:y-4.05+3.3*u*(1-u),
+    z+(j%2?.68+.53*u:1.14+.65*u))
+   spray.setMatrixAt(index++,mat)
+  }
+  spray.instanceMatrix.needsUpdate=true
+ }
+}
+
+function swallowKite(parent,s){
+ const {hero:p}=s
+ const {sin,cos,PI}=Math
+ const ink=0x102954,cream=0xfff9cc,gold=0xffb11b,red=0xe92930
+ const rig=group(parent),bird=group(rig),head=group(bird)
+ const ribbons=[]
+ // Folded wings, forked tail and painted paper markings.
+ for(const k of [-1,1]){
+  function paper(color,verts,z){
+   const outline=new T.Shape(verts.map(([x,y])=>new T.Vector2(k*x,y)))
+   mesh(head,new T.ExtrudeGeometry(outline,{depth:.027,bevelEnabled:false}),color,0,0,z)
+  }
+  paper(ink,[[0,.27],[.81,.54],[1.88,.45],[1.25,.29],[1.48,.14],[1,.14],
+    [1.17,-.03],[.56,.03],[.21,-.14],[.82,-1],[0,-.43]],0)
+  paper(red,[[.14,.25],[.84,.46],[1.39,.42],[.71,.25],[.32,.03]],.036)
+  paper(cream,[[.28,.04],[.83,.26],[1.07,.19],[.67,.14]],.066)
+  paper(gold,[[.14,-.21],[.61,-.79],[.13,-.37]],.045)
+  orb(head,cream,.127*k,.397,.13,.115,.104,.067)
+  orb(head,ink,.119*k,.417,.19,.064,.069,.043)
+  const tail=group(bird,.776*k,-.944,0)
+  ribbons.push(tail)
+  for(let j=0;j<5;j++){
+   const u=j*.76
+   bar(tail,j%2?cream:red,[.18*k*sin(u),-j*.21,0],[.18*k*sin(u+.76),-(j+1)*.21,0],.039)
+  }
+  batch(tail)
+ }
+ orb(head,ink,0,.28,0,.334,.38,.167)
+ orb(head,red,0,.191,.146,.26,.18,.083)
+ orb(head,cream,0,-.13,.1,.21,.327,.05)
+ orb(head,gold,0,.305,.254,.104,.055,.1)
+ batch(head)
+ // The real tether connects the harness on the bird to the actual kite.
+ const line=cyl(rig,cream,0,0,0,.019,.018,1,6)
+ const cord=new T.Vector3()
+ const socks=[]
+ for(const [i,[x,z,h]] of s.level.platforms.entries()){
+  const side=x<0?-1:1
+  const pole=group(parent,x+side*(i?2.48:4.36),h,z-1.29)
+  cyl(pole,ink,0,1.81,0,.04,.062,3.64,8)
+  orb(pole,gold,0,3.67,0,.095,.12,.095)
+  batch(pole)
+  const flag=group(pole,0,3.56,0)
+  for(let j=0;j<6;j++){
+   const w=.39-.043*j
+   cyl(flag,j%2?cream:red,0,-j*.36,0,w,w-.043,.37,12)
+  }
+  ring(flag,ink,0,.18,0,.385,.021).rotation.x=PI/2
+  batch(flag)
+  socks.push(flag)
+ }
+ return t=>{
+  if(reduced.matches)t=0
+  for(const sock of socks)sock.rotation.z=1.45*s.wind
+  rig.visible=s.tether
+  if(!rig.visible)return
+  rig.position.set(p.x,p.y+.87,p.z)
+  bird.position.set(1.57*s.wind,3.16+.11*sin(t*4),1.58)
+  bird.rotation.set(-.38,0,-.42*s.wind)
+  for(const [j,ribbon] of ribbons.entries())ribbon.rotation.z=.37*sin(5*t+j)+.32*s.wind
+  cord.copy(bird.position)
+  line.position.copy(cord).multiplyScalar(.5)
+  line.scale.y=cord.length()
+  line.quaternion.setFromUnitVectors(upVector,cord.normalize())
+ }
+}
+function wenfengLights(parent,s){
+ const {sin,PI}=Math
+ const gold=0xffba1b,wood=0x713a26,ink=0x152344,red=0xd43424
+ const bridgeParts=islandBridges.map(([x,z,h,w,d],i)=>{
+  const span=group(parent,x,h,z),length=Math.max(w,d),width=Math.min(w,d)
+  span.rotation.y=i?0:PI/2
+  const boards=Math.ceil(length/.29)
+  for(let j=0;j<boards;j++){
+   const u=length*((j+.5)/boards-.5)
+   box(span,[0xdc7247,0xffad52,0xef9151][j%3],0,-.074,u,width,.14,length/boards-.014)
+   for(const k of [-1,1])cyl(span,wood,k*(width/2-.27),.003,u,.049,.049,.019,6)
+  }
+  for(const k of [-1,1]){
+   const side=group(span,k*(width/2-.1))
+   box(side,wood,0,-.17,0,.18,.24,length)
+   for(let j=0;j<3;j++){
+    const u=(j-1)*(length/2-.13)
+    cyl(side,red,0,.16,u,.09,.108,.89,8)
+    orb(side,gold,0,.64,u,.117,.137,.117)
+   }
+   box(side,red,0,.46,0,.096,.089,length)
+   box(side,gold,0,.51,0,.064,.021,length)
+  }
+  batch(span)
+  return span
+ })
+ // Each lamp sends a wave of light through the corresponding storeys of
+ // the existing seven-storey octagonal tower, all the way to its finial.
+ const tower=group(parent,-6.55,3.17,-29.38)
+ tower.scale.set(.669,.472,.669)
+ const floors=[]
+ const fire=new T.MeshBasicMaterial({color:0xffda51})
+ for(let i=0;i<7;i++){
+  const h=1.81-.085*i,r=2.13-.134*i,y=.31+i*1.81-i*(i-1)*.0425
+  const floor=group(tower,0,y,0)
+  for(let j=0;j<8;j++){
+   const side=group(floor)
+   side.rotation.y=j*PI/4
+   bar(side,gold,[-r*.447,h-.16,r*1.1],[r*.447,h-.16,r*1.1],.044)
+   if(j%2===0){
+    box(side,gold,0,h*.411,r*.975,.24*r,.44*h,.075)
+    orb(side,gold,0,h*.6,r*.975,.116*r,.121*r,.049)
+   }
+  }
+  batch(floor).material=fire
+  floors.push(floor)
+ }
+ const beacon=group(tower,0,12.85,0)
+ for(let j=0;j<8;j++){
+  const petal=group(beacon);petal.rotation.y=j*PI/4
+  orb(petal,gold,0,.36,.54,.25,.72,.22).rotation.x=.78
+ }
+ orb(beacon,gold,0,.88,0,.41,.86,.41)
+ batch(beacon).material=fire
+ const sparkTrail=[]
+ for(let j=0;j<6;j++){
+  const r=.22-j*.031
+  sparkTrail.push(orb(parent,fire,0,0,0,r,r,r))
+ }
+ const gauge=group(parent)
+ gauge.rotation.x=-.49
+ const dial=group(gauge)
+ dial.rotation.x=PI/2
+ slab(dial,ink,0,.027,0,4,.23,.91,.34)
+ // Mount the bright bead on top of the dark dial, above the lamp sign.
+ const rail=group(gauge)
+ box(rail,0xffefd0,0,0,.099,3.41,.036,.049)
+ for(const k of [-1,1]){
+  box(rail,gold,1.76*k,0,.1,.18,.19,.059).rotation.z=PI/4
+  for(let j=0;j<4;j++)box(rail,0x90aac0,(.91+.2*j)*k,0,.13,.03,.14,.047)
+ }
+ batch(rail)
+ const frame=group(gauge)
+ for(const k of [-1,1]){
+  box(frame,gold,1.57*k,0,.134,.10,.67,.07)
+  box(frame,gold,0,.301*k,.134,3.13,.066,.07)
+ }
+ batch(frame)
+ const cursor=group(gauge)
+ const ember=orb(cursor,new T.MeshBasicMaterial({color:0xff653a}),0,0,0,.176,.176,.176)
+ ring(cursor,0xfffbed,0,0,0,.196,.041)
+ const ready=box(gauge,new T.MeshBasicMaterial({color:0x116957}),0,0,.095,3.12,.53,.016)
+ return t=>{
+  const motion=!reduced.matches
+  for(const [i,span] of bridgeParts.entries()){
+   const lamp=s.gems[i]
+   span.visible=!!lamp.got
+   if(!lamp.got)continue
+   const a=motion?Math.min(1,(s.time-lamp.lit)/.44):1
+   span.position.y=islandBridges[i][2]-2.64*(1-a)**3
+  }
+  const lamp=s.gems[s.taken]
+  gauge.visible=!!lamp&&Math.hypot(s.hero.x-lamp.x,s.hero.z-lamp.z)<3.7
+  if(lamp){
+   gauge.position.set(lamp.x,lamp.y+4.03,lamp.z-.81)
+   frame.scale.x=ready.scale.x=s.window
+   cursor.position.set(s.spark*1.56,0,.29)
+   ember.material.color.set(s.aligned?0x6bfff2:0xff642f)
+   ready.visible=s.aligned
+  }
+  for(const [j,floor] of floors.entries()){
+   const i=j<4?0:1,g=s.gems[i]
+   floor.visible=!!g.got&&(!motion||s.time-g.lit>.79+(j-i*4)*.136)
+  }
+  beacon.visible=s.ready&&(!motion||s.time-s.gems[2].lit>.81)
+  beacon.rotation.y=motion?t:0
+  const g=s.gems[s.taken-1]
+  for(const [j,orb] of sparkTrail.entries()){
+   const a=g?(s.time-g.lit)*1.26-j*.04:-1
+   orb.visible=motion&&a>0&&a<1
+   if(orb.visible)orb.position.set(g.x-(g.x+6.55)*a,
+    g.y+1.55+(1.54+s.taken*1.68)*a+4.61*sin(PI*a),g.z-.78-(28.6+g.z)*a)
+  }
+ }
+}
+
+export function summitScene(parent,id,s){
+ if(id===0)return peonyFalls(parent,s)
+ if(id===1)return swallowKite(parent,s)
+ return wenfengLights(parent,s)
+}
+
+// Water, wind and buoyancy. Keep all collisions, moving objectives and
+// timers here so the scenery never changes the outcome of a quest.
+export function tidesQuest(s,{mark,emit,planar}){
+ const {hero:p,gems,bubbles}=s
+ if(s.level.quest==='rescue'){
+  // The first net has a float to hoist, the second a bottom latch.
+  // Their different depths form a loop instead of two identical pickups.
+  s.lines=gems.map((g,i)=>({
+   x:g.x,y:i?.68:5.35,z:g.z,dir:i?-1:1,draw:0
+  }))
+  s.tied=null
+  s.focus=()=>s.tied||(!s.ready&&s.carry?gems[s.taken]:null)
+  return ()=>{
+   s.urgent=''
+   if(s.oxygen<.7)s.gold=false
+   if(s.ready){s.verb='';return}
+   if(!s.carry&&bubbles.some(b=>planar(p,b)<1.85)){
+    s.carry=true
+    emit('bubble',p,'带着气泡，向缆网游')
+   }
+   const i=s.taken,g=gems[i],line=s.lines[i],distance=planar(p,g)
+   const action=i?'下潜松锚':'上浮提网'
+   s.verb=s.carry?'挂泡':'气泡'
+   s.cue=s.carry?'调整深度，让气泡贴住缆网':'游进贝壳上方的气泡柱'
+   if(!s.tied&&s.carry&&distance<2.08&&Math.abs(p.y-g.y)<1.18){
+    s.tied=line
+    emit('turn',g,'气泡已挂好，按住'+action)
+   }
+   if(s.tied){
+    if(distance>3.05){
+     s.tied=null;line.draw=0
+     emit('miss',p,'绳子松了，带气泡靠近缆网')
+    }else{
+     s.verb=i?'松锚':'提网'
+     s.urgent='松开方向，按住'+action
+     line.draw=Math.max(0,Math.min(1,(p.y-g.y)/(line.y-g.y)))
+     if(line.draw>=1){
+      s.carry=false;s.tied=null;s.verb='';s.urgent=''
+      mark(i)
+     }
+    }
+   }
+   if(s.oxygen<.24&&!s.tied)s.urgent='氧气不足，靠近气泡柱补氧'
+  }
+ }
+ if(s.level.quest==='slalom'){
+  let raceStart=null,retry=0
+  const lock=s.lock={lift:0,open:false}
+  const wave=s.waveRide={air:0,landed:-1,launch:-1}
+  return (dt,input,prev)=>{
+   if(raceStart===null&&(input.x||input.z||input.a||input.tap))raceStart=s.time-dt
+   if(raceStart!==null)s.elapsed=s.time-raceStart
+   if(s.elapsed>12)s.gold=false
+   if(wave.air>0){
+    wave.air=Math.max(0,wave.air-dt)
+    const u=1-wave.air/.77
+    p.y=6.5*u*(1-u)
+    p.ground=!wave.air
+    if(!wave.air){wave.landed=s.time;emit('air',p)}
+   }
+   s.urgent=''
+   if(s.ready)return
+   const i=s.taken,g=gems[i],dz=g.z-p.z,dx=g.x-p.x,sluice=i===1
+   const braking=input.b||input.tapB
+   if(sluice&&!lock.open){
+    const docked=planar(p,g)<3.65&&braking&&p.speed<.38
+    if(planar(p,g)<3.65)s.urgent=docked?'闸杆上升中，继续按住刹船':'按住刹船，让闸杆升起'
+    lock.lift=Math.max(0,Math.min(1,lock.lift+dt*(docked?1.86:-1.1)))
+    if(lock.lift===1){
+     lock.open=true;s.urgent=''
+     emit('turn',g,'闸杆已升起，松开刹船穿门')
+    }
+   }
+   if(!sluice&&!wave.air&&Math.abs(dx)<2.86&&Math.abs(dz)<2.9&&
+     (input.a||input.tap)&&!braking&&p.speed>.48&&(p.z-prev.z)*dz>0){
+    wave.air=.77;wave.launch=s.time;p.ground=false
+    emit('jump',p,'起浪，保持方向！')
+   }
+   s.verb=sluice?(lock.open?'穿门':'刹船'):'冲浪'
+   s.cue=sluice?(lock.open?'穿过已打开的二号闸门':'靠近二号门，按住刹船开闸'):
+    '对准'+(i?'三':'一')+'号门，按住划桨越浮索'
+   const crossed=(prev.z>g.z&&p.z<=g.z)||(prev.z<g.z&&p.z>=g.z)
+   if(!crossed)return
+   const x=prev.x+(p.x-prev.x)*(g.z-prev.z)/(p.z-prev.z)
+   if(Math.abs(x-g.x)>2.25){
+    emit('miss',p,'漏门了，转回来从两旗之间穿过')
+   }else if(sluice?lock.open:p.y>.25){
+    s.verb=''
+    mark(i)
+   }else{
+    // Keep the boat on its approach side. A missed wave can be taken from
+    // either direction; there is never a need to restart the entire race.
+    p.z=g.z+Math.sign(prev.z-g.z)*(sluice?.86:2.4)
+    if(s.time>=retry){
+     retry=s.time+1.28
+     emit('miss',p,sluice?'先按住刹船，等闸杆升起':'按住划桨，冲上浪尖再越索')
+    }
+   }
+  }
+ }
+ // A single bird can lift the player across the reed bed but cannot steer
+ // for them. Once both are safe, rafts rise to connect the two banks.
+ const pad=s.perch={x:-3,y:.8,z:-4.5}
+ const nest=s.roost={...gems[1]}
+ const flight=s.glide={time:0,active:false,landed:false}
+ s.rafts=Array.from({length:6},(_,i)=>({x:3.35-i*.56,z:-15.6-i*.79,y:-1.82}))
+ s.extraFloor=(x,z)=>s.rafts.some(r=>r.y>=.8&&Math.abs(x-r.x)<1.99&&Math.abs(z-r.z)<.57)?.8:-8
+ s.focus=()=>s.taken&&!flight.landed?(flight.active?nest:pad):null
+ let readyAt=0
+ return (dt,input)=>{
+  s.urgent=''
+  // Even after losing all hearts, calling at the wind table remains possible.
+  if(s.taken&&p.z>-7&&!flight.active&&flight.landed){
+   flight.landed=false;flight.time=0;s.blockExit=s.ready
+  }
+  const near=planar(p,pad)<2.12&&Math.abs(p.y-pad.y)<2.3
+  if(!s.taken){
+   s.verb='呼唤'
+   s.cue='向右岸跳，靠近幼鹭按呼唤'
+   if(input.tapB&&planar(p,gems[0])<3.15&&Math.abs(p.y-gems[0].y)<4){
+    mark(0)
+   }
+  }else if(!flight.landed){
+   s.alt=near?'合飞':'呼唤'
+   s.cue=near?'按合飞，飞到右前方的小岛':'跳上左岸的白羽风台，准备合飞'
+   s.verb=near?'合飞':'风台'
+   if(near)s.urgent='按合飞，落到右岸的鸟巢旁'
+   if(!flight.active&&input.tapB&&near){
+    Object.assign(flight,{time:0,active:true,z:p.z,y:p.y})
+    emit('flap',p,'向右飞，对准第二只幼鹭')
+   }
+   if(flight.active){
+    const dx=nest.x-p.x
+    s.verb=dx>2.3?'向右':dx< -2.3?'向左':'对准'
+    s.urgent=Math.abs(dx)>2.3?s.verb+'飞，对准右岸鸟巢':'对准了，松手准备降落'
+    s.alt='合飞'
+    flight.time=Math.min(1,flight.time+dt/1.88)
+    const u=flight.time
+    // The flight path controls pitch and forward motion. Ordinary
+    // left/right steering and its inertia remain under player control.
+    // The egret steadies the final approach over the island. A held
+    // direction should not immediately walk a child off the far edge.
+    if(p.x>nest.x-3.45&&u>.63)p.x+=dx*(1-Math.exp(-dt*7))
+    p.z=flight.z+(nest.z-flight.z)*u
+    p.y=flight.y+(nest.y-flight.y)*u+3.48*Math.sin(u*Math.PI)
+    p.ground=false;p.jumps=2;p.vy=0
+    p.yaw=-.46*(input.x||0)
+    if(u===1){
+     flight.active=false;s.urgent=''
+     p.ground=true;p.jumps=0
+     if(Math.abs(p.x-nest.x)<3.45){
+      flight.landed=true;s.blockExit=false
+      s.checkpoint={x:nest.x,y:nest.y,z:nest.z}
+      s.alt='呼唤'
+      emit('air',p,s.ready?'重新着陆，过桥回家':'落地了，按呼唤接上另一只幼鹭')
+     }else{
+      flight.time=0
+      Object.assign(p,pad)
+      emit('miss',p,'幼鹭把你送回风台，再试一次')
+     }
+    }
+   }
+  }else if(!s.ready){
+   s.verb='呼唤'
+   s.cue='靠近幼鹭，按呼唤一起升桥'
+   if(input.tapB&&planar(p,nest)<3.18&&Math.abs(p.y-nest.y)<4){
+    mark(1)
+    readyAt=s.time;s.verb=''
+   }
+  }
+  if(s.ready)for(const [i,r] of s.rafts.entries()){
+   const u=Math.max(0,Math.min(1,(s.time-readyAt-i*.086)/.44))
+   r.y=u===1?.8:-1.82+2.62*u*u*(3-2*u)
+  }
+  const follow=1-Math.exp(-dt*4.35)
+  for(const [i,g] of gems.entries())if(g.got){
+   const dx=(i?1:-1)*(flight.active?1.36:1.6)
+   g.x+=(p.x+dx-g.x)*follow
+   // Keep both wingmen clear of the helmet on a sharp lateral turn.
+   if(!flight.active&&Math.abs(g.z-p.z)<2.8){
+    g.x=i?Math.max(g.x,p.x+1.3):Math.min(g.x,p.x-1.3)
+   }
+   g.z+=(p.z+(flight.active?-.5:1.26)-g.z)*follow
+   g.y+=(Math.max(.5,p.y)+(flight.active?1.3:.9)-g.y)*follow
+  }
+ }
+}
+
+export function tidesScene(parent,id,s){
+ const {sin,cos,PI}=Math,turn=2*PI,sides=[-1,1]
+ const blue=0x0a4c89,ink=0x123258,foam=0xfafff1,cyan=0x44f3ff
+ const gold=0xffab19,red=0xec4334,wood=0xab5124
+ const base=group(parent),draw=[]
+ const hoop=(p,c,x,y,z,r,w)=>ring(p,c,x,y,z,r,w).rotation.x=PI/2
+ // Fan shells mark the air vents at ground level. The raised halves
+ // radiate from one hinge with fluted ribs on the back and pearl edges.
+ if(id===2){
+  for(const [i,b] of s.bubbles.entries()){
+   const shell=group(base,b.x,-1.33,b.z)
+   cyl(shell,0x137496,0,.11,0,1.28,1.55,.31,16)
+   for(const lid of [true,false]){
+    const half=group(shell,0,.33,-.84)
+    half.rotation.x=lid?-1.33:.015
+    for(let j=-5;j<=5;j++){
+     const fold=group(half)
+     fold.rotation.y=j*.223
+     const h=1.1-.013*j*j
+     const c=lid?(j%2?0xfb8080:0xffbc71):(j%2?0xfe9cac:0xfdd8ad)
+     orb(fold,c,0,.04,h,.224,.15,h)
+     orb(fold,foam,0,.035,2*h-.095,.168,.142,.14)
+    }
+   }
+   orb(shell,0xacffff,0,.92,.05,.58,.58,.58)
+   orb(shell,foam,-.23,1.22,.463,.155,.094,.14)
+   hoop(shell,cyan,0,.43,0,1.415,.064)
+   const pearls=group(parent,b.x,0,b.z)
+   for(let n=0;n<7;n++){
+    const a=turn*n/7
+    orb(pearls,0xcdffff,1.08*sin(a),.2*cos(a*2),1.08*cos(a),.093,.098,.093)
+   }
+   batch(pearls)
+   // White crescent highlights survive the blue underwater fog. They
+   // reinforce the small original air particles on narrow phone screens.
+   const beads=group(parent,b.x,0,b.z)
+   for(let j=0;j<7;j++){
+    const r=.113+.093*(1+cos(j*4+i)),x=.44*sin(j*2.3),y=.6+j*.648
+    const bead=group(beads,x,y,.38*cos(j*2.3))
+    bead.rotation.x=-.54
+    ring(bead,0xa6f6ff,0,0,0,r,.022)
+    orb(bead,foam,-r*.47,r*.53,.034,.32*r,.136*r,.084*r).rotation.z=.591
+   }
+   batch(beads).castShadow=false
+   draw.push(t=>{
+    beads.visible=!s.carry||s.oxygen<.52
+    beads.position.y=.18*sin(t*2+i)
+    pearls.visible=!s.carry&&!s.ready
+    pearls.position.y=.53+.22*sin(2*t+i)
+    pearls.rotation.y=t*.6
+   })
+  }
+  // Branching coral fans and tube sponges grow on ledges. Set the tall
+  // branches outside the swimming lane and vary them by bank.
+  for(const side of sides)for(let j=0;j<6;j++){
+   const fan=group(base,side*(6.65+.68*sin(5*j)), -1.42,3.2-j*5.1+side)
+   fan.rotation.y=.7*side
+   const scale=.69+.23*cos(j*2.7)
+   fan.scale.setScalar(scale)
+   for(let k=-2;k<=2;k++){
+    const c=k%2?0xfc774b:0xf26276
+    const branch=group(fan)
+    branch.rotation.z=k*.32
+    bar(branch,c,[0,0,0],[0,1.43,0],.103)
+    for(const v of sides){
+     const a=v*.31,b=1.23+v*.26
+     bar(branch,c,[0,.78+v*.26,0],[a,b,.13],.077)
+     bar(branch,c,[a,b,.13],[a,b+.39,.11],.072)
+     orb(branch,0xffc067,a,b+.39,.11,.105,.109,.105)
+    }
+   }
+   for(let m=0;m<4;m++){
+    const x=.46*m-.79,h=.58+.43*cos(m*1.8+j)
+    cyl(fan,0xd278cf,x,h*.5,.79,.226,.102,h,9)
+    hoop(fan,0xffcdee,x,h,.79,.18,.052)
+    cyl(fan,0x802f7f,x,h+.004,.79,.17,.17,.026,9)
+   }
+  }
+  for(const [i,line] of s.lines.entries()){
+   const g=s.gems[i],side=i?-1:1
+   const winch=group(parent,g.x+side*1.97,g.y+.74,g.z+.24)
+   const pulley=group(winch)
+   ring(pulley,ink,0,0,0,.458,.137)
+   ring(pulley,gold,0,0,.118,.413,.072)
+   for(let j=0;j<6;j++){
+    const arm=group(pulley)
+    arm.rotation.z=turn*j/6
+    box(arm,wood,.19,0,.046,.41,.085,.103)
+    orb(arm,foam,.405,0,.2,.061,.061,.061)
+   }
+   orb(pulley,gold,0,0,.116,.164,.164,.122)
+   batch(pulley)
+   const lines=group(winch)
+   bar(lines,0xffc268,[0,-.37,-.09],[0,-g.y-1.95,-.09],.066)
+   bar(lines,0xffc268,[0,.06,0],[-side*.66,.98,-.22],.073)
+   cyl(lines,ink,0,-g.y-2.04,-.09,.42,.62,.34,8)
+   cyl(lines,gold,0,-g.y-1.85,-.09,.38,.38,.082,8)
+   batch(lines)
+   const arrow=group(winch,0,line.dir*.96,.32)
+   for(const k of sides){
+    bar(arrow,foam,[.412*k,-line.dir*.21,0],[0,line.dir*.18,0],.124)
+    bar(arrow,gold,[.412*k,-line.dir*.48,.02],[0,-line.dir*.11,.02],.112)
+   }
+   batch(arrow)
+   const rope=cyl(winch,0xffdd81,0,0,0,.044,.044,1,7)
+   const v=new T.Vector3()
+   draw.push(t=>{
+    winch.visible=!g.got
+    arrow.visible=i===s.taken&&s.carry
+    arrow.position.y=line.dir*(.98+.17*sin(t*4)+2.2*line.draw)
+    pulley.rotation.z=line.draw*turn*side
+    rope.visible=s.tied===line
+    if(rope.visible){
+     v.set(s.hero.x-winch.position.x,s.hero.y+.87-winch.position.y,s.hero.z-winch.position.z)
+     rope.position.copy(v).multiplyScalar(.5)
+     rope.scale.y=v.length()
+     rope.quaternion.setFromUnitVectors(upVector,v.normalize())
+    }
+   })
+  }
+ }
+ if(id===4){
+  // Slalom boom hinged on two red buoys. A braked boat pulls the two
+  // counterweights, opening a wide channel directly in front of the player.
+  const g=s.gems[1]
+  for(const k of sides){
+   const drum=group(base,g.x+2.25*k,.59,g.z)
+   cyl(drum,ink,0,.03,0,.365,.415,.71)
+   cyl(drum,0xffb022,0,.27,0,.379,.381,.17)
+   const arm=group(parent,g.x+2.25*k,.83,g.z)
+   for(let j=0;j<6;j++){
+    box(arm,j%2?foam:red,-k*(.183+.36*j),0,0,.36,.242,.204)
+   }
+   box(arm,ink,k*.27,0,0,.75,.412,.364)
+   cyl(arm,gold,0,0,.19,.176,.176,.12).rotation.x=PI/2
+   batch(arm)
+   draw.push(()=>{arm.rotation.z=-k*1.465*s.lock.lift})
+  }
+  const mooring=group(parent,g.x,.084,g.z)
+  hoop(mooring,cyan,0,0,0,3.36,.075)
+  for(let j=0;j<16;j++){
+   const mark=group(mooring)
+   mark.rotation.y=j*turn/16
+   box(mark,foam,0,0,3.09,.297,.048,.137)
+  }
+  batch(mooring)
+  draw.push(t=>{
+   mooring.visible=s.taken===1&&!s.lock.open
+   mooring.rotation.y=.16*t
+  })
+  // Sculpt each breaker from a rolling profile with a small overhang,
+  // a dark underside and a soft crest. The yellow lip marks take-off.
+  for(const i of [0,2]){
+   const gate=s.gems[i],lane=group(parent,gate.x,0,gate.z)
+   const breaker=group(lane,0,0,2.42),foamLine=group(breaker)
+   const lip=[[-.94,-.12,0x157f9d],[-.46,.33,0x087da2],[-.39,.64,0x05a5b4],
+    [-.54,.77,0x8efff9],[-.33,.84,foam],[-.09,.76,0xb7ffff],[.45,.43,0x20e5f1],
+    [.91,.204,0x0ac1da],[1.85,-.14,0x067aae]]
+   const pos=[],colors=[],indices=[],tint=new T.Color()
+   for(let j=0;j<=26;j++){
+    const u=(j-13)/13,x=u*2.87
+    for(const [m,[z,h,c]] of lip.entries()){
+     pos.push(x,h*(1-.77*u**6)+.06*sin(x*7+m*.2),z+u*u*.24)
+     tint.set(c).toArray(colors,colors.length)
+     if(j&&m){
+      const b=pos.length/3-1,a=b-lip.length
+      indices.push(a-1,a,b,b,b-1,a-1)
+     }
+    }
+    const wash=.05+.046*cos(j*2)
+    orb(foamLine,0xd9faff,x,.041,1.461+.094*sin(2*j),.163,wash,wash)
+    const r=.084+.058*cos(j*4)
+    orb(foamLine,foam,x,.796*(1-.77*u**6)+.041*sin(3*j),-.23+u*u*.22,r*1.77,r,r)
+   }
+   const water=new T.BufferGeometry()
+   water.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+   water.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+   water.setIndex(indices);water.computeVertexNormals()
+   mesh(foamLine,water,paint)
+   for(const k of sides)for(let j=0;j<2;j++){
+    const z=.15+j*.51,h=.748-j*.326
+    bar(foamLine,gold,[0,h,z-.24],[k*.69,h-.247,z+.114],.107)
+   }
+   batch(foamLine)
+   const chain=group(lane)
+   for(let j=-5;j<=5;j++){
+    const buoy=cyl(chain,j%2?red:foam,.39*j,.25,0,.153,.153,.39,8)
+    buoy.rotation.z=PI/2
+   }
+   batch(chain)
+   draw.push(t=>{
+    lane.visible=!gate.got
+    // Reflect the wave on a missed gate, so a reverse approach still reads.
+    breaker.position.z=s.hero.z>=gate.z?2.42:-2.42
+    breaker.rotation.y=s.hero.z>=gate.z?0:PI
+    breaker.scale.y=.92+.08*sin(t*4)
+    chain.position.y=.055*sin(t*3)
+   })
+  }
+  const spray=group(parent)
+  for(let j=0;j<26;j++){
+   const a=j*2.4,r=.075+.037*sin(a)
+   orb(spray,j%3?foam:cyan,1.33*cos(a),.27+.19*sin(a*3),1.7*sin(a),r,1.42*r,r)
+  }
+  batch(spray)
+  draw.push(()=>{
+   const age=s.time-Math.max(s.waveRide.landed,s.waveRide.launch)
+   spray.visible=age<.39&&!reduced.matches
+   if(spray.visible){
+    spray.position.set(s.hero.x,.075,s.hero.z)
+    spray.scale.set(.84+age*1.85,.23+sin(age*8)*2.3,.84+age*1.89)
+   }
+  })
+ }
+ if(id===7){
+  const {perch:p,roost:n}=s
+  // A reed-and-wicker launch dock with two broad feather emblems.
+  const deck=group(base,p.x,p.y,p.z)
+  cyl(deck,wood,0,.12,0,1.997,1.804,.29,20)
+  cyl(deck,blue,0,.253,0,1.846,1.94,.092,20)
+  hoop(deck,gold,0,.309,0,1.79,.073)
+  for(const k of sides){
+   for(let j=0;j<5;j++){
+    const r=orb(deck,j%2?foam:0xbceaff,k*(.29+j*.234),.318,.48-.19*j,.153,.052,.43+.058*j)
+    r.rotation.y=-k*.62
+   }
+   bar(deck,foam,[0,.359,.22],[k*1.421,.359,-.34],.049)
+  }
+  for(let j=0;j<9;j++){
+   const a=turn*j/9
+   cyl(deck,0xffc981,1.897*cos(a),.24,1.897*sin(a),.11,.123,.37,7)
+  }
+  // A real windsock indicates the rightward crossing. A brass pivot
+  // at the far edge of the launch dock keeps the flight lane unobstructed.
+  const pole=group(base,p.x-2.54,p.y,p.z-.86)
+  cyl(pole,wood,0,1.46,0,.064,.111,3.14,9)
+  for(let j=0;j<6;j++)cyl(pole,j%2?gold:ink,0,.13+.386*j,0,.117,.118,.127,9)
+  orb(pole,gold,0,3.128,0,.147,.162,.147)
+  const vane=group(parent,p.x-2.54,p.y+2.91,p.z-.86)
+  for(const k of sides)bar(vane,ink,[0,0,0],[.655,k*.372,0],.033)
+  ring(vane,gold,.655,0,0,.39,.042).rotation.y=PI/2
+  for(let j=0;j<5;j++){
+   const a=.4-.048*j
+   const cloth=cyl(vane,j%2?foam:0xfe5c2f,.82+.316*j,-.013*j*j,0,a-.048,a,.335,14)
+   cloth.rotation.z=-PI/2-.08*j
+  }
+  batch(vane)
+  draw.push(t=>{vane.rotation.set(0,.147+.211*sin(3*t),.068*cos(t*5))})
+  const signal=group(parent,p.x,p.y,p.z)
+  for(const k of sides){
+   const wing=group(signal,.21*k,0,0)
+   for(let j=0;j<5;j++){
+    const feather=orb(wing,j%2?0xffe1a3:foam,k*j*.234,.17*j,0,.159,.421,.077)
+    feather.rotation.z=-k*(.41+.115*j)
+   }
+  }
+  batch(signal)
+  draw.push(t=>{
+   signal.visible=!s.glide.active&&!s.glide.landed
+   signal.position.y=p.y+1.68+.169*cos(t*3)
+  })
+  // The arc is angled from the takeoff pad to the far island. Feather
+  // pairs fade behind the pilot rather than passing through the camera.
+  for(let j=1;j<=6;j++){
+   const u=j/7,mark=group(parent,p.x+(n.x-p.x)*u,.8+3.48*sin(PI*u),p.z+(n.z-p.z)*u)
+   mark.rotation.y=-.655
+   for(const k of sides){
+    bar(mark,j%2?cyan:foam,[0,0,-.25],[k*.47,0,.24],.114)
+   }
+   batch(mark)
+   draw.push(t=>{
+    mark.visible=!s.glide.landed&&s.glide.time<u
+    mark.scale.setScalar(s.taken?.89+.18*sin(3*t-j):.64)
+   })
+  }
+  for(const side of sides)for(let i=0;i<6;i++){
+   const x=side*(2.8+i*.93),z=-7.84+1.25*sin(i*4+side)
+   const reeds=group(base,x,-1.49,z)
+   for(let j=0;j<7;j++){
+    const a=j*2.4,h=.93+.52*cos(a+i)
+    const stem=group(reeds,.57*sin(a),0,.69*cos(a))
+    stem.rotation.set(.26*sin(a),a,.23*cos(a))
+    cyl(stem,0x679735,0,h*.5,0,.042,.046,h,6)
+    orb(stem,j%2?0x9b5623:0xbd6c29,0,h,0,.086,.299,.086)
+    orb(stem,0x87cc4b,-.15,h*.38,0,.104,.45,.061).rotation.z=.41
+    orb(stem,0xb4cf43,.17,h*.36,0,.086,.46,.066).rotation.z=-.49
+   }
+  }
+  for(const r of s.rafts){
+   const deck=group(parent,r.x,r.y,r.z)
+   for(const k of sides){
+    cyl(deck,0xf67623,k*1.43,-.32,0,.271,.271,.884,12).rotation.x=PI/2
+    cyl(deck,foam,k*1.43,-.32,.081,.282,.282,.139,12).rotation.x=PI/2
+    cyl(deck,wood,k*1.744,.19,0,.084,.096,.61,8)
+    cyl(deck,gold,k*1.744,.496,0,.133,.133,.109,8)
+   }
+   for(let j=-1;j<=1;j++)box(deck,j%2?0xe19645:0xffc36a,0,-.076,j*.264,3.67,.152,.242)
+   for(const k of sides){
+    box(deck,wood,k*1.54,.008,0,.064,.049,.759)
+    bar(deck,foam,[0,.029,-.194],[.421*k,.029,.134],.054)
+   }
+   batch(deck)
+   draw.push(()=>{
+    deck.position.y=r.y
+    deck.visible=r.y>-1.52
+   })
+  }
+ }
+ batch(base)
+ return t=>{for(const update of draw)update(reduced.matches?0:t)}
+}
+
+// The HUD and scene both read the same fixed-step mechanism state.
+export function reactorQuest(s,{mark,emit,hurt,planar}){
+ const {hero:p,gems,threats}=s
+ const near=(g,r,h)=>planar(p,g)<r&&Math.abs(p.y-g.y)<h
+ if(s.level.quest==='hoist'){
+  s.baskets=[{x:-4,y:3.8,z:-8},{x:4.6,y:2.1,z:-19}]
+  s.cargo=null
+  s.focus=()=>s.cargo?.approach
+  return dt=>{
+   const c=s.cargo
+   if(c){
+    // Damped cable with a hard extension limit. Test the dangling box,
+    // not the rotor centre, so changing direction swings it past the bin.
+    const b=c.basket
+    for(const axis of ['x','z']){
+     const key='v'+axis
+     c[key]+=dt*(48*(p[axis]-c[axis])-7.8*c[key])
+     c[axis]+=dt*c[key]
+    }
+    const lag=planar(p,c)
+    if(lag>1.35){
+     c.x=p.x+(c.x-p.x)*1.35/lag
+     c.z=p.z+(c.z-p.z)*1.35/lag
+    }
+    c.y=p.y+.24-Math.sqrt(1.75**2-Math.min(1.35,lag)**2)
+    const aligned=planar(c,b)<1.47&&planar(p,b)<1.75
+    // Crossing the rim from above is required. A failed approach simply
+    // resets the catch, without losing the parcel or its source.
+    if(planar(p,b)>2.35)c.above=false
+    if(aligned&&p.y>=b.y+.7)c.above=true
+    c.approach.y=b.y+(c.above?0:1.4)
+    s.verb='投递'
+    s.cue='带礼物飞向同色花篮'
+    s.urgent=aligned?(c.above?'松开方向，降低让礼物入筐':'先升高到篮口上方'):''
+    if(aligned&&c.above&&c.y<b.y-1.16&&p.speed<.38){
+     // The receiver catches the box before the rotor can sink into it.
+     p.y=Math.max(p.y,b.y);p.vy=Math.max(p.vy,0)
+     b.at=s.time
+     s.cargo=null
+     s.cue=s.urgent=''
+     s.verb=undefined
+     mark(c.i)
+     s.checkpoint={x:b.x,y:b.y,z:b.z}
+    }
+    return
+   }
+   for(const [i,g] of gems.entries()){
+    if(g.got)continue
+    if(near(g,1.94,1.25)&&p.speed<.27&&Math.abs(p.vy)<1.7){
+     g.charge=Math.min(1,g.charge+dt/1.35)
+     if(g.charge===1){
+      const basket=s.baskets[i]
+      s.cargo={i,basket,approach:{...basket,y:basket.y+1.4},x:p.x,y:p.y-1.51,z:p.z,vx:0,vz:0}
+      g.lifted=true
+      emit('air',p,'吊稳了！送到'+(i?'紫':'红')+'色花篮')
+     }
+    }else if(g.charge){
+     if(g.charge>.12){
+      s.gold=false
+      emit('miss',p,'吊绳松了，回到环中悬停')
+     }
+     g.charge=0
+    }
+   }
+  }
+ }
+ if(s.level.quest==='echo'){
+  const boss=threats[2]
+  let nextWave=0,missed=false
+  s.shield=2
+  s.closed=true
+  s.canHit=(m,i)=>i!==2||!s.shield||s.shield===1&&m.hp>3
+  return dt=>{
+   s.closed=boss.hp>0&&!s.canHit(boss,2)
+   s.cue=s.urgent=''
+   s.verb=undefined
+   if(!boss.hp){s.wave=null;return}
+   if(!s.closed){
+    s.wave=null
+    if(planar(p,boss)<9){
+     s.cue='护盾裂开了！靠近按住声波'
+     s.verb='声波'
+    }
+    return
+   }
+   if(!s.wave&&s.time>=nextWave&&planar(p,boss)<9){
+    s.wave={x:boss.x,z:boss.z,warning:.92,r:0}
+    emit('rumble',boss,'红环来了，跳起来破盾！')
+   }
+   const w=s.wave
+   if(!w)return
+   s.urgent=w.warning>.25?'首领蓄力，准备起跳':'跳过红环，击碎护盾'
+   s.verb='跳跃'
+   if(w.warning>0){w.warning=Math.max(0,w.warning-dt);return}
+   w.r+=dt*(s.shield===1?8.1:6.8)
+   if(!w.passed&&planar(p,w)<=w.r+.28){
+    w.passed=true
+    if(p.y<.64||p.ground||!p.jumps){
+     missed=true;s.gold=false
+     hurt(false)
+    }else{
+     s.shield--;s.closed=false;s.cracked=s.time
+     s.gold=!missed
+     emit('air',p,'护盾过载！靠近按住声波')
+    }
+   }
+   if(w.passed){s.urgent='';s.verb=undefined}
+   if(w.r>10){s.wave=null;nextWave=s.time+.42}
+  }
+ }
+ if(s.level.quest==='circuit'){
+  s.coils=[{x:-2.6,y:3.4,z:-6.1},{x:2.45,y:3.25,z:-11.75}]
+  s.focus=()=>s.coil||gems[s.taken]
+  return (dt,input)=>{
+   if(s.coil){
+    s.cue='跳进亮起的磁环，给下一台充电'
+    s.verb='穿环'
+    if(!p.ground&&near(s.coil,1.68,1.46)){
+     s.coil.at=s.time
+     s.coil=null
+     p.vy=Math.max(p.vy,4.4)
+     p.jumps=1
+     s.cue=''
+     s.verb=undefined
+     emit('air',p,'接力成功！落到下一座转盘')
+    }
+    return
+   }
+   const i=s.taken,g=gems[i]
+   if(!g||!input.tapB||!p.ground||!near(g,1.88,.36))return
+   g.turn=(g.turn+1)%4
+   if(g.turn===0){
+    mark(i)
+    if(s.coils[i]){
+     s.coil=s.coils[i]
+     s.coil.started=s.time
+     // The last quarter turn kicks the magnetic launcher. Missed coils
+     // stay live for another jump from either side.
+     p.ground=false;p.jumps=1;p.vy=11.7;p.action=1
+    }
+   }else emit('turn',g,'再转 '+(4-g.turn)+' 次，箭头对准前方')
+  }
+ }
+ // The ship leaves each orbit along a tangent. Switching flight plane at
+ // the solar sail is required before the next gravity well can capture it.
+ let angle=0,departure=0
+ s.sails=[{x:.35,y:1.35,z:-9.7},{x:-2.2,y:5.05,z:-20.25}]
+ s.focus=()=>s.sail
+ s.advanceOrbit=(dt,input)=>{
+  const g=s.orbit
+  s.orbitTime+=dt
+  const remaining=.64-s.orbitTime
+  angle+=remaining>0?(departure-angle)*dt/(remaining+dt):departure-angle
+  const position=angle+.15*Math.sin(Math.max(0,-remaining)*2)
+  p.x=g.x+Math.cos(position)*2.45;p.z=g.z+Math.sin(position)*2.45
+  p.y=g.y;p.yaw=Math.PI-position;p.vy=0;p.speed=.95
+  if(s.orbitTime>2)s.gold=false
+  if(input.tap&&s.orbitTime>=.64){
+   s.sail=s.sails[s.taken]
+   s.blockExit=true
+   mark(s.taken)
+   s.orbit=null
+   const dest=s.sail,d=planar(p,dest)
+   p.action=1
+   return {x:17*(dest.x-p.x)/d,z:17*(dest.z-p.z)/d}
+  }
+ }
+ return ()=>{
+  if(s.sail){
+   s.verb='变轨'
+   s.cue=s.taken===1?'降低飞船，钻进低处的星帆':'升高飞船，钻进高处的星帆'
+   if(near(s.sail,1.84,1.3)){
+    s.sail.at=s.time
+    s.sail=null
+    s.blockExit=false
+    s.cue=s.verb=''
+    emit('air',p,s.ready?'星门已开启，回家！':'变轨成功，接近冰星')
+   }
+   return
+  }
+  const g=gems[s.taken]
+  if(g&&!s.orbit&&near(g,2.7,1.55)){
+   s.orbit=g
+   s.orbitTime=0
+   angle=Math.atan2(p.z-g.z,p.x-g.x)
+   const dest=s.sails[s.taken]
+   departure=Math.atan2(dest.z-g.z,dest.x-g.x)-Math.acos(2.45/planar(g,dest))
+   while(departure<angle)departure+=Math.PI*2
+   emit('gravity',p,'已入轨，等引力蓄满')
+  }
+ }
+}
+export function reactorScene(parent,id,s){
+ const {hero:p}=s
+ const {PI:pi,cos,sin}=Math,tau=2*pi,sides=[-1,1]
+ const navy=0x102856,cyan=0x32ebff,amber=0xffb823,cream=0xfff5da,jade=0x43ffab
+ const updates=[]
+ const flat=(g,c,x,y,z,r,w)=>ring(g,c,x,y,z,r,w).rotateX(pi/2)
+ const phase=(at,duration)=>at===undefined?0:reduced.matches?1:Math.min(1,(s.time-at)/duration)
+ // The two parade floats have petal carousels and a stationary receiver.
+ if(id===5){
+  for(const [i,b] of s.baskets.entries()){
+   const root=group(parent,b.x,b.y-1.51,b.z)
+   const tone=i?0x8c34cf:0xe82341,edge=i?0xe89aff:0xff91ae
+   const stem=group(root),height=b.y+1.34
+   cyl(stem,navy,0,-height+.28,0,1.35,1.65,.56,20)
+   cyl(stem,tone,0,-height+.49,0,1.45,1.54,.36,20)
+   cyl(stem,cream,0,-height/2,0,.48,.68,height,16)
+   for(let j=0;j<8;j++)flat(stem,j%2?tone:amber,0,-.8-j*(height-1.4)/7,0,.48+j*.03,.075)
+   cyl(stem,tone,0,-.52,0,1.64,1.08,.93,24)
+   cyl(stem,cream,0,-.06,0,1.53,1.52,.1,24)
+   cyl(stem,navy,0,-.007,0,1.23,1.23,.085,24)
+   flat(stem,amber,0,.04,0,.77,.06)
+   flat(stem,amber,0,-.86,0,1.2,.077)
+   flat(stem,tone,0,.046,0,1.59,.147)
+   for(let j=0;j<24;j++){
+    const a=tau*j/24
+    orb(stem,j%2?cream:amber,1.63*cos(a),.13,1.63*sin(a),.079,.079,.079)
+   }
+   batch(stem)
+   const petals=group(root)
+   for(let j=0;j<12;j++){
+    const blade=group(petals)
+    blade.rotation.y=j*tau/12
+    orb(blade,j%2?tone:edge,0,-.49,1.7,.52,.16,.84).rotation.x=-.32
+    orb(blade,amber,0,-.26,2.24,.1,.08,.15)
+   }
+   batch(petals)
+   const arrow=group(root)
+   for(const k of sides){
+    const a=group(arrow,k*1.68,1,0)
+    for(const h of [0,.45]){
+     for(const dir of sides)box(a,amber,.192*dir,h,0,.53,.18,.18).rotation.z=.65*dir
+    }
+   }
+   batch(arrow)
+   const gift=group(parent)
+   slab(gift,tone,0,.32,0,.92,.69,.92,.096)
+   slab(gift,edge,0,.38,0,1,.22,1,.099)
+   for(const side of sides){
+    const band=group(gift)
+    band.rotation.y=side<0?pi/2:0
+    box(band,amber,0,.02,0,.18,.87,1.12)
+    const loop=ring(gift,amber,side*.206,.55,0,.19,.065)
+    loop.scale.set(1.22,.67,1)
+    loop.rotation.z=side*.57
+   }
+   orb(gift,cream,0,.49,0,.097,.097,.097)
+   batch(gift)
+   const cord=cyl(parent,navy,0,0,0,.044,.044,1,8),rope=new T.Vector3()
+   const lit=flat(root,new T.MeshBasicMaterial({color:cyan}),0,.16,0,1.44,.083)
+   updates.push(t=>{
+    const c=s.cargo,carried=c?.i===i
+    const open=phase(b.at,.45),drop=b.at!==undefined
+    petals.rotation.y=t*.44
+    petals.scale.setScalar(1+.21*open)
+    arrow.visible=carried
+    const up=carried&&!c.above&&planar(p,b)<1.7
+    arrow.position.y=sin(t*4)*.12+(up?2.45:0)
+    arrow.rotation.z=up?pi:0
+    lit.visible=drop||carried
+    lit.material.color.set(drop?jade:cyan)
+    gift.visible=drop||carried
+    cord.visible=carried
+    if(carried){
+     gift.position.set(c.x,c.y,c.z)
+     rope.set(p.x-c.x,p.y+.24-c.y,p.z-c.z)
+     cord.position.copy(gift.position).addScaledVector(rope,.5)
+     cord.scale.y=rope.length()
+     cord.quaternion.setFromUnitVectors(upVector,rope.normalize())
+     gift.quaternion.copy(cord.quaternion)
+    }else if(drop){
+     gift.quaternion.identity()
+     gift.position.set(b.x,b.y-1.11+sin(pi*open)*.83,b.z)
+    }
+   })
+  }
+ }
+ // The two banks of speakers react to the shield’s charging pulse.
+ if(id===6){
+  const boss=s.threats[2]
+  const arena=group(parent)
+  for(const side of sides){
+   for(let j=0;j<7;j++){
+    const z=4-j*4.1,x=side*6.26
+    box(arena,navy,x,.04,z,.64,.06,3.86)
+    box(arena,0x1587ca,x,.076,z,.23,.036,3.64)
+    for(const k of sides)box(arena,cream,x+.131*k,.1,z,.39,.048,.12).rotation.y=-k*.71
+   }
+  }
+  batch(arena)
+  for(const [i,m] of s.threats.entries()){
+   const set=group(parent)
+   const iron=group(set),cones=group(set),signal=group(set)
+   for(const side of sides){
+    const boxX=i===2?2.2:1.38
+    const unit=group(iron,side*boxX,1,0)
+    slab(unit,navy,0,.87,0,1,1.72,.71,.15)
+    box(unit,0x2a4e7c,0,.016,.401,.92,1.46,.055)
+    ring(unit,amber,0,-.23,.441,.393,.054)
+    ring(unit,cream,0,.449,.441,.188,.046)
+    orb(unit,0x16ccf2,0,.449,.445,.15,.15,.07)
+    const cone=group(cones,side*boxX,.77,.445)
+    cyl(cone,navy,0,0,0,.2,.36,.16,18).rotation.x=pi/2
+    orb(cone,0x70f6ff,0,0,.075,.172,.172,.103)
+    for(let k=-2;k<=2;k++){
+     box(unit,0x84aed2,k*.163,-.715,.449,.089,.049,.032)
+     box(signal,k%2?amber:0xff395a,side*boxX+k*.18,1.87,0,.124,.37-.079*Math.abs(k),.18)
+    }
+   }
+   batch(iron);batch(cones);batch(signal)
+   if(i<2)set.scale.setScalar(.64)
+   updates.push(t=>{
+    set.visible=m.hp>0
+    if(!set.visible)return
+    set.position.set(m.x,m.y+.15,m.z)
+    const beat=i===2&&s.wave?1+2*(1-s.wave.warning):.66+.34*cos(t*5)
+    signal.position.y=1.87*(1-beat)
+    signal.scale.y=beat
+    cones.position.z=.06*sin(t*7)+(i===2&&s.wave?.warning ? .097 : 0)
+    iron.rotation.z=m.hit*.3
+   })
+  }
+  const guard=group(parent),rim=group(guard),shell=group(guard)
+  const glow=new T.MeshBasicMaterial({color:0x5fecff,transparent:true,opacity:.17,depthWrite:false})
+  const dome=mesh(guard,new T.IcosahedronGeometry(1.99,1),glow)
+  dome.scale.y=.83
+  for(let j=0;j<14;j++){
+   const a=tau*j/14
+   const cell=group(shell)
+   cell.rotation.y=a
+   for(const side of sides){
+    box(cell,side>0?cyan:0xeffeff,.2*side,.69,1.89,.484,.102,.139).rotation.z=-.46*side
+   }
+   box(cell,0x1fc9f3,0,-.42,1.98,.71,.164,.144)
+  }
+  batch(shell)
+  flat(rim,navy,0,-1.08,0,1.83,.136)
+  flat(rim,amber,0,-.955,0,1.83,.081)
+  batch(rim)
+  updates.push(t=>{
+   const crack=phase(s.cracked,.38)
+   guard.position.set(boss.x,boss.y+1.36,boss.z)
+   guard.visible=boss.hp>0&&(s.closed||!!s.cracked&&crack<1)
+   const flash=!!s.wave&&s.wave.warning>0
+   glow.color.set(flash?0xff364c:cyan)
+   shell.rotation.y=t*.91
+   shell.scale.setScalar(s.closed?1:1+crack*.63)
+   rim.visible=s.closed
+   dome.visible=s.closed
+  })
+ }
+// Split copper windings rise on the live pad, then a bright slug follows
+ // the conductor to the next rotor without introducing another control.
+ if(id===8){
+  for(const [i,c] of s.coils.entries()){
+   const base=group(parent,c.x,c.y+1,c.z)
+   base.rotation.y=-.53
+   const fixed=group(base)
+   for(const k of sides){
+    const post=group(fixed,k*2.32,0,0)
+    cyl(post,navy,0,-2.16,0,.21,.29,3.9,12)
+    for(let j=0;j<5;j++){
+     cyl(post,j%2?0x5271a2:0x2a3c66,0,-.62-.34*j,0,.34,.36,.29,12)
+    }
+    box(post,0xff9048,0,-1.29,.346,.099,1.55,.074)
+    slab(post,navy,0,.43,0,.96,.86,1.06,.125)
+    ring(post,cream,0,0,.595,.288,.061)
+    cyl(post,0x149fbb,0,0,.625,.196,.196,.07,14).rotation.x=pi/2
+   }
+   ring(fixed,navy,0,0,0,2.06,.23)
+   ring(fixed,0xbb6b3a,0,0,.09,2.19,.082)
+   ring(fixed,0xd2905e,0,0,.165,1.91,.058)
+   const rotor=group(base)
+   for(let j=0;j<12;j++){
+    const pole=group(rotor)
+    pole.rotation.z=j*tau/12
+    for(let n=-1;n<=1;n++){
+     const winding=group(pole)
+     winding.rotation.z=n*.119
+     box(winding,0xe37c26,2.07,0,0,.57,.174,.58)
+     box(winding,n===0?0xf3d297:0xfcb353,2.07,0,.313,.49,.129,.074)
+    }
+    for(const k of sides)box(pole,0x1a3d71,2.07,k*.439,0,.59,.086,.66)
+   }
+   batch(rotor);batch(fixed)
+   const light=new T.MeshBasicMaterial({color:0x5482a1})
+   const winding=ring(base,light,0,0,.178,1.736,.09)
+   const current=group(base)
+   for(const k of sides){
+    for(let j=0;j<3;j++){
+     const n=group(current)
+     n.rotation.z=j*.3*k
+     box(n,cream,0,1.55,.28,.3,.13,.1)
+     box(n,cream,0,-1.55,.28,.3,.13,.1)
+    }
+   }
+   batch(current)
+   const charge=group(parent)
+   orb(charge,cream,0,0,0,.39,.39,.39)
+   for(let k=0;k<3;k++)ring(charge,amber,0,0,0,.54,.052).rotation.y=k*pi/3
+   batch(charge)
+   const next=s.gems[i+1]
+   updates.push(t=>{
+    const active=s.coil===c,done=c.at!==undefined
+    const f=phase(c.at,.64)
+    const fired=s.gems[i].got
+    base.visible=!done||f<1
+    current.visible=active
+    winding.scale.setScalar(active?1+.026*sin(6*t):1)
+    light.color.set(active?cyan:done?jade:0x507d99)
+    const powered=c.started&&!reduced.matches?(c.at??s.time)-c.started:0
+    rotor.rotation.z=t*.084+powered*1.2
+    base.scale.setScalar(done?1-f*.97:fired?1:.77)
+    charge.visible=done&&f<1
+    charge.position.set(c.x+(next.x-c.x)*f,c.y+1+(next.y-c.y-.6)*f+1.2*sin(pi*f),c.z+(next.z-c.z)*f)
+    charge.rotation.set(2*t,t*4,0)
+   })
+  }
+ }
+ // Folded reflective panels unfurl into two six-metre sails. Matte blue
+ // photovoltaic stripes keep their silhouette readable against both planets.
+ if(id===9){
+  for(const [i,a] of s.sails.entries()){
+   const frame=group(parent,a.x,a.y+1,a.z),axle=group(frame)
+   const bronze=0xd57a26
+   ring(axle,navy,0,0,0,2.06,.176)
+   for(const k of sides){
+    ring(axle,amber,0,0,.132*k,2.07,.082)
+    cyl(axle,bronze,2.14*k,0,0,.35,.35,.74,12).rotation.x=pi/2
+    orb(axle,cream,2.14*k,0,.31,.26,.26,.12)
+    for(let j=0;j<5;j++){
+     const led=group(axle)
+     led.rotation.z=(j-2)*.31
+     box(led,cream,0,2.066*k,.201,.32,.083,.069)
+    }
+   }
+   batch(axle)
+   const opening=ring(frame,new T.MeshBasicMaterial({color:cyan}),0,0,.049,1.84,.076)
+   const indicator=group(frame)
+   for(const side of sides)for(let j=0;j<2;j++){
+    const arrow=group(indicator,side*2.14,0,.61)
+    for(const k of sides)box(arrow,cream,k*.175,(j-.5)*.37,0,.44,.108,.07).rotation.z=k*.56
+   }
+   batch(indicator)
+   const wings=[]
+   for(const side of sides){
+    const hinge=group(frame,2.14*side,0,0)
+    const root=group(hinge)
+    root.scale.x=side
+    bar(root,cream,[0,0,0],[4.28,0,0],.063)
+    for(const k of sides){
+     // A double triangle on each side, creased along its longest spar.
+     const points=[0,0,0,2.11,2.84*k,0,2.04,0,.34,4.18,0,0,2.04,0,.34,2.11,2.84*k,0]
+     const tri=new T.BufferGeometry()
+     tri.setAttribute('position',new T.Float32BufferAttribute(points,3))
+     if(k>0)tri.setIndex([0,2,1,3,5,4])
+     tri.computeVertexNormals()
+     mesh(root,tri,i?0x248bbf:0xe0912e)
+     for(const [begin,end,r] of [
+      [[0,0,0],[2.11,2.84*k,0],.046],
+      [[2.11,2.84*k,0],[4.18,0,0],.046],
+      [[2.11,2.84*k,0],[2.04,0,.34],.033]
+     ])bar(root,amber,begin,end,r)
+     for(let n=1;n<=6;n++){
+      const f=n/7,y=2.84*k*f
+      bar(root,0x23538f,[2.11*f,y,.05],[2.04+.07*f,y,.34*(1-f)+.05],.061)
+      bar(root,cream,[2.04+.07*f,y,.34*(1-f)+.05],[4.18-2.07*f,y,.05],.024)
+     }
+     orb(root,cream,2.11,2.84*k,0,.14,.14,.14)
+    }
+    batch(root)
+    wings.push(hinge)
+   }
+   updates.push(t=>{
+    const f=phase(a.at,.53),active=s.sail===a
+    // A charged sail peels away above the ship instead of filling the
+    // camera when turning back for the hidden seal beside the first sail.
+    const rise=phase(a.at,1.34)
+    frame.visible=rise<1&&(i===0||s.taken>=1)
+    frame.position.y=a.y+1+rise*rise*14
+    frame.position.z=a.z-rise*2.1
+    frame.rotation.z=.043*sin(t*1.5)
+    opening.material.color.set(active?cyan:a.at?jade:0x5478ae)
+    indicator.visible=active&&Math.abs(p.y-a.y)>1.1
+    indicator.rotation.z=p.y<a.y?pi:0
+    for(const [k,g] of wings.entries()){
+     g.scale.set(.39+.61*f,.44+.56*f,1)
+     g.rotation.x=sides[k]*(.42-.39*f)
+    }
+   })
+  }
+ }
+ return t=>{
+  for(const update of updates)update(reduced.matches?0:t)
+ }
+}
+
+
+
+
 
 // Local rules for each diorama. All timing is simulation time, including
 // records and the boss telegraph. A failed gold challenge never locks the exit.
@@ -387,13 +1835,11 @@ export function prepareQuest(s,{mark,emit,hurt,planar}){
  s.carry=false
  s.orbit=null
  s.wave=null
- let raceStart=null,nextWave=0,angle=0,departure=0
  for(const [i,g] of gems.entries()){
   g.homeX=g.x
   g.charge=0
   if(quest==='circuit')g.turn=[3,1,2][i]
  }
- const near=(g,r,h)=>planar(p,g)<r&&Math.abs(p.y-g.y)<h
  const current=()=>gems[s.taken]
  function closest(items){
   let best=gate,min=Infinity
@@ -404,161 +1850,18 @@ export function prepareQuest(s,{mark,emit,hurt,planar}){
   return best
  }
  s.target=()=>{
+  const target=s.focus?.()
+  if(target)return target
   if(s.ready)return gate
   if(quest==='echo')return closest(threats.filter(m=>m.hp))
   if(quest==='rescue'&&!s.carry)return closest(bubbles)
   if(['lantern','slalom','orbit'].includes(quest))return current()
   return closest(gems.filter(g=>!g.got))
  }
- function bloom(dt,input,prev){
-  if(prev.landed){
-   const g=s.target()
-   if(near(g,1.85,.36))mark(gems.indexOf(g))
-  }
-  if(s.jumps>6)s.gold=false
- }
- function kite(dt,input,prev){
-  if(s.taken&&prev.landed)s.gold=false
-  for(const [i,g] of gems.entries()){
-   if(g.got)continue
-   g.x=g.homeX+Math.sin(s.time*1.25+i*2)*1.05
-   if(!p.ground&&input.a&&p.y>.75&&near(g,1.84,1.85)){
-    mark(i)
-    p.vy=6.2;p.action=1;p.jumps=1
-   }
-  }
- }
- function rescue(){
-  if(s.oxygen<.7)s.gold=false
-  if(s.ready)return
-  if(!s.carry&&bubbles.some(b=>planar(p,b)<1.85)){
-   s.carry=true
-   emit('bubble',p,'带上气泡，去救小鱼龙')
-  }
-  if(!s.carry)return
-  for(const [i,g] of gems.entries())if(!g.got&&near(g,1.96,1.36)){
-   s.carry=false
-   mark(i)
-   break
-  }
- }
- function lantern(dt,input){
-  if(!input.tapB)return
-  const i=gems.findIndex(g=>!g.got&&near(g,2,1.65))
-  if(i<0)return
-  if(i===s.taken)mark(i)
-  else{
-   s.gold=false
-   emit('miss',p,'先点「'+['四层','续三层','七层'][s.taken]+'」灯，已点的灯会保留')
-  }
- }
- function slalom(dt,input,prev){
-  if(raceStart===null&&(input.x||input.z||input.a||input.tap))raceStart=s.time-dt
-  if(raceStart!==null)s.elapsed=s.time-raceStart
-  if(s.elapsed>12)s.gold=false
-  if(s.ready)return
-  const g=current()
-  const crossed=prev.z>g.z&&p.z<=g.z||prev.z<g.z&&p.z>=g.z
-  if(crossed){
-   const x=prev.x+(p.x-prev.x)*(g.z-prev.z)/(p.z-prev.z)
-   if(Math.abs(x-g.x)<=2.25)mark(s.taken)
-   else emit('miss',p,'漏门了！转回来，穿过两面旗之间')
-  }
- }
- function hoist(dt){
-  for(const [i,g] of gems.entries()){
-   if(g.got)continue
-   if(near(g,1.94,1.25)&&p.speed<.27&&Math.abs(p.vy)<1.7){
-    g.charge=Math.min(1,g.charge+dt/1.35)
-    if(g.charge===1)mark(i)
-   }else if(g.charge){
-    if(g.charge>.12){
-     s.gold=false
-     emit('miss',p,'吊绳松了，回到环中悬停')
-    }
-    g.charge=0
-   }
-  }
- }
- function echo(dt){
-  const boss=threats[2]
-  if(!boss.hp){s.wave=null;return}
-  if(!s.wave&&s.time>=nextWave&&planar(p,boss)<9){
-   s.wave={x:boss.x,z:boss.z,warning:.92,r:0}
-   emit('rumble',boss,'红环来了，跳起来躲开！')
-  }
-  const w=s.wave
-  if(!w)return
-  if(w.warning>0){w.warning=Math.max(0,w.warning-dt);return}
-  w.r+=dt*6.8
-  if(!w.passed&&planar(p,w)<=w.r+.28){
-   w.passed=true
-   if(p.y<.64)hurt(false)
-   else{
-    s.gold=true
-    emit('air',p,'跳过冲击波！')
-   }
-  }
-  if(w.r>10){s.wave=null;nextWave=s.time+.42}
- }
- function flock(dt,input){
-  for(const [i,g] of gems.entries()){
-   if(!g.got&&input.tapB&&near(g,3.2,4)){
-    mark(i)
-    g.side=s.taken===1?-1:1
-   }
-   if(!g.got)continue
-   const follow=1-Math.exp(-dt*4)
-   g.x+=(p.x+1.6*g.side-g.x)*follow
-   g.z+=(p.z+1.35-g.z)*follow
-   g.y+=(Math.max(.5,p.y)+.9-g.y)*follow
-  }
- }
- function circuit(dt,input){
-  if(!input.tapB||!p.ground)return
-  for(const [i,g] of gems.entries())if(!g.got&&near(g,1.88,.36)){
-   g.turn=(g.turn+1)%4
-   if(g.turn===0)mark(i)
-   else emit('turn',g,'再转 '+(4-g.turn)+' 次，箭头对准前方')
-  }
- }
- function orbit(){
-  if(!s.orbit&&near(current(),2.7,1.55)){
-   s.orbit=current()
-   s.orbitTime=0
-   angle=Math.atan2(p.z-s.orbit.z,p.x-s.orbit.x)
-   // Meet the tangent towards the next world at full charge. The initial
-   // approach can be from either side. Never propel through the planet.
-   const dest=gems[s.taken+1]||gate
-   const aim=Math.atan2(dest.z-s.orbit.z,dest.x-s.orbit.x)
-   departure=aim-Math.acos(2.45/planar(s.orbit,dest))
-   while(departure<angle)departure+=Math.PI*2
-   emit('gravity',p,'已入轨，等引力蓄满')
-  }
- }
- // While captured, steering is replaced by the orbital arc. Holding ascend
- // on the way in cannot accidentally fire the slingshot.
- s.advanceOrbit=(dt,input)=>{
-  const g=s.orbit
-  s.orbitTime+=dt
-  const remaining=.64-s.orbitTime
-  angle+=remaining>0?(departure-angle)*dt/(remaining+dt):departure-angle
-  const position=angle+.15*Math.sin(Math.max(0,-remaining)*2)
-  p.x=g.x+Math.cos(position)*2.45;p.z=g.z+Math.sin(position)*2.45
-  p.y=g.y;p.yaw=Math.PI-position;p.vy=0;p.speed=.95
-  if(s.orbitTime>2)s.gold=false
-  if(input.tap&&s.orbitTime>=.64){
-   mark(s.taken)
-   s.orbit=null
-   const dest=s.target(),d=planar(p,dest)
-   p.action=1
-   return {x:17*(dest.x-p.x)/d,z:17*(dest.z-p.z)/d}
-  }
- }
- const tick={bloom,kite,rescue,lantern,slalom,hoist,echo,flock,circuit,orbit}[quest]
- s.updateQuest=(dt,input,prev)=>{
-  if(!s.ready||quest==='slalom'||quest==='rescue'||quest==='flock')tick(dt,input,prev)
- }
+ const prepare=['bloom','kite','lantern'].includes(quest)?summitQuest:
+  ['rescue','slalom','flock'].includes(quest)?tidesQuest:reactorQuest
+ s.blockExit=false
+ s.updateQuest=prepare(s,{mark,emit,hurt,planar})
 }
 
 
@@ -580,6 +1883,7 @@ export function floorAt(level,x,z,ceiling=Infinity){
 }
 
 export function expedition(level,emit=()=>{}){
+ if(level.quest==='lantern')level={...level,platforms:level.platforms.slice()}
  const {mode,quest}=level, flying=['swim','plane','ship'].includes(mode)
  const water=mode==='kayak', fight=mode==='fight'
  function place([x,z,y]){return {x,z,y:y??floorAt(level,x,z)}}
@@ -674,11 +1978,11 @@ export function expedition(level,emit=()=>{}){
     p.ground=false;p.jumps=second?2:1;coyote=0
     p.action=1;emit(second?'flap':'jump',hero)
    }
-   if(['bloom','kite'].includes(quest)&&special&&boost<=0)boost=.56
+   if(quest==='bloom'&&special&&boost<=0)boost=.56
    if(fight&&special&&attack<=0){
     attack=.5;p.action=1;emit('wave',hero)
     for(const [i,m] of threats.entries()){
-     if(m.hp<=0||planar(m,p)>4.35)continue
+     if(m.hp<=0||planar(m,p)>4.35||s.canHit?.(m,i)===false)continue
      m.hp--;m.hit=.22
      if(!m.hp)mark(i)
      else emit('hit',m)
@@ -712,7 +2016,7 @@ export function expedition(level,emit=()=>{}){
    const altitude=p.y,wasAirborne=!p.ground
    p.vy=Math.max(input.a&&held>.15?-2.65:-20,p.vy-23.5*dt)
    p.y+=p.vy*dt
-   const ground=floorAt(level,p.x,p.z,altitude+.28)
+   const ground=Math.max(floorAt(level,p.x,p.z,altitude+.28),s.extraFloor?.(p.x,p.z)??-8)
    p.ground=false
    if(p.vy<=0&&p.y<=ground&&ground>-7){
     prev.landed=wasAirborne
@@ -739,7 +2043,7 @@ export function expedition(level,emit=()=>{}){
   if(!bonus.got&&near(bonus,1.5)){
    bonus.got=true;s.lives=3;emit('bonus',bonus,'珍藏印章 · '+level.seal)
   }
-  if(s.ready&&near(gate,2.12)&&
+  if(s.ready&&!s.blockExit&&near(gate,2.12)&&
     (quest!=='flock'||gems.every(g=>planar(g,p)<3.9))){
    s.done=true;emit('win',gate)
   }
@@ -3617,13 +4921,14 @@ function lakeProps(parent,id,s){
   fish.scale.setScalar(.358)
   batch(net)
   return (t,a)=>{
-   root.visible=a<1
-   net.scale.y=1-.96*a
-   net.position.y=-1.4*a
+   const line=s.lines[i],side=g.x<0?1:-1
+   net.scale.y=1-.96*a-.19*line.draw*(1-a)
+   net.position.y=-1.4*a+line.dir*.41*line.draw*(1-a)
    net.visible=a<.61
-   const side=g.x<0?1:-1
-   fish.rotation.y=(side===1?0:PI)-side*.31+side*a*1.58
-   fish.position.set(6*side*a,a*2+.129*sin(2*t+i),-a*a*9)
+   const u=a*a*(3-2*a)
+   fish.rotation.y=(side===1?0:PI)-side*(.31+.86*u)
+   fish.position.set((s.hero.x+side*2.16-g.x)*u,
+    (s.hero.y+.18-g.y)*u+.129*sin(2*t+i)+.8*sin(PI*u),(s.hero.z+1.04-g.z)*u)
    fish.rotation.x=.26*side
    swim(t*6+i)
   }
@@ -3805,7 +5110,7 @@ function cityProps(parent,id,s){
   const cord=cyl(root,ink,0,0,0,.043,.043,1,8)
   const delta=new T.Vector3(),eye=new T.Vector3()
   updates.push(t=>{
-   root.visible=!g.got
+   root.visible=!g.got&&!g.lifted
    if(g.got)return
    const q=g.charge,lift=q*q,scale=1-.68*lift
    progress(q)
@@ -4232,6 +5537,7 @@ function objects(scene,id,state){
  actors.add(bird.root)
  const props=group(actors)
  const drawProps=(id<5?lakeProps:cityProps)(props,id,state)
+ const drawQuest=([0,1,3].includes(id)?summitScene:[2,4,7].includes(id)?tidesScene:reactorScene)(props,id,state)
  const seal=group(actors,bonus.x,bonus.y+1,bonus.z)
  const jade=group(seal)
  box(jade,0xffc248,0,0,0,1.18,1.18,.21)
@@ -4300,21 +5606,21 @@ function objects(scene,id,state){
   bird.root.rotation.y=portrait?-.44+Math.sin(t*.65)*.085:p.yaw
   bird.root.scale.setScalar(p.inv>0?.94+.06*Math.cos(clock*22):1)
   bird.animate(t,p.speed,!p.ground&&!state.flying,p.action)
-  const y=floorAt(level,p.x,p.z,p.y+.29)
+  const y=Math.max(floorAt(level,p.x,p.z,p.y+.29),state.extraFloor?.(p.x,p.z)??-8)
   shadow.position.set(p.x,Math.max(y,-1.5)+.096,p.z)
   shadow.scale.set(water?1.08:1.01,water?1.8:.88,1)
   shade.opacity=.58/(1+.6*Math.max(0,p.y-y))
   shadow.visible=!assembled&&id!==9
   props.visible=!portrait
-  exit.visible=!portrait
-  if(!portrait)drawProps(t)
+  exit.visible=!portrait&&(id!==9||state.ready&&!state.blockExit)
+  if(!portrait){drawProps(t);drawQuest(t)}
   seal.visible=!bonus.got&&!portrait
   seal.rotation.y=Math.sin(t*2)*.75
   seal.position.y=bonus.y+1.25+Math.sin(t*3)*.15
   spinner.rotation.z=t*(state.ready?1:.13)
-  glow.color.set(state.ready?0x51ff9f:0x6094b0)
-  exitPlate.visible=state.ready&&!rising
-  prize.visible=state.ready&&state.gold&&!rising
+  glow.color.set(state.ready&&!state.blockExit?0x51ff9f:0x6094b0)
+  exitPlate.visible=state.ready&&!state.blockExit&&!rising
+  prize.visible=state.ready&&!state.blockExit&&state.gold&&!rising
   prize.position.y=coreShip?2.94:1.64
   prize.rotation.y=reduced.matches?0:.5*Math.sin(t*2)
   if(coreShip){
@@ -4361,26 +5667,26 @@ function objects(scene,id,state){
 // In a chase section d is arc progress, x is lane offset, y is height above
 // the centre line. Rendering, pickups, gates and checkpoints share this data.
 export const runs=[
- ['溪谷越野','沿独木飞跃溪流，落地后跳过树根'],
- ['沿湖飞车','贴着弯道变线，借坡飞过路障'],
- ['鱼龙潜流','贴上弧形水壁，越过礁石穿过光环'],
- ['姥山飞滑','滑进管道，冲上箭头坡空翻出洞'],
- ['中庙逐浪','抵抗横流，借跳台越过拦水浮标'],
- ['乐园穿楼','压低穿过连廊，绕开塔吊再拉升'],
- ['地铁疾驰','沿地下轨道变线，跳过检修栏'],
- ['水库掠影','贴水穿桥，从闸口上方跃升'],
- ['云端穿廊','在高低连廊之间换向，飞越天台'],
- ['星际冲刺','穿过陨石带，飞出最后一道星门']
+ ['溪谷越野','踏水时冲刺，沿独木飞跃溪流'],
+ ['沿湖飞车','跟住领航车的青色尾流，蓄力超车'],
+ ['鱼龙潜流','跟着鱼龙上浮下潜，避开礁石和水母'],
+ ['姥山飞滑','沿高侧壁蓄力，冲上箭头坡空翻出洞'],
+ ['中庙逐浪','迎着浪尖起飞，避开横渡的帆船'],
+ ['乐园穿楼','压低穿过连廊，避开摆动的吊箱再拉升'],
+ ['地铁疾驰','看车灯，换道躲避迎面驶来的列车'],
+ ['水库掠影','跟白鹭排成雁阵，掠过水面和泄洪闸'],
+ ['云端穿廊','在磁环里找空隙，避开旋转的线圈臂'],
+ ['星际冲刺','抵住引力偏转，绕开正在游移的陨石']
 ]
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
 export function chaseCourse(id){
- const air=[5,7,8,9].includes(id),slide=id>=2&&id<=4
+ const deep=id===2,air=deep||[5,7,8,9].includes(id),slide=id===3||id===4
  const length=[360,415,390,410,430,462,416,452,486,520][id]
  const wet=id===0?[[12,24],[47,105],[192,215],[272,329]]:[]
  const tubes=id===2?[[76,138],[252,308]]:id===3?[[42,114],[169,220],[282,339]]:[]
  const log=id===0?[[37,80,1.35],[244,300,-1.65]]:[]
  const bank=(d,x)=>{
-  if(!slide)return 0
+  if(!slide&&!deep)return 0
   const lip=tubes.reduce((m,[a,b])=>Math.max(m,smooth((d-a+18)/18)*smooth((b+18-d)/18)),0)
   const wall=.57+.43*Math.sin(d*.053+id)
   return .103*x*x*Math.max(lip,wall*(id===4?.42:.96))
@@ -4389,35 +5695,49 @@ export function chaseCourse(id){
   const a=id===6?.25:id===9?.7:1
   return a*(6*Math.sin(d*.033+id*.6)+3.3*Math.sin(d*.056-id)+3.8*Math.sin(d*.015))
  }
- const base=d=>air||id===6?0:slide?2.7*Math.cos(d*.039)+1.12*Math.cos(d*.08)
+ const base=d=>deep?1.5*Math.sin(d*.034):air||id===6?0:slide?2.7*Math.cos(d*.039)+1.12*Math.cos(d*.08)
   -(id===3?9*smooth((d-65)/54)+7*smooth((d-203)/42):0):1.2*Math.sin(d*.056)+.42*Math.sin(d*.119)
  // The three marked jumps are authored independently for each landscape.
  // [lip, lane, goal height, obstacle lane, distance to obstacle]
  const plan=[
   [[80,1.35,4.8,-2,39],[174,3,4.5,1,35],[300,-1.65,4.9,2,32]],
   [[68,-2.9,4.4,1,44],[197,3,4.5,-1,47],[332,-2,4.4,0,38]],
-  [[84,2.7,4.5,-2,42],[184,-3.1,4.8,2,41],[311,2,4.5,-2,42]],
+  [[84,2.7,8,-2,42],[184,-3.1,2.45,2,41],[311,2.8,7.96,-2,42]],
   [[110,-2.8,4.2,1,40],[210,3.2,4.4,-1,38],[335,-2.2,4.4,0,43]],
   [[74,2.2,4.4,1,44],[217,-3,4.5,0,39],[342,2.6,4.4,-1,45]],
   [[76,2.7,3,-2.5,47],[209,-3,8.6,2,49],[351,2.8,3.1,1,43]],
   [[83,-3.1,4.2,1.7,44],[193,2.4,4.3,-2,41],[333,3,4.5,1.3,46]],
-  [[87,-2.5,2.4,2,42],[213,2,7.6,-2,45],[343,-2.9,2.8,0,48]],
+  [[87,-2.5,2.4,2,42],[213,3.26,7.6,-2,45],[343,-2.9,2.8,0,48]],
   [[89,2.4,8.5,2,48],[234,-2.3,2.4,-2,53],[372,3,8.3,2,54]],
   [[96,-2,7.9,1,48],[233,3.1,2.5,-2,49],[402,-2.8,8.9,2,46]]
  ][id]
- const hoops=[],ramps=[],blocks=[],coins=[]
+ const hoops=[],ramps=[],blocks=[],coins=[],guides=[]
  for(const [i,[d,x,y,b,delta]] of plan.entries()){
   const trunk=log.some(([,end])=>end===d)
   if(!air&&!trunk)ramps.push({d,x,w:1.84})
-  const gate={d:d+(air?0:11),x,y:y+bank(d,x),i}
+  const gate={d:d+(air?0:11),x,y:air?y:y+bank(d,x),i}
   hoops.push(gate)
-  if(!air){
+  if(id===1||id===7)guides.push({d:d-10,x,y:air?y:0,i})
+  if(id===4){
+   blocks.push({d:d+11,x,w:2.32,h:1.12,kind:'buoy'})
+   blocks.push({d:d+delta,x:b,w:1.45,h:5.2,kind:'sail'})
+  }else if(id===6){
+   // d is the nose encounter, not the position of a stationary car.
+   blocks.push({d:d-32,x:x<0?3.32:-3.32,w:2.06,h:5.4,kind:'train'})
+   blocks.push({d:d+delta,x:b,w:1.83,h:1.18,kind:'bar'})
+  }else if(!air){
    if(!trunk)blocks.push({d:d+10,x,w:2.15,h:1.32,kind:'bar'})
    blocks.push({d:d+delta,x:b,w:1.85,h:1.18,kind:'bar'})
    if(id!==0)blocks.push({d:d-31,x:x<0?2.5:-2.5,w:1.95,h:1.25,kind:'bar'})
   }else{
-   blocks.push({d:d-12,x:0,w:9,h:y<5?6.2:5.35,kind:y<5?'over':'under'})
-   blocks.push({d:d+delta,x:b,w:2.1,h:14,kind:id===9?'rock':'crane'})
+   if(id===9){
+    blocks.push({d:d-16,x:0,y:y<5?8:3.5,w:2.35,kind:'meteor'})
+    blocks.push({d:d+delta,x:b,y:5.9,w:2.93,kind:'meteor'})
+   }else{
+    blocks.push({d:d-12,x:0,w:9,h:y<5?6.2:5.35,kind:y<5?'over':'under'})
+    const kind=deep?'jelly':id===7?'jet':id===8?'rotor':'crane'
+    blocks.push({d:d+delta,x:kind==='rotor'?0:b,w:2.1,h:14,kind})
+   }
   }
   for(let n=0;n<6;n++){
    const u=d-46+n*7
@@ -4425,9 +5745,35 @@ export function chaseCourse(id){
    coins.push({d:u,x:line,y:air?y:bank(u,line)+(trunk?.91*smooth((u-d+42)/9):0)+1.02})
   }
  }
- if(!air)blocks.push({d:length-19,x:0,w:1.83,h:1.26,kind:'bar'})
- const speed=air?18.8:slide?16.5:16
- return {id,length,wet,tubes,log,cx,base,bank,air,slide,speed,ramps,hoops,blocks,coins}
+ if(!air&&id!==4)blocks.push({d:length-19,x:0,w:1.83,h:1.26,kind:'bar'})
+ const speed=deep?15.65:air?18.8:slide?16.5:16
+ return {id,length,wet,guides,deep,tubes,log,cx,base,bank,air,slide,speed,ramps,hoops,blocks,coins}
+}
+
+// The route animators and contact tests use the same coordinates. A player
+// can see a crossing several seconds in advance, including after a rewind.
+export function guideSlot(g,s){
+ const f=smooth((s.d-g.d+63)/33)
+ return {x:g.x*(.5+.5*f),y:g.y?4.5+(g.y-4.5)*f:0}
+}
+export function driftPose(o,time){
+ const a=time+o.d*.21
+ if(o.kind==='rotor')return {x:0,y:6,angle:a*.94}
+ if(o.kind==='crane')return {x:o.x-Math.sign(o.x)*(5.22+1.74*Math.sin(a)),y:6.2+2*Math.cos(a*.79)}
+ if(o.kind==='sail')return {x:4.16*Math.sin(a*.68),y:0,dir:Math.cos(a*.68)}
+ if(o.kind==='meteor')return {x:o.x+2.75*Math.sin(a*.83),y:o.y+1.2*Math.cos(a)}
+ if(o.kind==='jelly')return {x:o.x+1.52*Math.cos(a),y:4.8+2.5*Math.sin(a*1.32)}
+ if(o.kind==='jet')return {x:o.x,y:5.72+3.37*Math.sin(a*1.55)}
+ return {x:o.x,y:0}
+}
+export function chaseContact(o,s){
+ const {x,y,angle}=driftPose(o,s.time),dx=s.x-x,dy=s.y-y
+ if(o.kind==='crane')return Math.abs(s.x-o.x)<o.w+.53||Math.abs(dx)<2&&Math.abs(dy)<1.83
+ if(o.kind==='rotor')return Math.hypot(dx,dy)<1.66||Math.abs(dx*Math.sin(angle)-dy*Math.cos(angle))<1.02
+ if(o.kind==='meteor'||o.kind==='jelly')return Math.hypot(dx,dy)<o.w+.52
+ if(o.kind==='jet')return Math.abs(dx)<1.9&&dy<.62
+ const floor=s.c.air?0:s.c.bank(o.d,s.x)
+ return Math.abs(dx)<o.w+.53&&(o.kind==='over'?s.y>o.h-.9:s.y<floor+o.h+.14)
 }
 
 export function chaseFloor(c,d,x){
@@ -4443,11 +5789,14 @@ export function chase(id,emit=()=>{}){
  const c=chaseCourse(id),air=c.air,limit=(x,a,b)=>Math.min(b,Math.max(a,x))
  const s={c,d:0,x:0,y:air?4.4:0,vx:0,vy:0,time:0,speed:0,ready:1.25,
   lives:3,inv:0,boost:0,cool:0,goals:0,stars:0,hits:0,combo:0,peak:0,flips:0,
-  flight:0,trick:0,impact:0,splash:0,done:false,rewinds:0,ground:!air,wet:false}
+  shield:0,draft:0,links:0,wall:0,flight:0,trick:0,impact:0,splash:0,done:false,rewinds:0,ground:!air,wet:false}
  const checkpoints=[0,...c.hoops.slice(0,2).map(g=>g.d+20)]
  function rewind(noGate){
   const start=noGate?checkpoints[2]:checkpoints.filter(d=>s.d>d+5).pop()||0
   for(const item of [...c.coins,...c.hoops,...c.blocks])if(item.d>=start)item.got=item.passed=false
+  for(const item of c.guides)if(item.d>=start)item.got=false
+  if(c.guides.length)s.links=c.guides.filter(a=>a.got).length
+  s.shield=s.draft=s.wall=0
   s.goals=c.hoops.filter(g=>g.got).length
   s.stars=c.coins.filter(a=>a.got).length
   Object.assign(s,{d:start,x:0,y:air?4.4:0,ground:!air,vx:0,vy:0,speed:0,boost:0,cool:0,inv:1,
@@ -4461,11 +5810,16 @@ export function chase(id,emit=()=>{}){
   // Deflect instead of leaving the craft inside the obstruction.
   if(o.kind==='over'){s.y=o.h-1.2;s.vy=-2}
   else if(o.kind==='under'){s.y=o.h+.9;s.vy=2}
+  else if(o.kind==='rotor'||o.kind==='meteor'){s.vy=s.y>6?3:-3}
+  else if(o.kind==='train'){
+   s.x=o.x-Math.sign(o.x)*(o.w+1.34);s.vx=0
+  }else if(o.kind==='crane'&&Math.abs(s.x-o.x)>o.w+.53)s.vy=-3
   else if(air){
-   const side=s.x<o.x?-1:1
-   s.x=o.x+side*(o.w+.58);s.vx=side*2
+   const x=o.kind==='crane'?o.x:driftPose(o,s.time).x
+   const side=s.x<x?-1:1
+   s.x=limit(x+side*(o.w+.58),-5.72,5.72);s.vx=side*2
   }else if(s.ground){s.ground=false;s.vy=4.7;s.flight=0}
-  emit('hurt',air?'擦碰！跟着星星调整高度':'碰到障碍！左右闪避或起跳')
+  emit('hurt',o.kind==='train'?'注意车灯，提前换到另一侧':air?'擦碰！跟着星星调整高度':'碰到障碍！左右闪避或起跳')
  }
  function jump(trick){
   s.ground=false;s.vy=trick?10.7:10.25;s.flight=0;s.trick=trick?1:0
@@ -4479,16 +5833,21 @@ export function chase(id,emit=()=>{}){
    if(!s.ready)emit('turn','')
    return
   }
-  for(const key of ['inv','cool','boost'])s[key]=Math.max(0,s[key]-dt)
+  for(const key of ['inv','cool','boost','shield'])s[key]=Math.max(0,s[key]-dt)
   s.impact=Math.max(0,s.impact-dt*3)
   s.splash=Math.max(0,s.splash-dt*2.5)
   const prev=s.d
   const steer=limit(input.x||0,-1,1)
-  if(!air&&input.tapB&&s.cool<=0){s.cool=3.5;s.boost=1.34;emit('launch','冲刺！')}
-  const wanted=c.speed*(s.boost>0?1.41:1)*(s.wet&&id===0?.81:1)
+  if(!air&&input.tapB&&s.cool<=0){
+   if(id===0&&s.wet){
+    s.cool=2.1;s.boost=1.74;s.splash=1;s.shield=1.4;s.inv=Math.max(s.shield,s.inv)
+    s.links++;emit('paddle','水花护盾 · 踏浪加速！')
+   }else{s.cool=3.5;s.boost=1.34;emit('launch','冲刺！')}
+  }
+  const wanted=c.speed*(s.boost>0?1.41:1)*(s.wet&&id===0&&!s.boost?.81:1)
   s.speed+=(wanted-s.speed)*(1-Math.exp(-dt*4))
   s.d=Math.min(c.length,s.d+dt*s.speed)
-  const drift=id===4?1.42*Math.sin(s.d*.065):0
+  const drift=id===4?1.79*Math.cos(s.d*.065):id===9?-2.6*Math.sin(s.d*.047):0
   s.vx+=(steer*(air?9.6:8.9)+drift-s.vx)*(1-Math.exp(-dt*(c.slide?7:10)))
   s.x=limit(s.x+s.vx*dt,-5.72,5.72)
   // Only guide wheels already over the log when the stick is released.
@@ -4498,8 +5857,9 @@ export function chase(id,emit=()=>{}){
   if(air){
    const vertical=limit((input.a?1:0)-(input.b?1:0)-(input.z||0),-1,1)
    s.vy+=(vertical*9.1-s.vy)*(1-Math.exp(-dt*8.4))
-   s.y=limit(s.y+s.vy*dt,1.08,11.6)
-   if(s.d>c.length-52)s.y=Math.max(s.y,1.08+smooth((s.d-c.length+52)/52)*17)
+   const px=s.y+s.vy*dt
+   s.y=c.deep?limit(px,1.18+c.bank(s.d,s.x),9.4-.064*s.x*s.x):limit(px,1.08,11.6)
+   if(!c.deep&&s.d>c.length-52)s.y=Math.max(s.y,1.08+smooth((s.d-c.length+52)/52)*17)
   }else{
    const floor=chaseFloor(c,s.d,s.x)
    if(s.ground){
@@ -4521,9 +5881,30 @@ export function chase(id,emit=()=>{}){
    if(wet&&!s.wet){s.splash=1;if(id===0)emit('paddle','')}
    s.wet=wet
   }
-  for(const o of c.blocks)if(!o.passed&&s.d>=o.d-.64){
+  for(const o of c.blocks){
+   if(o.passed||s.d<o.d-.64)continue
+   if(o.kind==='train'&&s.d<o.d+14&&Math.abs(o.x-s.x)>=o.w+.53)continue
    o.passed=true
-   if(Math.abs(o.x-s.x)<o.w+.53&&(o.kind==='over'?s.y>o.h-.9:s.y<o.h+.14))hurt(o)
+   if(chaseContact(o,s))hurt(o)
+  }
+  // Lean into a bank and hold it, or match the moving leader in both axes.
+  if(id===3){
+   if(s.ground&&c.bank(s.d,s.x)>.61&&s.wall<1){
+    s.wall+=dt*1.72
+    if(s.wall>=1){s.links++;s.boost=1.14;emit('air','贴壁蓄满 · 加速！')}
+   }else if(!s.ground||c.bank(s.d,s.x)<.3)s.wall=0
+  }
+  for(const g of c.guides){
+   if(g.got||s.d<g.d-52)continue
+   if(prev<=g.d&&s.d>g.d)s.draft=0
+   if(s.d>g.d)continue
+   const slot=guideSlot(g,s)
+   const lined=Math.abs(s.x-slot.x)<1.8&&(!air||Math.abs(s.y-slot.y)<1.85)
+   s.draft=limit(s.draft+(lined?dt*1.48:-dt*1.14),0,1)
+   if(s.draft>=1){
+    g.got=true;g.breakaway=s.d;s.draft=0;s.links++
+    s.boost=1.46;emit('air',air?'编队成功 · 一起加速！':'借风成功 · 超车！')
+   }
   }
   if(s.lives===0){rewind(false);return}
   const bodyY=s.y+(air?0:.86)
@@ -4550,7 +5931,7 @@ export function chase(id,emit=()=>{}){
 
 // The centre pivot lets a stunt rotate around the rider, not the ground.
 function chaseCraft(scene,c){
- const {air,id,slide}=c, plane=air&&id!==9
+ const {air,id,slide}=c, plane=air&&id!==9&&!c.deep
  const root=group(scene),pivot=group(root,0,air?0:.82,0),frame=group(pivot,0,air?-.51:-.82,0)
  const shell=group(frame),body=group(shell),wheels=[]
  const rider=makeHero(id===9?'ship':id===4?'kayak':id===2?'swim':'rider')
@@ -4645,7 +6026,7 @@ function chaseCraft(scene,c){
    orb(body,white,k*.511,.22,.914,.11,.103,.147)
   }
   bar(body,white,[-.54,.616,-.456],[.54,.616,-.456],.048)
- }else if(id===2)rider.root.position.y=.29
+ }else if(c.deep){rider.root.position.y=-.24;rider.root.scale.setScalar(1.21)}
  coat(body)
  root.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true})
  const decal=new T.MeshBasicMaterial({map:contactMap(),color:0x121738,transparent:true,opacity:.64,depthWrite:false})
@@ -4656,7 +6037,7 @@ function chaseCraft(scene,c){
   const flip=s.trick&&slide&&!reduced.matches?smooth(s.flight/.78)*Math.PI*2:0
   root.position.set(c.cx(s.d)+s.x,c.base(s.d)+s.y,-s.d)
   root.rotation.set(0,-yaw-Math.atan2(s.vx,Math.max(15,s.speed))*.65,0)
-  const pitch=air?Math.atan2(s.vy,19)*.77+smooth((s.d-c.length+56)/42)*.84:
+  const pitch=air?Math.atan2(s.vy,19)*.77+(c.deep?0:smooth((s.d-c.length+56)/42)*.84):
     slope+(s.ground?.078*shake:Math.atan2(s.vy,26))
   pivot.rotation.set(pitch+flip,0,tilt-roll*(reduced.matches?.4:1),'ZXY')
   shell.position.y=-.128*shake
@@ -6280,6 +7661,334 @@ function airwayScenery(scene,c){
  }
 }
 
+// Everything in an encounter uses course coordinates. A moving obstacle has
+// one pose for collisions, its mesh, and any warning silhouette.
+function encounters(scene,s,part,bake){
+ const {c}=s,{id}=c,{sin,cos,PI}=Math
+ const cream=0xfff9df,blue=0x165cbd,red=0xef3c2d,ink=0x112950,steel=0xaecfe0,gold=0xffb727
+ const bright=new T.MeshBasicMaterial({color:0x87fff8})
+ const foam=new T.MeshBasicMaterial({color:0xf2fff9})
+ const sides=[-1,1],motion=[]
+ const stone=shape('enc-rock',()=>new T.DodecahedronGeometry(1,0))
+ function move(g,d,x,h){
+  g.position.set(c.cx(d)+x,c.base(d)+h,-d)
+  g.rotation.y=-Math.atan2(c.cx(d+1)-c.cx(d-1),2)
+ }
+ if(id===0){
+  const shield=group(scene)
+  const glaze=new T.MeshBasicMaterial({color:0x81f9ff,transparent:true,opacity:.17,depthWrite:false})
+  orb(shield,glaze,0,.16,0,1.98,1.86,2.09)
+  for(const k of sides)ring(shield,bright,0,.27*k,0,1.91,.024).rotation.x=PI/2+k*.22
+  motion.push(t=>{
+   shield.visible=s.shield>0
+   if(!shield.visible)return
+   move(shield,s.d,s.x,s.y+.85)
+   shield.rotation.y=t*3
+   shield.scale.setScalar(reduced.matches?1:smooth(s.shield/.18))
+  })
+ }
+ // A small yellow pace car and the flying egrets leave a pocket of
+ // slipstream. After charging they peel off instead of blocking the jump.
+ function paceCar(g){
+  const car=group(g)
+  slab(car,ink,0,.59,0,1.9,.32,3,.35)
+  slab(car,gold,0,1.02,0,2,.55,3.15,.38)
+  slab(car,ink,0,1.54,.12,1.69,.69,1.88,.48)
+  slab(car,0x246599,0,1.48,.18,1.73,.48,1.85,.48)
+  slab(car,cream,0,1.68,.15,1.71,.19,1.93,.46)
+  box(car,0x244570,0,.66,1.61,1.8,.21,.08)
+  box(car,cream,0,.73,1.68,.57,.2,.053)
+  for(const k of sides){
+   for(const l of sides){
+    cyl(car,ink,k*.93,.43,l*.93,.41,.41,.31,16).rotation.z=PI/2
+    cyl(car,steel,k*1.1,.43,l*.93,.26,.26,.066,12).rotation.z=PI/2
+   }
+   box(car,red,k*.67,.9,1.575,.48,.195,.094)
+   box(car,cream,k*.17,1.34,1.126,.072,.28,.022).rotation.z=k*.62
+   box(car,ink,k*.5,1.8,.05,.11,.31,1.35)
+   box(car,red,k*.48,2,.05,.56,.17,.392)
+  }
+  box(car,ink,0,1.89,.06,1.68,.13,.46)
+  box(car,cream,0,2,.05,.45,.18,.38)
+  bake(car)
+ }
+ function formation(g){
+  for(let i=-2;i<=2;i++){
+   const bird=group(g,1.84*i,.25*Math.abs(i),Math.abs(i)*2-1)
+   const body=group(bird)
+   orb(body,cream,0,0,0,.25,.24,.69)
+   bar(body,cream,[0,-.08,-.33],[0,.34,-.95],.119)
+   orb(body,cream,0,.34,-1,.17,.17,.21)
+   cyl(body,gold,0,.35,-1.39,.008,.086,.57,7).rotation.x=-PI/2
+   for(const k of sides)bar(body,ink,[.076*k,0,.41],[.124*k,-.21,1.07],.035)
+   batch(body)
+   for(const k of sides){
+    const wing=group(bird)
+    orb(wing,cream,k*.53,.078,.04,.74,.117,.35)
+    for(let j=0;j<6;j++){
+     orb(wing,j>3?0xcde4f6:cream,k*(1.33-j*.088),.093,.062*j,.44-j*.02,.048,.089).rotation.y=k*(.26-.17*j)
+    }
+    batch(wing)
+    motion.push(t=>wing.rotation.z=k*(.17+sin(t*4.8+i)*.59))
+   }
+  }
+ }
+ for(const g of c.guides){
+  const root=group(scene)
+  if(id===1)paceCar(root)
+  else formation(root)
+  const trail=Array.from({length:4},()=>{
+   const a=group(scene)
+   for(const k of sides){
+    const v=box(a,bright,k*1.29,0,0,.167,.087,1.23)
+    v.rotation.y=k*.45
+   }
+   return a
+  })
+  motion.push(t=>{
+   const remaining=g.d-s.d
+   const away=g.got?smooth((s.d-g.breakaway)/16):smooth((10-remaining)/11)
+   root.visible=remaining<74&&remaining>-1&&away<1
+   const slot=guideSlot(g,s)
+   const d=s.d+10+Math.max(0,remaining-46)-away*8
+   if(root.visible){
+    const offset=g.x>0?-1:1
+    move(root,d,slot.x+offset*away*6,slot.y+(id===7?away*4+.19*sin(t*4):0))
+    root.rotation.y-=offset*.39*sin(away*PI)
+    root.scale.setScalar(1-smooth((away-.71)/.29))
+   }
+   for(const [j,a] of trail.entries()){
+    a.visible=root.visible&&away<.15
+    if(a.visible){
+     move(a,d-2.7-2.3*j,slot.x,slot.y+.15)
+     a.scale.setScalar(1+(s.draft>.25*j?.45:0))
+    }
+   }
+  })
+ }
+ if(c.deep){
+  // A small ichthyosaur demonstrates the vertical path through the rock arches.
+  const fish=group(scene),swim=lakeDragon(fish,true)
+  fish.scale.setScalar(.65)
+  motion.push(t=>{
+   const d=s.d+12,g=c.hoops.find(h=>h.d+11>d)
+   fish.visible=!!g
+   if(!g)return
+   const prev=c.hoops[g.i-1],f=smooth(1-(g.d-d)/76)
+   const x=(prev?.x??0)*(1-f)+g.x*f
+   const h=(prev?.y??4.6)*(1-f)+g.y*f
+   move(fish,d,x+(g.x>0?-1:1)*1.65+.35*cos(2*t),h+.2*sin(3*t))
+   fish.rotation.y+=PI/2+.22*sin(t*2)
+   swim(t*5.6)
+  })
+ }
+ for(const o of c.blocks){
+  if(o.kind==='bar')continue
+  if((o.kind==='under'||o.kind==='over')&&!c.deep&&id!==7&&id!==8)continue
+  const p=part(o.d,0,0,o.kind==='train'?15:0)
+  const shell=group(p),art=group(shell)
+  const low=o.kind==='under'
+  const h=o.h
+  if(o.kind==='crane'){
+   // The gift hangs from two adjustable cables on a travelling trolley.
+   const cargo=group(p),crate=group(cargo)
+   slab(crate,red,0,1.18,0,3.08,2.36,2.24,.24)
+   slab(crate,0xff5546,0,1.25,0,3.29,.49,2.44,.2)
+   for(const k of sides){
+    box(crate,gold,0,0,1.24*k,.4,2.51,.061)
+    box(crate,gold,1.65*k,0,0,.061,2.51,.45)
+    ring(crate,gold,k*.42,1.52,0,.421,.11).scale.y=.64
+   }
+   bake(crate)
+   const trolley=group(p)
+   box(trolley,ink,0,14.72,0,2.25,.68,1.27)
+   for(let i=-2;i<=2;i++)box(trolley,gold,i*.402,14.72,.67,.22,.58,.1).rotation.z=-.33
+   bake(trolley)
+   const cables=sides.map(k=>box(p,ink,0,0,0,.082,1,.08))
+   motion.push(()=>{
+    const {x,y}=driftPose(o,s.time)
+    cargo.position.set(x,y,0)
+    trolley.position.x=x
+    for(const [j,line] of cables.entries()){
+     line.position.set(x+.8*sides[j],(y+1.24+14.51)/2,0)
+     line.scale.y=14.51-y-1.24
+    }
+   })
+   continue
+  }
+  if(o.kind==='train'){
+   // Two articulated red line cars. At the nose crossing their relative speed
+   // is twice that of the buggy. Fourteen metres later the tail has cleared.
+   const train=group(p)
+   const cars=[]
+   for(let j=0;j<2;j++){
+    const car=group(train),body=group(car)
+    cars.push(car)
+    slab(body,0xe6edf5,0,4.12,0,3.9,3.85,13,.79)
+    slab(body,ink,0,.5,0,3.76,.53,13.38,.68)
+    slab(body,0xd91639,0,1.46,0,3.96,.67,13.14,.73)
+    slab(body,steel,0,4.32,0,3.57,.38,12.52,.7)
+    box(body,0x829db8,0,4.39,0,2.25,.27,5.7)
+    for(const k of sides)for(let j=-2;j<=2;j++){
+     box(body,ink,k*1.98,2.78,j*2.32,.088,1.6,2.03)
+     box(body,0x22648a,k*2.04,2.87,j*2.32,.024,1.29,1.81)
+     box(body,0x80c1cc,k*2.06,3.3,j*2.32,.021,.25,1.81)
+    }
+    if(j===0){
+     orb(body,ink,0,2.66,6.28,1.89,1.54,.59)
+     orb(body,0x154878,0,2.58,6.42,1.72,1.04,.49)
+     box(body,ink,0,2.55,6.91,.092,1.94,.11)
+     for(const k of sides){
+      box(body,0xe83941,k*1.16,1.5,6.65,1.09,.56,.35)
+      orb(car,foam,k*1.16,1.53,6.865,.4,.166,.107)
+     }
+     sign(car,'1 号线',0,3.53,6.91,2.04,.69,'#ba0c2d','#ffffff')
+    }
+    bake(body)
+   }
+   for(let i=0;i<8;i++)for(const k of sides){
+    box(art,red,o.x+k*1.8,.061,1+i*2.04,.23,.092,1.32)
+   }
+   motion.push(()=>{
+    for(const [j,a] of cars.entries()){
+     const d=o.d+(o.d-s.d)+6.9+j*13.4
+     a.position.set(c.cx(d)-c.cx(o.d)+o.x,0,o.d-d)
+     a.rotation.y=-Math.atan2(c.cx(d+3)-c.cx(d-3),6)
+     a.visible=d>s.d-6
+    }
+    art.visible=s.d<o.d
+   })
+  }else if(o.kind==='sail'){
+   slab(art,0xef5632,0,.57,0,1.69,.75,3.82,.8)
+   slab(art,cream,0,.76,0,1.87,.25,3.95,.87)
+   cyl(art,ink,0,2.73,0,.049,.08,4.66,8)
+   for(const k of sides){
+    for(let j=0;j<9;j++){
+     const w=(1-j*.105)*(k===1?1.63:1.11)
+     box(art,j===2||j===6?k===1?gold:red:cream,.014,1.17+j*.42,k*(w*.5+.05),.1,.43,w)
+    }
+   }
+   motion.push(t=>{
+    const {x,dir}=driftPose(o,s.time)
+    shell.position.set(x,c.bank(o.d,x),0)
+    shell.rotation.set(0,-dir*1.38,.11*sin(t*2.9))
+   })
+  }else if(o.kind==='buoy'){
+   for(let i=-4;i<=4;i++){
+    const x=o.x+i*.56
+    orb(art,i%2?cream:red,x,c.bank(o.d,x)+.43,0,.36,.416,.36)
+   }
+   for(const k of sides){
+    const x=o.x+k*o.w
+    cyl(art,red,x,c.bank(o.d,x)+.72,0,.094,.194,1.44)
+   }
+  }else if(o.kind==='jelly'){
+   const bell=group(shell)
+   const skin=new T.MeshStandardMaterial({color:0xff5e86,emissive:0x952451,transparent:true,opacity:.82,roughness:.3})
+   orb(bell,skin,0,.52,0,1.92,1.37,1.92)
+   ring(art,0xff968d,0,.12,0,1.86,.138).rotation.x=PI/2
+   for(let j=0;j<12;j++){
+    const a=j*PI/6,x=sin(a),z=cos(a)
+    orb(art,cream,x*1.42,.41,z*1.42,.247,.153,.244)
+    bar(art,j%2?0xff529a:0xffb394,[x*1.3,.1,z*1.3],[x*.9,-1.87,z*.9],.085)
+   }
+   motion.push(t=>{
+    const {x,y}=driftPose(o,s.time)
+    shell.position.set(x,y,0)
+    bell.scale.y=1+sin(t*4)*.153
+    art.rotation.y=t*.6
+   })
+  }else if(o.kind==='jet'){
+   cyl(art,blue,0,.59,0,1.39,1.65,1.18,16)
+   cyl(art,cream,0,.91,0,1.51,1.56,.17)
+   cyl(art,0x2cd7e8,0,3,0,1.22,.61,4.75)
+   for(let i=0;i<18;i++){
+    const a=i*2.4,x=cos(a),z=sin(a)
+    orb(art,i%3?cream:0x89faff,x*1.15,5+.42*sin(i),z*1.15,.412,.58,.412)
+    bar(art,i%3?0xb6fbff:0x12aee7,[.44*x,1,.44*z],[1.34*x,5.5,1.34*z],.066)
+   }
+   motion.push(t=>{
+    shell.position.x=o.x
+    shell.scale.y=driftPose(o,s.time).y/5.68
+    shell.rotation.y=t
+   })
+  }else if(o.kind==='rotor'){
+   shell.position.y=6
+   const track=group(p,0,6)
+   ring(track,ink,0,0,0,8.25,.47)
+   ring(track,bright,0,0,.42,8.23,.083)
+   for(let j=0;j<32;j++){
+    const a=PI*j/16
+    box(track,j%4?steel:gold,cos(a)*8.29,sin(a)*8.29,0,.9,.46,.95).rotation.z=a
+   }
+   bake(track)
+   cyl(art,ink,0,0,0,1.35,1.35,1.22,24).rotation.x=PI/2
+   ring(art,red,0,0,.67,1.12,.191)
+   for(const k of sides){
+    box(art,ink,k*4.44,0,0,7,1,.74)
+    for(let j=0;j<10;j++)box(art,j%2?gold:red,k*(1.66+j*.65),0,.34,.42,.92,.28).rotation.z=.3
+    box(art,red,k*7.81,0,0,.44,1.54,1.1)
+   }
+   motion.push(()=>shell.rotation.z=driftPose(o,s.time).angle)
+  }else if(o.kind==='meteor'){
+   const rock=group(art)
+   mesh(rock,stone,0x967e9b)
+   for(let i=0;i<14;i++){
+    const a=2.4*i,x=cos(a)*sin(1.2*i),y=sin(a)*sin(1.2*i),z=cos(1.2*i)
+    const chip=mesh(rock,stone,i%3===2?0xc28a74:0x716386,x*.8,y*.8,z*.8)
+    chip.scale.setScalar(.21+.11*cos(i))
+   }
+   rock.scale.setScalar(o.w)
+   ring(shell,new T.MeshBasicMaterial({color:0xff8d58}),0,0,0,o.w+.18,.049)
+   motion.push(t=>{
+    const pose=driftPose(o,s.time)
+    shell.position.set(pose.x,pose.y,0)
+    art.rotation.set(t*.43+o.d,t*.33,0)
+   })
+  }else if(c.deep){
+   // Tiered basalt with a luminous seam at the exact safe depth.
+   for(let i=-4;i<=4;i++){
+    const r=mesh(art,stone,i%2?0x126781:0x185670,i*2.22,h+(low?-3.22:3.22),-.5)
+    r.scale.set(2.06,3.36,2.1)
+    for(const k of sides)bar(art,k===1?0xe96c65:0xff9e84,[i*2.22,h,0],[i*2.22+k*.42,h+(low?.4:-.4),.1],.085)
+   }
+   bar(shell,bright,[-9,h,1],[9,h,1],.087)
+  }else if(id===7){
+   for(const k of sides){
+    const x=k*9.56
+    box(art,0x91aabe,x,5.84,0,1.82,11.68,4.12)
+    box(art,cream,x,11.78,0,2.61,.47,4.64)
+    box(art,0x384767,x,6,2.1,.86,11.92,.11)
+    box(art,steel,k*13.2,5.28,0,6.31,10.7,2.75)
+    for(let j=0;j<4;j++)box(art,cream,k*(11+j*1.4),5.35,1.47,.4,10.7,.29)
+   }
+   box(art,cream,0,low?5.49:11.44,0,21,.34,3.18)
+   // Concrete spillway. The red and white lip marks its navigable edge.
+   for(let i=-4;i<=4;i++){
+    const x=i*2.32
+    box(art,i%2?0x729fb8:steel,x,h+(low?-3:2.6),0,2.32,low?6:5.2,2.83)
+    box(art,ink,x,h+(low?-2.84:2.61),1.41,1.82,4,.34)
+    box(art,i%2?red:cream,x,h,1.71,2.32,.41,.25)
+    if(low)box(art,0x62e7ee,x,h-3.1,1.83,1.44,4.19,.183)
+   }
+  }else{
+   for(const k of sides){
+    cyl(art,ink,k*9.7,6,0,1.13,1.13,12,12)
+    for(let j=0;j<6;j++)cyl(art,steel,k*9.7,2*j,0,1.21,1.21,.24,12)
+   }
+   box(art,ink,0,low?.4:11.79,0,19.5,.83,1.58)
+   for(let i=-5;i<=5;i++){
+    const x=i*1.8
+    cyl(art,0x164174,x,h+(low?-3:3),0,.83,.83,6,12)
+    for(let j=0;j<7;j++)cyl(art,j%3?0xef8139:cream,x,h+(low?-1:1)*(.51+j*.77),0,.86,.86,.32,12)
+   }
+   bar(shell,bright,[-9,h,1],[9,h,1],.12)
+  }
+  bake(art)
+ }
+ return t=>{for(const update of motion)update(t)}
+}
+
 function chaseScene(scene,s,view){
  const c=s.c,{id,air,slide}=c
  const {PI,sin,cos}=Math
@@ -6291,7 +8000,7 @@ function chaseScene(scene,s,view){
  Object.assign(sun.shadow.camera,{left:-22,right:22,bottom:-23,top:23,near:1,far:78})
  sun.shadow.bias=-.00032;sun.shadow.normalBias=.035
  scene.add(bounce,sun,sun.target)
- const backdrop=(air?airwayScenery:slide?flumeScenery:trailScenery)(scene,c)
+ const backdrop=(c.deep?flumeScenery:air?airwayScenery:slide?flumeScenery:trailScenery)(scene,c)
  const road=[],sides=[-1,1]
  function part(d,x,y,beyond=0){
   const p=group(scene,c.cx(d)+x,c.base(d)+y,-d)
@@ -6308,6 +8017,18 @@ function chaseScene(scene,s,view){
   for(const k of sides)box(g,navy,k*scale*.459,0,0,scale*1.14,.35*scale,.058).rotation.z=-k*.55
  }
  const rampMap=c.ramps.length&&paintedMap(256,512,(ctx,w,h)=>{
+  if(id===4){
+   const sea=ctx.createLinearGradient(0,0,0,h)
+   sea.addColorStop(0,'#e9ffff');sea.addColorStop(.26,'#50fbf2');sea.addColorStop(1,'#138fae')
+   ctx.fillStyle=sea;ctx.fillRect(0,0,w,h)
+   ctx.fillStyle='#efffff'
+   for(let j=0;j<22;j++){
+    ctx.beginPath()
+    for(let i=0;i<=w;i+=4)ctx.lineTo(i,12+j*22+9*sin(.03*i+j)+2*cos(.123*i))
+    ctx.lineWidth=j<6?7:3;ctx.strokeStyle='#ffffffa0';ctx.stroke()
+   }
+   return
+  }
   ctx.fillStyle='#ffb30a';ctx.fillRect(0,0,w,h)
   for(const x of [6,244]){
    ctx.fillStyle='#fff6ca';ctx.fillRect(x,0,6,h)
@@ -6323,6 +8044,14 @@ function chaseScene(scene,s,view){
   // One continuous launch surface with texture coordinates following the
   // bank. Separate slices would expose their joins at grazing angles.
   const p=part(r.d,r.x,0),pos=[],uv=[],idx=[]
+  if(id===4){
+   const spray=group(p)
+   for(let j=0;j<38;j++){
+    const x=r.w*(j/18.5-1)
+    orb(spray,j%4?0xdaffff:0x28ddea,x,c.bank(r.d,r.x+x)+1.58+.17*sin(j*2.37),.06,.188,.12+.12*(1+cos(j)),.296)
+   }
+   bake(spray)
+  }
   const columns=12,rows=22
   for(let i=0;i<=rows;i++)for(let j=0;j<=columns;j++){
    const d=r.d-7+7*i/rows,x=(j/columns*2-1)*(r.w-.001)
@@ -6355,7 +8084,9 @@ function chaseScene(scene,s,view){
   for(let j=-w*.5+.34;j<w*.5-.07;j+=.69)
    box(p,gold,x+j,y,z+.168,.34,.54,.045).rotation.z=-.45
  }
+ const encounter=encounters(scene,s,part,bake)
  for(const o of c.blocks){
+  if(o.kind!=='bar'&&id!==5)continue
   const p=part(o.d,o.x,0)
   if(!air){
    const b=group(p,0,c.bank(o.d,o.x),0)
@@ -6373,16 +8104,6 @@ function chaseScene(scene,s,view){
    }
    stripe(b,0,.748,.469,2*o.w-.21)
    for(const k of sides)orb(b,red,k*(o.w-.44),1.124,.48,.162,.162,.16)
-  }else if(id===9){
-   const rubble=shape('meteor',()=>new T.DodecahedronGeometry(1,1))
-   for(let i=0;i<(o.kind==='rock'?4:5);i++){
-    const rock=mesh(p,rubble,i%2?0x776692:0x72607d,o.kind==='rock'?0:(i-2)*4,
-     o.kind==='rock'?1.5+i*3.6:o.kind==='over'?o.h+3:o.h-3,.31*cos(i))
-    rock.rotation.set(i,.34*i,.55*i)
-    rock.scale.set(2.5,3.04,2.45)
-   }
-   if(o.kind!=='rock')stripe(p,0,o.h,1,18)
-   else for(let j=0;j<3;j++)stripe(p,0,2.5+j*4,3.06,3.5)
   }else if(o.kind==='crane'){
    for(const k of sides)for(const m of sides)box(p,gold,k*1.31,7.6,m*1.31,.332,15.2,.332)
    for(let j=0;j<5;j++)for(const k of sides){
@@ -6407,7 +8128,8 @@ function chaseScene(scene,s,view){
   }
   bake(p)
  }
- const end=part(c.length,0,air?18:0)
+ const end=part(c.length,0,c.deep?1:air?18:0)
+ if(c.deep)end.scale.y=1.52
  for(const k of sides){
   box(end,0x1765c8,7*k,3.28,0,.46,7.12,.57)
   for(let i=0;i<9;i++)box(end,i%2?white:red,7*k,.39+.72*i,.31,.49,.72,.081)
@@ -6429,7 +8151,7 @@ function chaseScene(scene,s,view){
  const drive=chaseCraft(scene,c)
  // Each wing leaves a short ribbon in world space. Keep the most recent
  // positions on the actual rolling airframe so the trails stay attached.
- const ribbons=air?sides.map(k=>{
+ const ribbons=air&&!c.deep?sides.map(k=>{
   const length=24,verts=new T.BufferAttribute(new Float32Array(length*6),3)
   const g=new T.BufferGeometry(),tri=[],colors=[]
   for(let i=0;i<length;i++){
@@ -6485,6 +8207,7 @@ function chaseScene(scene,s,view){
  return ()=>{
   const d=s.d,t=reduced.matches?0:s.time
   backdrop(s,t)
+  encounter(t)
   for(const obj of road)obj.p.visible=obj.d+obj.beyond>d-1.22&&obj.d<d+122
   for(const [i,coin] of tokens.entries()){
    coin.visible&&=!c.coins[i].passed
@@ -6500,8 +8223,8 @@ function chaseScene(scene,s,view){
   sun.target.position.set(x,y,-d-9)
   sun.position.set(x-12,y+26,-d+4)
   const narrow=Math.min(1,Math.max(0,(1.2-view.aspect)/.73))
-  const back=air?9+4.6*narrow:7.66+2.77*narrow
-  const up=(air?3.3:4.23)+narrow*1.16
+  const back=c.deep?6.95+2.42*narrow:air?9+4.6*narrow:7.66+2.77*narrow
+  const up=(c.deep?2.45:air?3.3:4.23)+narrow*1.16
   const ahead=air?14:10
   const fov=52+17*narrow+(!reduced.matches?4*Math.min(1,s.boost*2):0)
   if(view.fov!==fov){view.fov=fov;view.updateProjectionMatrix()}
@@ -6513,7 +8236,7 @@ function chaseScene(scene,s,view){
   const centre=y+(air?0:.89)
   const lift=up-follow-back*pitch*.78
   view.position.set(x-sin(angle)*back-s.x*.062,centre+lift,-d+cos(angle)*back)
-  const dip=Math.atan2(lift,back)-Math.atan((air?.225:.288)*Math.tan(fov*PI/360))
+  const dip=Math.atan2(lift,back)-Math.atan((c.deep?.133:air?.225:.288)*Math.tan(fov*PI/360))
   view.rotation.set(-dip,-angle,0,'YXZ')
   if(!reduced.matches)view.rotateZ(-s.vx*(air?.007:.0024))
   renderer.render(scene,view)
@@ -6667,7 +8390,7 @@ function controls(){
  })
  $('pause').onclick=pauseGame
  $('start').onclick=()=>startRun(Math.min(journal.won,9))
- $('trial').onclick=trialMenu
+ $('trial').onclick=()=>trialMenu()
  $('route').onclick=()=>mapMenu(cover)
  for(const type of ['gesturestart','gesturechange','gestureend']){
   $('playing').addEventListener(type,e=>e.preventDefault(),{passive:false})
@@ -6754,13 +8477,19 @@ function pauseGame(){
  const c=chapters[index]
  dialog('第 '+number(index)+' 站  /  '+c.name,'歇一会儿',[
   c.intro,goldGoal(index),c.tip,'任务完成后去终点。红印章能补满体力。'+(canSave?'':'当前浏览器无法保存进度。')],
-  [['继续探索',resume],['重新挑战',()=>begin(index)],['选关',()=>mapMenu(pauseGame)],
+  [['继续探索',resume],['重新挑战',()=>begin(index,practice)],practice?['更换练习',()=>trialMenu(true,index)]:['选关',()=>mapMenu(pauseGame)],
    [journal.mute?'开启音效':'关闭音效',()=>{journal.mute=!journal.mute;save();pauseGame()}],['回到标题',cover]],resume)
 }
 function celebrate(){
  const c=chapters[index],end=index===9
  const seal=(journal.stamps&(1<<index))?'珍藏印章 · '+c.seal:'这里还藏着一枚「'+c.seal+'」印章'
  const line=(simulation.gold?'获得金羽 · ':'再试可赢金羽 · ')+c.gold
+ if(practice){
+  const again=()=>trialMenu(true,index)
+  dialog('箱庭练习  /  '+c.name,c.title,[c.story,line,'本次练习不修改冒险进度。'],
+    [['更换练习',again],['再玩一次',()=>begin(index,true)],['回到标题',cover]],again)
+  return
+ }
  const record=index===4?'用时 '+seconds(simulation.elapsed)+'　最佳 '+seconds(journal.best):''
  const next=index===8?install:end?cover:()=>startRun(index+1)
  dialog('第 '+number(index)+' 站  /  '+c.name+'  ✓',end?'阿鹕飞向了星海！':c.title,
@@ -6894,33 +8623,55 @@ function mixPad(input){
 
 let sprint=null
 const rideScore=n=>Math.floor(n/100)+' 环 · '+n%100+' 颗星'
-const trialIds=[0,3,5]
-function trialMenu(){
- dialog('三种驾驶体验','极速试驾',[
-  '顺着星星的指引，穿过至少一道光环。试驾不改变冒险进度。',
-  '开越野车过独木，乘滑板冲出弯管，驾驶飞机穿过连廊。'],
-  [...trialIds.map(i=>[runs[i][0],()=>startRun(i,true)]),['回到标题',cover]],cover)
+function trialMenu(garden=false,selected=0){
+ dialog('自由练习  /  不影响冒险进度','任选一站',[],[['回到标题',cover]],cover)
+ const tabs=document.createElement('div')
+ tabs.id='modes'
+ for(const [n,label] of ['高速试驾','箱庭练习'].entries()){
+  const mode=document.createElement('button')
+  mode.textContent=label
+  mode.setAttribute('aria-pressed',String(Boolean(n)===garden))
+  mode.onclick=()=>trialMenu(Boolean(n))
+  tabs.append(mode)
+ }
+ const list=document.createElement('div')
+ list.id='drills'
+ for(const [i,c] of chapters.entries()){
+  const b=document.createElement('button'),n=document.createElement('b'),caption=document.createElement('span')
+  const label=document.createElement('small')
+  n.textContent=number(i)
+  label.textContent=i===8?'未来大科学城':c.name
+  caption.append(garden?c.activity:runs[i][0],label)
+  b.append(n,caption)
+  b.onclick=()=>garden?begin(i,true):startRun(i,true)
+  list.append(b)
+ }
+ $('copy').append(tabs,list)
+ focusMenu(list.children[selected])
+ list.children[selected].scrollIntoView({block:'nearest'})
 }
 function pauseSprint(){
  const {c}=simulation
  dialog(chapters[index].name+'  /  '+runs[index][0],'歇一会儿',[
   runs[index][1]+'。', '穿过至少一道光环，冲到终点。',
-  c.air?'拖动画面或用摇杆控制方向和高度，松手平飞。':'拖动画面或用摇杆左右转向，对准坡道自动起跳。平地可主动跳跃。',
+  c.deep?'拖动控制方向和深度，松手保持。':c.air?'拖动画面或用摇杆控制方向和高度，松手平飞。':'拖动画面或用摇杆左右转向，对准坡道自动起跳。平地可主动跳跃。',
   '穿环可补一颗心。失去三颗心会回到检查点。'+(canSave?'':'当前浏览器无法保存进度。')],
   [['继续挑战',resume],['重新挑战',()=>startRun(index,sprint.trial)],
-   sprint.trial?['换车试驾',trialMenu]:['选关',()=>mapMenu(pauseGame)],
+   sprint.trial?['换车试驾',()=>trialMenu(false,index)]:['选关',()=>mapMenu(pauseGame)],
    [journal.mute?'开启音效':'关闭音效',()=>{journal.mute=!journal.mute;save();pauseSprint()}],['回到标题',cover]],resume)
 }
 function sprintSummary(){
- const s=simulation,next=trialIds[(trialIds.indexOf(index)+1)%trialIds.length]
+ const s=simulation,next=(index+1)%runs.length
+ const action=['水花护盾','尾流超车','','贴壁加速','','','','白鹭编队','',''][index]
  dialog('极速试驾  /  '+runs[index][0],s.goals===3?'三环全中！':'冲线成功！',[
   '穿环 '+s.goals+' / 3　·　星星 '+s.stars+' / 18　·　'+seconds(s.time),
   '连续收星 '+s.peak+' 颗　·　碰撞 '+s.hits+' 次',
-  '试驾结束，原有冒险进度已保留。'],
-  [['下一辆 · '+runs[next][0],()=>startRun(next,true)],
-   ['再试一次',()=>startRun(index,true)],['回到标题',cover]],cover)
+  action?action+' '+s.links+' 次　·　试驾不计入主线':'试驾结束，原有冒险进度已保留。'],
+  [['下一站 · '+runs[next][0],()=>startRun(next,true)],
+   ['再试一次',()=>startRun(index,true)],['换车试驾',()=>trialMenu(false,index)],['回到标题',cover]],cover)
 }
 function startRun(i,trial=false){
+ practice=false
  unlock()
  if(scene)clearScene(scene)
  index=i
@@ -6955,10 +8706,11 @@ function startRun(i,trial=false){
  $('playing').classList.add('rushing')
  text($('number'),trial?'试驾':number(i))
  text($('name'),runs[i][0])
- actionNames(...(c.air?['升高','降低']:['跳跃','冲刺']))
+ actionNames(...(c.deep?['上浮','下潜']:c.air?['升高','降低']:['跳跃','冲刺']))
  const touch=matchMedia('(pointer:coarse)').matches
  message=c.air?(touch?'拖动转向升降，穿过一道环':'转向升降，穿过一道环'):(touch?'左右拖动，沿星星上坡穿环':'左右转向，沿星星上坡穿环')
  if(!i)message=touch?'向右拖动上独木，起跳穿环':'向右上独木，自动起跳穿环'
+ if(i)message=runs[i][1]
  until=3.2
  text($('announce'),chapters[i].name+'，'+message+'，至少穿过一道光环')
  clock=launch=0
@@ -6971,16 +8723,23 @@ function sprintHud(){
  const g=c.hoops.find(o=>!o.passed)
  let cue=''
  if(s.done||s.time<until)cue=message
+ else if(c.id===6&&c.blocks.some(o=>o.kind==='train'&&!o.passed&&o.d-s.d<49)){
+  const train=c.blocks.find(o=>o.kind==='train'&&!o.passed)
+  cue=train.x>0?'右侧来车，向左换道':'左侧来车，向右换道'
+ }else if(!c.id&&s.wet&&!s.cool)cue='按冲刺，激起水花护盾'
+ else if(s.draft>0)cue=(c.air?'白鹭编队':'跟车蓄力')+'  '+Math.ceil(s.draft*100)+'%'
+ else if(s.wall>0&&s.wall<1)cue='贴壁蓄力  '+Math.ceil(s.wall*100)+'%'
  else if(g&&g.d-s.d<49){
   const dir=g.x-s.x
   const dx=dir>1.16?'向右':dir< -1.16?'向左':''
-  if(c.air)cue=(dx?dx+' · ':'')+(s.y<g.y-1.35?'拉升':s.y>g.y+1.35?'降低':'保持高度')
-  else if(g.d-s.d>11)cue=dx?dx+'对准星星':'稳住，自动起跳'
+  if(c.air)cue=(dx?dx+' · ':'')+(s.y<g.y-1.35?c.deep?'上浮':'拉升':s.y>g.y+1.35?c.deep?'下潜':'降低':c.deep?'保持深度':'保持高度')
+  else if(g.d-s.d>11)cue=dx?dx+'对准星星':c.id===4?'对准浪尖，自动起跳':'稳住，自动起跳'
  }else{
   const o=c.blocks.find(a=>!a.passed)
-  if(o&&o.d-s.d<32&&Math.abs(s.x-o.x)<o.w+.5)
-   cue=c.air?'左右绕开前方障碍':'跳起来，或从两侧绕过'
-  else if(c.air&&s.d>c.length-51)cue='冲出航道，向上飞！'
+  if(o&&o.d-s.d<42){
+   const tips={crane:'绕开吊塔，留意摆动的吊箱',jelly:'避开水母，留意触须',rotor:'避开轴心，从空隙穿过',meteor:'注意引力，绕开陨石',jet:'绕开喷水口，或从上方飞过',sail:'帆船横渡，从船尾绕过'}
+   cue=tips[o.kind]||(Math.abs(s.x-o.x)<o.w+.5?c.air?'左右绕开前方障碍':'跳起来，或从两侧绕过':'')
+  }else if(c.air&&!c.deep&&s.d>c.length-51)cue='冲出航道，向上飞！'
  }
  text($('tip'),cue)
  text($('lives'),'♥'.repeat(s.lives)+'♡'.repeat(3-s.lives))
@@ -6998,6 +8757,7 @@ function sprintHud(){
 
 const number=i=>String(i+1).padStart(2,'0')
 const stampCount=()=>journal.stamps.toString(2).split('1').length-1
+let practice=false
 let renderer,scene,view,stage,elements,simulation,index=0,phase='loading'
 let message='',until=0,launch=0,clock=0,last=0,lag=0,frame=0,viewY=0
 const actions={walk:['跳跃','冲刺'],fight:['跳跃','声波'],swim:['上浮','下潜'],kayak:['划桨','刹船'],plane:['升高','降低'],ship:['升高','降低']}
@@ -7024,6 +8784,7 @@ function loadLevel(i){
  last=lag=clock=launch=0
 }
 function cover(){
+ practice=false
  $('sheet').close()
  resetInput()
  phase='cover'
@@ -7035,13 +8796,14 @@ function cover(){
  resize()
  if(reduced.matches&&frame)draw(0)
 }
-function begin(i){
+function begin(i,training=false){
+ practice=training
  unlock()
- if(sprint||i!==index||simulation.time>0)loadLevel(i)
+ if(sprint||training||i!==index||simulation.time>0)loadLevel(i)
  const c=chapters[i]
  $('cover').hidden=$('takeoff').hidden=true
  $('playing').hidden=false
- text($('number'),number(i));text($('name'),c.name)
+ text($('number'),training?'练习':number(i));text($('name'),c.name)
  const [a,b]=actions[c.mode]
  actionNames(a,altAction[c.quest]||b)
  $('oxygen').hidden=i!==2
@@ -7064,12 +8826,15 @@ function event(kind,obj,caption){
   message=caption;until=simulation.time+1.7
   text($('announce'),caption+(kind==='get'?'。'+simulation.taken+' / '+simulation.gems.length:''))
  }
- if(kind==='bonus'){journal.stamps|=1<<index;save()}
+ if(kind==='bonus'&&!practice){journal.stamps|=1<<index;save()}
  if(kind==='win'){
-  if(simulation.gold)journal.gold|=1<<index
-  if(index===4)journal.best=Math.min(journal.best||Infinity,simulation.elapsed)
-  if(index!==8)journal.won=Math.max(journal.won,index+1)
-  save();phase='win';clock=0
+  if(!practice){
+   if(simulation.gold)journal.gold|=1<<index
+   if(index===4)journal.best=Math.min(journal.best||Infinity,simulation.elapsed)
+   if(index!==8)journal.won=Math.max(journal.won,index+1)
+   save()
+  }
+  phase='win';clock=0
   $('playing').hidden=true;resetInput()
  }
 }
@@ -7079,8 +8844,8 @@ function hud(){
  const air=s.bubbles.includes(g),dist=planar(g,p)
  const hint=s.flying&&!air&&!s.orbit&&Math.abs(dy)>1.2?(dy>0?index===2?'上浮':'升高':index===2?'下潜':'降低'):''
  let cue=s.level.tip,verb='',urgent=''
- if(s.ready)cue=s.level.next+' · 前往终点环'
- else switch(s.level.quest){
+ if(s.ready&&!s.blockExit)cue=s.level.next+' · 前往终点环'
+ else if(!s.cue)switch(s.level.quest){
   case 'bloom':
    if(dist<1.85&&p.ground){verb='跳跃';urgent='跳起来，落在金色花台上'}
    break
@@ -7116,10 +8881,13 @@ function hud(){
    if(s.orbit)urgent=s.orbitTime<.64?'已入轨，松开升高键，等引力蓄满':'引力已蓄满！按弹射飞出去'
    break
  }
- if(index===9)actionNames(s.orbit?'弹射':'升高',s.orbit?'':'降低')
+ const [aName,bName]=actions[s.level.mode]
+ actionNames(s.act||(s.orbit?'弹射':aName),s.alt??(s.orbit?'':altAction[s.level.quest]||bName))
+ if(s.cue&&(!s.ready||s.blockExit))cue=s.cue
+ if(s.verb)verb=s.verb
  if(index===4)text($('raceClock'),seconds(s.elapsed))
- const align=hint&&dist<1.9
- text($('tip'),align?'松开方向，按住'+hint:urgent||(s.time<until?message:cue))
+ const align=hint&&dist<1.9&&!s.orbit
+ text($('tip'),s.urgent||(align?'松开方向，按住'+hint:urgent||(s.time<until?message:cue)))
  text($('count'),s.level.unit+' '+s.taken+'/'+s.gems.length)
  text($('lives'),'♥'.repeat(s.lives)+'♡'.repeat(3-s.lives))
  if(index===2)$('oxygen').lastElementChild.value=s.oxygen
@@ -7128,8 +8896,8 @@ function hud(){
  pointer.style.left=(innerWidth*.5+Math.sin(a)*r)+'px'
  pointer.style.top=(innerHeight*.57-Math.cos(a)*r*.93)+'px'
  pointer.firstElementChild.style.transform='rotate('+a+'rad)'
- pointer.hidden=!!s.orbit||g.charge>0||verb==='旋转'
- text(pointer.lastElementChild,hint||(s.ready?'终点':verb))
+ pointer.hidden=!!s.orbit||g.charge>0||verb==='旋转'||!!s.urgent&&!!s.cargo
+ text(pointer.lastElementChild,s.ready&&!s.blockExit?hint||'终点':align?hint:verb||hint)
 }
 function resize(){
  if(!renderer||!view)return

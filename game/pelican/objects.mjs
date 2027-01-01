@@ -6,6 +6,7 @@ function objects(scene,id,state){
  actors.add(bird.root)
  const props=group(actors)
  const drawProps=(id<5?lakeProps:cityProps)(props,id,state)
+ const drawQuest=([0,1,3].includes(id)?summitScene:[2,4,7].includes(id)?tidesScene:reactorScene)(props,id,state)
  const seal=group(actors,bonus.x,bonus.y+1,bonus.z)
  const jade=group(seal)
  box(jade,0xffc248,0,0,0,1.18,1.18,.21)
@@ -74,21 +75,21 @@ function objects(scene,id,state){
   bird.root.rotation.y=portrait?-.44+Math.sin(t*.65)*.085:p.yaw
   bird.root.scale.setScalar(p.inv>0?.94+.06*Math.cos(clock*22):1)
   bird.animate(t,p.speed,!p.ground&&!state.flying,p.action)
-  const y=floorAt(level,p.x,p.z,p.y+.29)
+  const y=Math.max(floorAt(level,p.x,p.z,p.y+.29),state.extraFloor?.(p.x,p.z)??-8)
   shadow.position.set(p.x,Math.max(y,-1.5)+.096,p.z)
   shadow.scale.set(water?1.08:1.01,water?1.8:.88,1)
   shade.opacity=.58/(1+.6*Math.max(0,p.y-y))
   shadow.visible=!assembled&&id!==9
   props.visible=!portrait
-  exit.visible=!portrait
-  if(!portrait)drawProps(t)
+  exit.visible=!portrait&&(id!==9||state.ready&&!state.blockExit)
+  if(!portrait){drawProps(t);drawQuest(t)}
   seal.visible=!bonus.got&&!portrait
   seal.rotation.y=Math.sin(t*2)*.75
   seal.position.y=bonus.y+1.25+Math.sin(t*3)*.15
   spinner.rotation.z=t*(state.ready?1:.13)
-  glow.color.set(state.ready?0x51ff9f:0x6094b0)
-  exitPlate.visible=state.ready&&!rising
-  prize.visible=state.ready&&state.gold&&!rising
+  glow.color.set(state.ready&&!state.blockExit?0x51ff9f:0x6094b0)
+  exitPlate.visible=state.ready&&!state.blockExit&&!rising
+  prize.visible=state.ready&&!state.blockExit&&state.gold&&!rising
   prize.position.y=coreShip?2.94:1.64
   prize.rotation.y=reduced.matches?0:.5*Math.sin(t*2)
   if(coreShip){

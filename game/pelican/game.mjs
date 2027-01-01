@@ -1,5 +1,6 @@
 const number=i=>String(i+1).padStart(2,'0')
 const stampCount=()=>journal.stamps.toString(2).split('1').length-1
+let practice=false
 let renderer,scene,view,stage,elements,simulation,index=0,phase='loading'
 let message='',until=0,launch=0,clock=0,last=0,lag=0,frame=0,viewY=0
 const actions={walk:['跳跃','冲刺'],fight:['跳跃','声波'],swim:['上浮','下潜'],kayak:['划桨','刹船'],plane:['升高','降低'],ship:['升高','降低']}
@@ -26,6 +27,7 @@ function loadLevel(i){
  last=lag=clock=launch=0
 }
 function cover(){
+ practice=false
  $('sheet').close()
  resetInput()
  phase='cover'
@@ -37,13 +39,14 @@ function cover(){
  resize()
  if(reduced.matches&&frame)draw(0)
 }
-function begin(i){
+function begin(i,training=false){
+ practice=training
  unlock()
- if(sprint||i!==index||simulation.time>0)loadLevel(i)
+ if(sprint||training||i!==index||simulation.time>0)loadLevel(i)
  const c=chapters[i]
  $('cover').hidden=$('takeoff').hidden=true
  $('playing').hidden=false
- text($('number'),number(i));text($('name'),c.name)
+ text($('number'),training?'练习':number(i));text($('name'),c.name)
  const [a,b]=actions[c.mode]
  actionNames(a,altAction[c.quest]||b)
  $('oxygen').hidden=i!==2
@@ -66,12 +69,15 @@ function event(kind,obj,caption){
   message=caption;until=simulation.time+1.7
   text($('announce'),caption+(kind==='get'?'。'+simulation.taken+' / '+simulation.gems.length:''))
  }
- if(kind==='bonus'){journal.stamps|=1<<index;save()}
+ if(kind==='bonus'&&!practice){journal.stamps|=1<<index;save()}
  if(kind==='win'){
-  if(simulation.gold)journal.gold|=1<<index
-  if(index===4)journal.best=Math.min(journal.best||Infinity,simulation.elapsed)
-  if(index!==8)journal.won=Math.max(journal.won,index+1)
-  save();phase='win';clock=0
+  if(!practice){
+   if(simulation.gold)journal.gold|=1<<index
+   if(index===4)journal.best=Math.min(journal.best||Infinity,simulation.elapsed)
+   if(index!==8)journal.won=Math.max(journal.won,index+1)
+   save()
+  }
+  phase='win';clock=0
   $('playing').hidden=true;resetInput()
  }
 }
@@ -81,8 +87,8 @@ function hud(){
  const air=s.bubbles.includes(g),dist=planar(g,p)
  const hint=s.flying&&!air&&!s.orbit&&Math.abs(dy)>1.2?(dy>0?index===2?'上浮':'升高':index===2?'下潜':'降低'):''
  let cue=s.level.tip,verb='',urgent=''
- if(s.ready)cue=s.level.next+' · 前往终点环'
- else switch(s.level.quest){
+ if(s.ready&&!s.blockExit)cue=s.level.next+' · 前往终点环'
+ else if(!s.cue)switch(s.level.quest){
   case 'bloom':
    if(dist<1.85&&p.ground){verb='跳跃';urgent='跳起来，落在金色花台上'}
    break
@@ -118,10 +124,13 @@ function hud(){
    if(s.orbit)urgent=s.orbitTime<.64?'已入轨，松开升高键，等引力蓄满':'引力已蓄满！按弹射飞出去'
    break
  }
- if(index===9)actionNames(s.orbit?'弹射':'升高',s.orbit?'':'降低')
+ const [aName,bName]=actions[s.level.mode]
+ actionNames(s.act||(s.orbit?'弹射':aName),s.alt??(s.orbit?'':altAction[s.level.quest]||bName))
+ if(s.cue&&(!s.ready||s.blockExit))cue=s.cue
+ if(s.verb)verb=s.verb
  if(index===4)text($('raceClock'),seconds(s.elapsed))
- const align=hint&&dist<1.9
- text($('tip'),align?'松开方向，按住'+hint:urgent||(s.time<until?message:cue))
+ const align=hint&&dist<1.9&&!s.orbit
+ text($('tip'),s.urgent||(align?'松开方向，按住'+hint:urgent||(s.time<until?message:cue)))
  text($('count'),s.level.unit+' '+s.taken+'/'+s.gems.length)
  text($('lives'),'♥'.repeat(s.lives)+'♡'.repeat(3-s.lives))
  if(index===2)$('oxygen').lastElementChild.value=s.oxygen
@@ -130,8 +139,8 @@ function hud(){
  pointer.style.left=(innerWidth*.5+Math.sin(a)*r)+'px'
  pointer.style.top=(innerHeight*.57-Math.cos(a)*r*.93)+'px'
  pointer.firstElementChild.style.transform='rotate('+a+'rad)'
- pointer.hidden=!!s.orbit||g.charge>0||verb==='旋转'
- text(pointer.lastElementChild,hint||(s.ready?'终点':verb))
+ pointer.hidden=!!s.orbit||g.charge>0||verb==='旋转'||!!s.urgent&&!!s.cargo
+ text(pointer.lastElementChild,s.ready&&!s.blockExit?hint||'终点':align?hint:verb||hint)
 }
 function resize(){
  if(!renderer||!view)return

@@ -12,7 +12,10 @@ def check(browser, tmp, evidence):
     # copy. The game still runs on requestAnimationFrame and its own input loop.
     body = (ROOT/'pelican.html').read_text()
     assert body.count('function animate(now){') == 1
-    pilot = (ROOT/'game/pelican/pilot.mjs').read_text()
+    sources = ['summit-pilot', 'tides-pilot', 'reactor-pilot', 'pilot']
+    pilot = '\n'.join(line for name in sources
+                      for line in (ROOT/f'game/pelican/{name}.mjs').read_text().splitlines()
+                      if not line.startswith('import '))
     body = body.replace('function animate(now){', pilot + '''
     let trip,route
     window.checkModels=()=>{
@@ -54,6 +57,23 @@ def check(browser, tmp, evidence):
     page.set_default_timeout(22000)
     page.goto(file.as_uri())
     page.wait_for_selector('#start:visible')
+    page.click('#route')
+    assert page.locator('#levels button:disabled').count()==9
+    page.keyboard.press('Escape')
+    # All twenty practice entries work independently of story unlocks.
+    page.tap('#trial')
+    assert page.locator('#drills button:enabled').count()==10
+    page.get_by_text('箱庭练习',exact=True).click()
+    assert page.locator('#drills button:enabled').count()==10
+    page.locator('#drills button').nth(9).click()
+    assert page.locator('#name').text_content()=='太空探索'
+    page.evaluate('window.pilot=true')
+    page.get_by_text('更换练习',exact=True).wait_for()
+    page.evaluate('window.pilot=false')
+    assert '获得金羽' in page.locator('#copy').inner_text()
+    page.get_by_text('更换练习',exact=True).click()
+    page.get_by_text('回到标题',exact=True).click()
+    assert page.evaluate("localStorage.getItem('beiyoo.chaohu.pelican.v1')") is None
     page.click('#route')
     assert page.locator('#levels button:disabled').count()==9
     page.keyboard.press('Escape')

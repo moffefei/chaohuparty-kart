@@ -46,8 +46,11 @@ for(const level of chapters)test(level.name+' can be completed with all objectiv
    assert.equal(g.done,false)
   }
   assert.equal(g.taken,g.gems.length)
-  assert.equal(g.target(),g.gate)
+  if(g.blockExit)assert.notEqual(g.target(),g.gate)
+  else assert.equal(g.target(),g.gate)
   seek(g.gate)
+  assert.equal(g.target(),g.gate)
+  assert.equal(g.blockExit,false)
   assert.ok(g.done)
   hold(1,1,0,true,true)
   assert.equal(events.filter(e=>e==='win').length,1)

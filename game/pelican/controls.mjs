@@ -145,7 +145,7 @@ function controls(){
  })
  $('pause').onclick=pauseGame
  $('start').onclick=()=>startRun(Math.min(journal.won,9))
- $('trial').onclick=trialMenu
+ $('trial').onclick=()=>trialMenu()
  $('route').onclick=()=>mapMenu(cover)
  for(const type of ['gesturestart','gesturechange','gestureend']){
   $('playing').addEventListener(type,e=>e.preventDefault(),{passive:false})
@@ -232,13 +232,19 @@ function pauseGame(){
  const c=chapters[index]
  dialog('第 '+number(index)+' 站  /  '+c.name,'歇一会儿',[
   c.intro,goldGoal(index),c.tip,'任务完成后去终点。红印章能补满体力。'+(canSave?'':'当前浏览器无法保存进度。')],
-  [['继续探索',resume],['重新挑战',()=>begin(index)],['选关',()=>mapMenu(pauseGame)],
+  [['继续探索',resume],['重新挑战',()=>begin(index,practice)],practice?['更换练习',()=>trialMenu(true,index)]:['选关',()=>mapMenu(pauseGame)],
    [journal.mute?'开启音效':'关闭音效',()=>{journal.mute=!journal.mute;save();pauseGame()}],['回到标题',cover]],resume)
 }
 function celebrate(){
  const c=chapters[index],end=index===9
  const seal=(journal.stamps&(1<<index))?'珍藏印章 · '+c.seal:'这里还藏着一枚「'+c.seal+'」印章'
  const line=(simulation.gold?'获得金羽 · ':'再试可赢金羽 · ')+c.gold
+ if(practice){
+  const again=()=>trialMenu(true,index)
+  dialog('箱庭练习  /  '+c.name,c.title,[c.story,line,'本次练习不修改冒险进度。'],
+    [['更换练习',again],['再玩一次',()=>begin(index,true)],['回到标题',cover]],again)
+  return
+ }
  const record=index===4?'用时 '+seconds(simulation.elapsed)+'　最佳 '+seconds(journal.best):''
  const next=index===8?install:end?cover:()=>startRun(index+1)
  dialog('第 '+number(index)+' 站  /  '+c.name+'  ✓',end?'阿鹕飞向了星海！':c.title,

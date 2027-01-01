@@ -17,6 +17,7 @@ export function floorAt(level,x,z,ceiling=Infinity){
 }
 
 export function expedition(level,emit=()=>{}){
+ if(level.quest==='lantern')level={...level,platforms:level.platforms.slice()}
  const {mode,quest}=level, flying=['swim','plane','ship'].includes(mode)
  const water=mode==='kayak', fight=mode==='fight'
  function place([x,z,y]){return {x,z,y:y??floorAt(level,x,z)}}
@@ -111,11 +112,11 @@ export function expedition(level,emit=()=>{}){
     p.ground=false;p.jumps=second?2:1;coyote=0
     p.action=1;emit(second?'flap':'jump',hero)
    }
-   if(['bloom','kite'].includes(quest)&&special&&boost<=0)boost=.56
+   if(quest==='bloom'&&special&&boost<=0)boost=.56
    if(fight&&special&&attack<=0){
     attack=.5;p.action=1;emit('wave',hero)
     for(const [i,m] of threats.entries()){
-     if(m.hp<=0||planar(m,p)>4.35)continue
+     if(m.hp<=0||planar(m,p)>4.35||s.canHit?.(m,i)===false)continue
      m.hp--;m.hit=.22
      if(!m.hp)mark(i)
      else emit('hit',m)
@@ -149,7 +150,7 @@ export function expedition(level,emit=()=>{}){
    const altitude=p.y,wasAirborne=!p.ground
    p.vy=Math.max(input.a&&held>.15?-2.65:-20,p.vy-23.5*dt)
    p.y+=p.vy*dt
-   const ground=floorAt(level,p.x,p.z,altitude+.28)
+   const ground=Math.max(floorAt(level,p.x,p.z,altitude+.28),s.extraFloor?.(p.x,p.z)??-8)
    p.ground=false
    if(p.vy<=0&&p.y<=ground&&ground>-7){
     prev.landed=wasAirborne
@@ -176,7 +177,7 @@ export function expedition(level,emit=()=>{}){
   if(!bonus.got&&near(bonus,1.5)){
    bonus.got=true;s.lives=3;emit('bonus',bonus,'珍藏印章 · '+level.seal)
   }
-  if(s.ready&&near(gate,2.12)&&
+  if(s.ready&&!s.blockExit&&near(gate,2.12)&&
     (quest!=='flock'||gems.every(g=>planar(g,p)<3.9))){
    s.done=true;emit('win',gate)
   }

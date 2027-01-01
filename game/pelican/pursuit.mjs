@@ -9,7 +9,7 @@ function chaseScene(scene,s,view){
  Object.assign(sun.shadow.camera,{left:-22,right:22,bottom:-23,top:23,near:1,far:78})
  sun.shadow.bias=-.00032;sun.shadow.normalBias=.035
  scene.add(bounce,sun,sun.target)
- const backdrop=(air?airwayScenery:slide?flumeScenery:trailScenery)(scene,c)
+ const backdrop=(c.deep?flumeScenery:air?airwayScenery:slide?flumeScenery:trailScenery)(scene,c)
  const road=[],sides=[-1,1]
  function part(d,x,y,beyond=0){
   const p=group(scene,c.cx(d)+x,c.base(d)+y,-d)
@@ -26,6 +26,18 @@ function chaseScene(scene,s,view){
   for(const k of sides)box(g,navy,k*scale*.459,0,0,scale*1.14,.35*scale,.058).rotation.z=-k*.55
  }
  const rampMap=c.ramps.length&&paintedMap(256,512,(ctx,w,h)=>{
+  if(id===4){
+   const sea=ctx.createLinearGradient(0,0,0,h)
+   sea.addColorStop(0,'#e9ffff');sea.addColorStop(.26,'#50fbf2');sea.addColorStop(1,'#138fae')
+   ctx.fillStyle=sea;ctx.fillRect(0,0,w,h)
+   ctx.fillStyle='#efffff'
+   for(let j=0;j<22;j++){
+    ctx.beginPath()
+    for(let i=0;i<=w;i+=4)ctx.lineTo(i,12+j*22+9*sin(.03*i+j)+2*cos(.123*i))
+    ctx.lineWidth=j<6?7:3;ctx.strokeStyle='#ffffffa0';ctx.stroke()
+   }
+   return
+  }
   ctx.fillStyle='#ffb30a';ctx.fillRect(0,0,w,h)
   for(const x of [6,244]){
    ctx.fillStyle='#fff6ca';ctx.fillRect(x,0,6,h)
@@ -41,6 +53,14 @@ function chaseScene(scene,s,view){
   // One continuous launch surface with texture coordinates following the
   // bank. Separate slices would expose their joins at grazing angles.
   const p=part(r.d,r.x,0),pos=[],uv=[],idx=[]
+  if(id===4){
+   const spray=group(p)
+   for(let j=0;j<38;j++){
+    const x=r.w*(j/18.5-1)
+    orb(spray,j%4?0xdaffff:0x28ddea,x,c.bank(r.d,r.x+x)+1.58+.17*sin(j*2.37),.06,.188,.12+.12*(1+cos(j)),.296)
+   }
+   bake(spray)
+  }
   const columns=12,rows=22
   for(let i=0;i<=rows;i++)for(let j=0;j<=columns;j++){
    const d=r.d-7+7*i/rows,x=(j/columns*2-1)*(r.w-.001)
@@ -73,7 +93,9 @@ function chaseScene(scene,s,view){
   for(let j=-w*.5+.34;j<w*.5-.07;j+=.69)
    box(p,gold,x+j,y,z+.168,.34,.54,.045).rotation.z=-.45
  }
+ const encounter=encounters(scene,s,part,bake)
  for(const o of c.blocks){
+  if(o.kind!=='bar'&&id!==5)continue
   const p=part(o.d,o.x,0)
   if(!air){
    const b=group(p,0,c.bank(o.d,o.x),0)
@@ -91,16 +113,6 @@ function chaseScene(scene,s,view){
    }
    stripe(b,0,.748,.469,2*o.w-.21)
    for(const k of sides)orb(b,red,k*(o.w-.44),1.124,.48,.162,.162,.16)
-  }else if(id===9){
-   const rubble=shape('meteor',()=>new T.DodecahedronGeometry(1,1))
-   for(let i=0;i<(o.kind==='rock'?4:5);i++){
-    const rock=mesh(p,rubble,i%2?0x776692:0x72607d,o.kind==='rock'?0:(i-2)*4,
-     o.kind==='rock'?1.5+i*3.6:o.kind==='over'?o.h+3:o.h-3,.31*cos(i))
-    rock.rotation.set(i,.34*i,.55*i)
-    rock.scale.set(2.5,3.04,2.45)
-   }
-   if(o.kind!=='rock')stripe(p,0,o.h,1,18)
-   else for(let j=0;j<3;j++)stripe(p,0,2.5+j*4,3.06,3.5)
   }else if(o.kind==='crane'){
    for(const k of sides)for(const m of sides)box(p,gold,k*1.31,7.6,m*1.31,.332,15.2,.332)
    for(let j=0;j<5;j++)for(const k of sides){
@@ -125,7 +137,8 @@ function chaseScene(scene,s,view){
   }
   bake(p)
  }
- const end=part(c.length,0,air?18:0)
+ const end=part(c.length,0,c.deep?1:air?18:0)
+ if(c.deep)end.scale.y=1.52
  for(const k of sides){
   box(end,0x1765c8,7*k,3.28,0,.46,7.12,.57)
   for(let i=0;i<9;i++)box(end,i%2?white:red,7*k,.39+.72*i,.31,.49,.72,.081)
@@ -147,7 +160,7 @@ function chaseScene(scene,s,view){
  const drive=chaseCraft(scene,c)
  // Each wing leaves a short ribbon in world space. Keep the most recent
  // positions on the actual rolling airframe so the trails stay attached.
- const ribbons=air?sides.map(k=>{
+ const ribbons=air&&!c.deep?sides.map(k=>{
   const length=24,verts=new T.BufferAttribute(new Float32Array(length*6),3)
   const g=new T.BufferGeometry(),tri=[],colors=[]
   for(let i=0;i<length;i++){
@@ -203,6 +216,7 @@ function chaseScene(scene,s,view){
  return ()=>{
   const d=s.d,t=reduced.matches?0:s.time
   backdrop(s,t)
+  encounter(t)
   for(const obj of road)obj.p.visible=obj.d+obj.beyond>d-1.22&&obj.d<d+122
   for(const [i,coin] of tokens.entries()){
    coin.visible&&=!c.coins[i].passed
@@ -218,8 +232,8 @@ function chaseScene(scene,s,view){
   sun.target.position.set(x,y,-d-9)
   sun.position.set(x-12,y+26,-d+4)
   const narrow=Math.min(1,Math.max(0,(1.2-view.aspect)/.73))
-  const back=air?9+4.6*narrow:7.66+2.77*narrow
-  const up=(air?3.3:4.23)+narrow*1.16
+  const back=c.deep?6.95+2.42*narrow:air?9+4.6*narrow:7.66+2.77*narrow
+  const up=(c.deep?2.45:air?3.3:4.23)+narrow*1.16
   const ahead=air?14:10
   const fov=52+17*narrow+(!reduced.matches?4*Math.min(1,s.boost*2):0)
   if(view.fov!==fov){view.fov=fov;view.updateProjectionMatrix()}
@@ -231,7 +245,7 @@ function chaseScene(scene,s,view){
   const centre=y+(air?0:.89)
   const lift=up-follow-back*pitch*.78
   view.position.set(x-sin(angle)*back-s.x*.062,centre+lift,-d+cos(angle)*back)
-  const dip=Math.atan2(lift,back)-Math.atan((air?.225:.288)*Math.tan(fov*PI/360))
+  const dip=Math.atan2(lift,back)-Math.atan((c.deep?.133:air?.225:.288)*Math.tan(fov*PI/360))
   view.rotation.set(-dip,-angle,0,'YXZ')
   if(!reduced.matches)view.rotateZ(-s.vx*(air?.007:.0024))
   renderer.render(scene,view)
