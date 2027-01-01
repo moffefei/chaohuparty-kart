@@ -43,3 +43,17 @@ export function itinerary(s){
   orbit:[a,red,b]
  })[quest].concat(s.gate)
 }
+
+// Steer toward each launch line using discrete taps and the current velocity.
+export function runPilot(s){
+ const {c}=s
+ const g=c.hoops.find(h=>!h.passed)
+ let x=g?.x||0,y=g?.y||3
+ const obstacle=c.blocks.find(o=>!o.passed&&o.d-s.d<32)
+ if(c.air&&obstacle&&['crane','rock'].includes(obstacle.kind)&&Math.abs(obstacle.x-x)<3)
+  x=obstacle.x>=0?-3.6:3.6
+ const dx=x-s.x-s.vx*(c.slide?.142:.1),dy=y-s.y-s.vy*.12
+ return {x:Math.abs(dx)<.22?0:Math.sign(dx),z:0,
+  a:c.air?dy>.3:!!obstacle&&obstacle.d-s.d<7.4&&Math.abs(obstacle.x-s.x)<2.8&&s.ground,
+  b:c.air&&dy<-.3}
+}

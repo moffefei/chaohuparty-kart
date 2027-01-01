@@ -27,18 +27,22 @@ def check(browser, tmp, evidence):
     }
     window.tickPilot=()=>{
       const s=simulation
-      if(trip!==s){trip=s;route=itinerary(s)}
-      while(route[0].got||s.bubbles.includes(route[0])&&s.carry)route.shift()
-      const {x,z,a,b}=steer(s,route[0],keys.has('Space'),keys.has('KeyE'))
+      if(!sprint){
+       if(trip!==s){trip=s;route=itinerary(s)}
+       while(route[0].got||s.bubbles.includes(route[0])&&s.carry)route.shift()
+      }
+      const {x,z,a,b}=sprint?runPilot(s):steer(s,route[0],keys.has('Space'),keys.has('KeyE'))
       const want={ArrowLeft:x<0,ArrowRight:x>0,ArrowUp:z<0,ArrowDown:z>0,Space:a,KeyE:b}
       for(const [code,on] of Object.entries(want))if(!!on!==keys.has(code))
        window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code,bubbles:true}))
     }
-    window.readAdventure=()=>[index,phase,simulation.taken,simulation.bonus.got,simulation.hero.x,simulation.hero.y,simulation.hero.z]
+    window.rushing=()=>!!sprint
+    window.readAdventure=()=>sprint?[index,phase,simulation.goals,simulation.stars,simulation.x,simulation.y,simulation.d]:
+      [index,phase,simulation.taken,simulation.bonus.got,simulation.hero.x,simulation.hero.y,simulation.hero.z]
     window.inAction=()=>[simulation.gems.length,simulation.carry,simulation.orbit?.x,
       simulation.gems[0].charge,simulation.wave?.r,simulation.gold]
     function animate(now){
-      if(window.pilot&&phase==='run')window.tickPilot()
+      if((sprint?window.driver:window.pilot)&&phase==='run')window.tickPilot()
     ''')
     file=Path(tmp)/'verify.html'
     file.write_text(body)
@@ -64,8 +68,9 @@ def check(browser, tmp, evidence):
         return r['x']+r['width']/2,r['y']+r['height']/2
     x,y=centre('stick')
     a,b=centre('act')
-    contact('Start',(x,y-30),(a,b))
-    page.wait_for_function('readAdventure()[5]>.35 && readAdventure()[6]<4.85')
+    page.wait_for_function('readAdventure()[6]>1')
+    contact('Start',(x+30,y),(a,b))
+    page.wait_for_function('readAdventure()[5]>.35 && readAdventure()[4]>.2')
     contact('End')
     page.tap('#pause')
     before=page.evaluate('readAdventure()')
@@ -76,7 +81,16 @@ def check(browser, tmp, evidence):
         if evidence:
             page.screenshot(path=evidence/(name+'.jpg'),type='jpeg',quality=87)
     for n in range(10):
-        page.wait_for_function("n=>readAdventure()[0]===n&&readAdventure()[1]==='run'",arg=n)
+        page.wait_for_function("n=>rushing()&&readAdventure()[0]===n&&readAdventure()[1]==='run'",arg=n)
+        assert page.evaluate('checkModels()')>0
+        page.evaluate('window.driver=true')
+        page.wait_for_function('readAdventure()[6]>=45')
+        snap(f'ride-{n+1}')
+        page.wait_for_function("readAdventure()[1]==='arrival'",timeout=40000)
+        assert page.evaluate('readAdventure()[2]')>=1
+        print('Ride',n+1,page.evaluate('readAdventure().slice(2,4)'),flush=True)
+        page.evaluate('window.driver=false')
+        page.wait_for_function("!rushing()&&readAdventure()[1]==='run'")
         assert page.evaluate('checkModels()')>0
         snap(f'stage-{n+1}')
         page.evaluate('window.pilot=true')
@@ -120,7 +134,7 @@ def check(browser, tmp, evidence):
     assert '陷巢州' in page.locator('#copy').inner_text()
     page.get_by_text('返回',exact=True).click()
     page.locator('#levels button').nth(2).click()
-    page.locator('#buttons button.gold').click()
+    page.get_by_text('直达箱庭',exact=True).click()
     assert page.locator('#name').text_content()=='巢湖水下'
     assert not errors,errors
     context.close()

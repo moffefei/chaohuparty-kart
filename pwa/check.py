@@ -120,6 +120,11 @@ def check(chrome, folder, url):
     page.wait_for_selector('#cover #start:visible')
     page.tap('#start')
     page.wait_for_selector('#playing:visible')
+    assert page.locator('#name').text_content() == '溪谷越野'
+    page.tap('#pause')
+    page.get_by_text('选关', exact=True).last.tap()
+    page.locator('#levels button').first.tap()
+    page.get_by_text('直达箱庭', exact=True).tap()
     assert page.locator('#name').text_content() == '银屏山'
     assert page.locator('#door').get_attribute('href') == '/'
     offline_game()

@@ -11,6 +11,10 @@ function actionNames(a,b){
  text($('padKeys'),b?'左摇杆移动　 下键 '+a+'　 右键 '+b+'　 Start 暂停':'下键 弹射　 Start 暂停')
 }
 function loadLevel(i){
+ sprint=null
+ $('runLine').hidden=true
+ $('playing').classList.remove('rushing')
+ $('alt').classList.remove('charging')
  if(scene)clearScene(scene)
  index=i
  scene=new T.Scene()
@@ -25,7 +29,7 @@ function cover(){
  $('sheet').close()
  resetInput()
  phase='cover'
- if(!simulation||index!==0||simulation.time>0)loadLevel(0)
+ if(sprint||!simulation||index!==0||simulation.time>0)loadLevel(0)
  $('cover').hidden=false;$('playing').hidden=$('takeoff').hidden=true
  $('start').innerHTML=(journal.won?'继续冒险':'开始冒险')+' <span>➜</span>'
  text($('progress'),!canSave?'本次旅程仅在当前页面保留':journal.won===10?'十站已通关  ·  珍藏印章 '+stampCount()+' / 10':
@@ -35,7 +39,7 @@ function cover(){
 }
 function begin(i){
  unlock()
- if(i!==index||simulation.time>0)loadLevel(i)
+ if(sprint||i!==index||simulation.time>0)loadLevel(i)
  const c=chapters[i]
  $('cover').hidden=$('takeoff').hidden=true
  $('playing').hidden=false
@@ -147,6 +151,7 @@ function resize(){
  view.updateProjectionMatrix()
 }
 function draw(dt){
+ if(sprint){sprint.draw();return}
  const p=simulation.hero,portrait=innerWidth<=innerHeight
  const title=phase==='cover'||(phase==='dialog'&&!$('cover').hidden)
  const t=title?(reduced.matches?0:clock):simulation.time+clock
@@ -178,7 +183,14 @@ function animate(now){
   while(lag>=1/90&&phase==='run'){
    simulation.step(1/90,input);input.tap=input.tapB=false;lag-=1/90
   }
-  hud()
+  if(sprint)sprintHud()
+  else hud()
+ }else if(phase==='arrival'){
+  clock+=dt
+  if(clock>1.12){
+   if(sprint.trial)sprintSummary()
+   else begin(index)
+  }
  }else if(phase==='win'){
   clock+=dt
   if(clock>.64)celebrate()
@@ -187,7 +199,7 @@ function animate(now){
   text($('takeoff'),launch<.36?'正在安装小型聚变能源':'小太阳点火，升空！')
   clock+=dt
   if(launch>=1){
-   journal.won=Math.max(journal.won,9);save();begin(9)
+   journal.won=Math.max(journal.won,9);save();startRun(9)
   }
  }else if(phase==='cover')clock+=dt
  if(phase!=='dialog'&&(phase!=='cover'||!reduced.matches))draw(dt)

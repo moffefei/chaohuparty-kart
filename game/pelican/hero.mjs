@@ -4,7 +4,7 @@ export function makeHero(mode){
  const root=new T.Group(),rig=group(root),bird=group(rig),chest=group(bird)
  const head=group(bird,0,.71,-.12),face=group(head),eyes=group(head),helmet=group(head)
  const swim=mode==='swim',plane=mode==='plane',ship=mode==='ship',boat=mode==='kayak'
- const pilot=plane||ship,seated=pilot||boat,fight=mode==='fight',mask=swim||ship
+ const pilot=plane||ship,seated=pilot||boat||mode==='rider',fight=mode==='fight',mask=swim||ship
  const white=0xfffcf0,cream=0xffecce,ink=0x142646,blue=0x0758da,sky=0x1acafb
  const red=0xf33320,gold=0xffb723,orange=0xff8114,glow=0x91fbff,silver=0xbcd8eb
  const sides=[-1,1],feet=[],wings=[],rotors=[],jets=[]
@@ -370,7 +370,7 @@ export function makeHero(mode){
   }
  }
  if(seated){
-  glossy(hull)
+  if(hull.children.length)glossy(hull)
   bird.scale.setScalar(pilot?.654:.796)
  }
  const inverse=new T.Matrix4()
@@ -378,7 +378,7 @@ export function makeHero(mode){
   const moving=swim||speed>.025,stride=Math.sin(12*t)*speed,flap=Math.sin(t*9)
   rig.position.y=seated?(boat?.029:.091)*Math.sin(t*3.3):0
   rig.rotation.z=seated?-.044*speed*Math.sin(t*3.3):0
-  bird.position.y=pilot?.867:boat?.793:.762+(air?.029:Math.abs(stride)*.085)+Math.sin(3.4*t)*.017
+  bird.position.y=pilot?.867:seated?.793:.762+(air?.029:Math.abs(stride)*.085)+Math.sin(3.4*t)*.017
   bird.position.z=seated?.106:0
   bird.rotation.set(swim?-.84:air&&!seated?-.361:-.144*speed,seated?0:.094*stride,seated?0:.052*stride)
   head.rotation.set(swim?.554:air&&!seated?.213:.016*Math.cos(8*t),Math.sin(2.3*t)*(moving?.053:.313),.061*Math.cos(t*2.5))

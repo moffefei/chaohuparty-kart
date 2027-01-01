@@ -3,7 +3,7 @@ const text=(el,str)=>{if(el.textContent!==str)el.textContent=str}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const memoryKey='beiyoo.chaohu.pelican.v1'
 let canSave=true
-const journal={won:0,stamps:0,gold:0,best:0,mute:false}
+const journal={won:0,stamps:0,gold:0,best:0,mute:false,rides:Array(10).fill(0)}
 const goldCount=()=>journal.gold.toString(2).split('1').length-1
 const goldGoal=i=>(journal.gold&(1<<i)?'已获金羽':'金羽挑战')+' · '+chapters[i].gold
 const seconds=time=>time.toFixed(2)+' 秒'
@@ -15,6 +15,9 @@ try{
   journal.gold=(j.gold|0)&1023
   if(Number.isFinite(j.best)&&j.best>0)journal.best=j.best
   journal.mute=!!j.mute
+  if(Array.isArray(j.rides))for(const [i,v] of j.rides.slice(0,10).entries()){
+   if(Number.isInteger(v)&&v>=100&&v<=318&&v%100<=18)journal.rides[i]=v
+  }
  }
 }catch{canSave=false}
 function save(){
@@ -45,7 +48,7 @@ function fx(kind){
 }
 const input={x:0,z:0,a:false,b:false,tap:false,tapB:false}
 const keys=new Set(),holds=new Map()
-let stickId=null,dx=0,dz=0
+let stickId=null,dx=0,dz=0,drag=null
 function sampleInput(){
  const key=(...codes)=>codes.some(k=>keys.has(k))
  input.x=dx+Number(key('KeyD','ArrowRight'))-Number(key('KeyA','ArrowLeft'))
@@ -53,19 +56,43 @@ function sampleInput(){
  input.a=holds.has('act')||key('Space')
  input.b=holds.has('alt')||key('KeyE','ShiftLeft','ShiftRight')
  mixPad(input)
+ if(drag&&sprint){
+  const p=simulation
+  input.x+=clamp((drag.x-p.x-p.vx*.105)*.66,-1,1)
+  if(p.c.air&&!input.a&&!input.b)input.z+=clamp((p.y+p.vy*.12-drag.y)*.6,-1,1)
+ }
 }
 function release(){
  stickId=null;dx=dz=0
  $('stick').firstElementChild.style.transform=''
 }
 function resetInput(){
- keys.clear();holds.clear();release()
+ keys.clear();holds.clear();drag=null;release()
  $('act').classList.remove('down')
  $('alt').classList.remove('down')
  input.tap=input.tapB=false;sampleInput()
 }
 function controls(){
  const stick=$('stick')
+ const play=$('playing')
+ // A relative drag keeps the player's finger away from the craft, and
+ // lifting off leaves the craft where the player steered it.
+ play.onpointerdown=e=>{
+  if(!sprint||phase!=='run'||stickId!==null||drag||e.button||e.target.closest('button'))return
+  e.preventDefault()
+  play.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,x:simulation.x,y:simulation.y,u:e.clientX,v:e.clientY}
+ }
+ play.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return
+  const scale=16/Math.min(innerWidth,innerHeight)
+  drag.x=clamp(drag.x+(e.clientX-drag.u)*scale,-5.72,5.72)
+  drag.y=clamp(drag.y-(e.clientY-drag.v)*scale,1.08,11.6)
+  drag.u=e.clientX;drag.v=e.clientY
+ }
+ play.onlostpointercapture=play.onpointercancel=play.onpointerup=e=>{
+  if(drag?.id===e.pointerId)drag=null
+ }
  function move(evt){
   if(stickId!==evt.pointerId)return
   const rect=stick.getBoundingClientRect(),r=rect.width*.33
@@ -77,7 +104,7 @@ function controls(){
   stick.firstElementChild.style.transform='translate('+dx*r+'px,'+dz*r+'px)'
  }
  stick.onpointerdown=e=>{
-  if(e.button||stickId!==null||phase!=='run')return
+  if(e.button||drag||stickId!==null||phase!=='run')return
   e.preventDefault()
   stickId=e.pointerId;stick.setPointerCapture(stickId);move(e)
  }
@@ -117,7 +144,8 @@ function controls(){
   }
  })
  $('pause').onclick=pauseGame
- $('start').onclick=()=>begin(Math.min(journal.won,9))
+ $('start').onclick=()=>startRun(Math.min(journal.won,9))
+ $('trial').onclick=trialMenu
  $('route').onclick=()=>mapMenu(cover)
  for(const type of ['gesturestart','gesturechange','gestureend']){
   $('playing').addEventListener(type,e=>e.preventDefault(),{passive:false})
@@ -175,7 +203,7 @@ function album(back,selected=-1){
 }
 function mapMenu(back){
  dialog('金羽 '+goldCount()+' / 10　·　印章 '+stampCount()+' / 10','十站旅程',
-  ['完成任务去下一站。挑战赢金羽，收集红印读故事。'],[['返回',back],['我的印册',()=>album(()=>mapMenu(back))]],back)
+  ['每站先穿环，再进箱庭。也可以直接探索箱庭。'],[['返回',back],['我的印册',()=>album(()=>mapMenu(back))]],back)
  const list=document.createElement('div')
  list.id='levels'
  for(const [i,ch] of chapters.entries()){
@@ -189,9 +217,9 @@ function mapMenu(back){
   b.onclick=()=>{
    const stamp=journal.stamps&(1<<i)
    dialog('第 '+number(i)+' 站  /  '+ch.name,ch.title,
-     [ch.intro,goldGoal(i)+(i===4&&journal.best?'　最佳 '+seconds(journal.best):''),ch.tip,
+     [runs[i][0]+' · '+runs[i][1]+(journal.rides[i]?'。最佳 '+rideScore(journal.rides[i]):''),goldGoal(i)+(i===4&&journal.best?'　最佳 '+seconds(journal.best):''),ch.intro,
        (stamp?'已珍藏 · ':'寻找隐藏印章 · ')+ch.seal],
-     [['前往这一站',()=>begin(i)],['返回选关',()=>mapMenu(back)]],()=>mapMenu(back))
+     [['出发 · '+runs[i][0],()=>startRun(i)],['直达箱庭',()=>begin(i)],['返回选关',()=>mapMenu(back)]],()=>mapMenu(back))
   }
   list.append(b)
  }
@@ -200,6 +228,7 @@ function mapMenu(back){
  focusMenu(list.firstElementChild)
 }
 function pauseGame(){
+ if(sprint){pauseSprint();return}
  const c=chapters[index]
  dialog('第 '+number(index)+' 站  /  '+c.name,'歇一会儿',[
   c.intro,goldGoal(index),c.tip,'任务完成后去终点。红印章能补满体力。'+(canSave?'':'当前浏览器无法保存进度。')],
@@ -211,7 +240,7 @@ function celebrate(){
  const seal=(journal.stamps&(1<<index))?'珍藏印章 · '+c.seal:'这里还藏着一枚「'+c.seal+'」印章'
  const line=(simulation.gold?'获得金羽 · ':'再试可赢金羽 · ')+c.gold
  const record=index===4?'用时 '+seconds(simulation.elapsed)+'　最佳 '+seconds(journal.best):''
- const next=index===8?install:end?cover:()=>begin(index+1)
+ const next=index===8?install:end?cover:()=>startRun(index+1)
  dialog('第 '+number(index)+' 站  /  '+c.name+'  ✓',end?'阿鹕飞向了星海！':c.title,
    [c.story,line,record,seal,canSave?(end?'十站旅程完成 · '+goldCount()+' 枚金羽 · '+stampCount()+' 枚印章':chapters[index+1].intro):'浏览器禁止存档，本次旅程仍可继续。'].filter(Boolean),
    [[end?'回到标题':index===8?'领取太空飞船':'下一站 · '+chapters[index+1].name,next],
